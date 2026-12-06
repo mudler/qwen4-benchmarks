@@ -42,3 +42,20 @@ This second run used the exact warmup and burst prompts from the cache-neutral s
 **Work evidence.** For all 87 measured requests (and 12 excluded warmups), native prefill progress reached `PP 128 128`; the prompt terminal records reported 128 input tokens and zero reused. All measured streams emitted 128 output IDs, and all slots’ decode intervals overlapped in every concurrent burst. MTP and Loop were off. This qualifies the completed rows for the short-request admission rule, not for a same-weights or same-interface speed comparison.
 
 **Capacity and provenance.** The 8-slot mixer arena used 22,977 MiB. A separate bounded P16 job allowed 46 GiB for the arena plus 52 GiB fixed allowance and 12 GiB reserve; 113 GiB was available and the arena used 45,250 MiB. P32 was not launched: 114 GiB was available against the initial conservative 192 GiB gate. This is a preflight decision, not an engine rejection or proof of a hard limit. No smaller context was substituted. Benchmark jobs: `89b2b1ca-7c32-451f-8f8d-053bb9da7b5f` (P1–P8) and `985768bd-7edf-4c4e-9e31-f6e035f19c6b` (P16). The [CSV](../data/strata.csv) separates both runs; blank reuse counts mean not audited, not zero.
+
+## Native MTP at 131,072: one stream
+
+With one active request, enabling multi-token prediction (MTP) raised median wall throughput from **50.4 to 64.5 output tokens/s (+27.9%)**. It did not materially change time to the first token ID in these three pairs. All three complete 128-ID output sequences matched their draft-off counterparts exactly.
+
+| P1 arm | Native TTFT, median (ms) | Wall output tok/s, reps 0 / 1 / 2 | Draft tokens proposed / accepted |
+|---|---:|---|---:|
+| Off | 121.9 | 50.4 / 50.6 / 50.4 | 0 / 0 |
+| MTP, `--spec 2` | 121.2 | 66.2 / 57.0 / 64.5 | 326 / 183 |
+
+![Median time to the first native token ID: 121.9 ms off and 121.2 ms with MTP](../charts/strata-mtp-ttft.svg)
+
+Native TTFT runs from the client’s request-start timestamp (`SEND`) to its first emitted token ID (`T`), not to a detokenized HTTP response. Wall rate counts all 128 output IDs from request start through completion, including prefill. The [six measured requests](../data/strata-mtp.csv) exclude warmups. The draft counters are totals from the engine’s `DONE` records: 183 of 326 proposals were accepted (56.1%).
+
+Both arms were rerun in one DGX job (`8c3ab6c8-cfb5-46c7-b9ac-8e156cd51e62`), off first, with separate engine starts, identical fresh prompts and one excluded warmup before each repetition. Both reported `READY 131072` and `loop=0`; each measured prompt evaluated 128 input IDs with zero reuse. The engine reported `spec=off` or `spec=mtp` as appropriate. The on arm used `Qwen4-35B-A3B-MTP.strata` from the same pinned revision as Balanced and PLE Q8_0 (pack SHA-256 `a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2`). This tests short requests at the configured limit, not full-context prompts.
+
+**P4, P8, P16 and P32 have no native MTP-on result.** The pinned [Strata batch implementation](https://github.com/Niko1221/Strata/blob/v0.2.28/engine/src/q4lite/q4_serve_batch.hpp) uses the single-sequence drafter only for `GEN`. Concurrent `BGEN` slots do not draft, even with the pack loaded. Serializing those requests would not test concurrent MTP.

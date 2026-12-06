@@ -1,0 +1,29 @@
+{
+  "data": {
+    "values": [
+      {
+        "MTP": "off",
+        "Median first token ID (ms)": 121.9
+      },
+      {
+        "MTP": "on",
+        "Median first token ID (ms)": 121.2
+      }
+    ]
+  },
+  "semantic_types": {
+    "MTP": "Category",
+    "Median first token ID (ms)": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Bar Chart",
+    "encodings": {
+      "x": {
+        "field": "MTP"
+      },
+      "y": {
+        "field": "Median first token ID (ms)"
+      }
+    }
+  }
+}
