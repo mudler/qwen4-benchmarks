@@ -117,3 +117,9 @@ Drafting delayed first text at all three measured loads. At four streams the med
 ![Strata requests completed and rejected](../charts/strata-workloads-status.svg)
 
 Each 64-arrival trial completed eight requests and rejected 56 at occupied slots. This is native slot admission, not HTTP queueing. [Report](strata-workloads.md) · [Per-repetition data](../data/strata-workloads.csv)
+
+## When requests exceed the KV pool
+
+![Requests reaching their output cap under KV pressure](../charts/paged-capacity.svg)
+
+[Capacity report](paged-capacity.md) · [Per-run counts](../data/paged-counts.csv) · [Scenario coverage](../data/paged-coverage.csv). Compare completions rather than throughput when engines return different output lengths.

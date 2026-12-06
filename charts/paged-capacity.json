@@ -1,0 +1,70 @@
+{
+  "data": {
+    "values": [
+      {
+        "Cell": "4k-pressure-P32",
+        "Arm": "LocalAI off",
+        "Tasks at cap": 6
+      },
+      {
+        "Cell": "4k-pressure-P32",
+        "Arm": "LocalAI on + preemption",
+        "Tasks at cap": 96
+      },
+      {
+        "Cell": "4k-pressure-P32",
+        "Arm": "Stock llama.cpp",
+        "Tasks at cap": 0
+      },
+      {
+        "Cell": "overload-100k",
+        "Arm": "LocalAI off",
+        "Tasks at cap": 0
+      },
+      {
+        "Cell": "overload-100k",
+        "Arm": "LocalAI on + preemption",
+        "Tasks at cap": 96
+      },
+      {
+        "Cell": "overload-100k",
+        "Arm": "Stock llama.cpp",
+        "Tasks at cap": 0
+      },
+      {
+        "Cell": "recovery-16k",
+        "Arm": "LocalAI off",
+        "Tasks at cap": 12
+      },
+      {
+        "Cell": "recovery-16k",
+        "Arm": "LocalAI on + preemption",
+        "Tasks at cap": 48
+      },
+      {
+        "Cell": "recovery-16k",
+        "Arm": "Stock llama.cpp",
+        "Tasks at cap": 0
+      }
+    ]
+  },
+  "semantic_types": {
+    "Cell": "Category",
+    "Arm": "Category",
+    "Tasks at cap": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Bar Chart",
+    "encodings": {
+      "x": {
+        "field": "Cell"
+      },
+      "color": {
+        "field": "Arm"
+      },
+      "y": {
+        "field": "Tasks at cap"
+      }
+    }
+  }
+}

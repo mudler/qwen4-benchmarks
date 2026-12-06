@@ -1,5 +1,7 @@
 # Qwen4 on one DGX Spark
 
+[KV-pressure results: which requests finished when the cache filled?](reports/paged-capacity.md)
+
 [Time per output token (TPOT): scaling and drafting comparisons](reports/tpot.md)
 
 **[Browse every benchmark chart](reports/gallery.md)** — start with the matched-context tests, then explore drafting, queueing, long documents, and the original repeated-prompt runs.

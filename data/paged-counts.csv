@@ -1,0 +1,55 @@
+rep,cell,arm,nominal_pool,verified_kv_cells,slots,cap,offered,terminal_ok,backend_tasks_at_cap,partial,reject,error,timeout,preempt_events,resume_events,probe_ok
+1,4k-fit-P1,LocalAI off,4352,4352,1,256,1,1,1,0,0,0,0,,,
+1,4k-fit-P1,LocalAI on + preemption,4352,4352,1,256,1,1,1,0,0,0,0,0,0,
+1,4k-fit-P1,Stock llama.cpp,4352,4352,1,256,1,1,1,0,0,0,0,,,
+1,4k-fit-P16,LocalAI off,69632,69632,16,256,16,16,16,0,0,0,0,,,
+1,4k-fit-P16,LocalAI on + preemption,69632,69632,16,256,16,16,16,0,0,0,0,0,0,
+1,4k-fit-P16,Stock llama.cpp,69632,69632,16,256,16,16,16,0,0,0,0,,,
+1,4k-fit-P32,LocalAI off,139264,139264,32,256,32,32,32,0,0,0,0,,,
+1,4k-fit-P32,LocalAI on + preemption,139264,139264,32,256,32,32,32,0,0,0,0,0,0,
+1,4k-fit-P32,Stock llama.cpp,139264,139264,32,256,32,32,32,0,0,0,0,,,
+1,4k-pressure-P32,LocalAI off,100000,100096,32,256,32,25,2,7,0,0,0,,,
+1,4k-pressure-P32,LocalAI on + preemption,100000,100096,32,256,32,32,32,0,0,0,0,0,0,
+1,4k-pressure-P32,Stock llama.cpp,100000,100096,32,256,32,0,0,23,7,2,0,,,
+1,overload-100k,LocalAI off,100000,100096,16,1024,32,32,0,0,0,0,0,,,1
+1,overload-100k,LocalAI on + preemption,100000,100096,16,1024,32,32,32,0,0,0,0,3,3,1
+1,overload-100k,Stock llama.cpp,100000,100096,16,1024,32,0,0,32,0,0,0,,,1
+1,recovery-16k,LocalAI off,16384,16384,16,768,16,13,4,3,0,0,0,,,1
+1,recovery-16k,LocalAI on + preemption,16384,16384,16,768,16,16,16,0,0,0,0,4,4,1
+1,recovery-16k,Stock llama.cpp,16384,16384,16,768,16,0,0,9,3,4,0,,,1
+2,4k-fit-P1,LocalAI off,4352,4352,1,256,1,1,1,0,0,0,0,,,
+2,4k-fit-P1,LocalAI on + preemption,4352,4352,1,256,1,1,1,0,0,0,0,0,0,
+2,4k-fit-P1,Stock llama.cpp,4352,4352,1,256,1,1,1,0,0,0,0,,,
+2,4k-fit-P16,LocalAI off,69632,69632,16,256,16,16,16,0,0,0,0,,,
+2,4k-fit-P16,LocalAI on + preemption,69632,69632,16,256,16,16,16,0,0,0,0,0,0,
+2,4k-fit-P16,Stock llama.cpp,69632,69632,16,256,16,16,16,0,0,0,0,,,
+2,4k-fit-P32,LocalAI off,139264,139264,32,256,32,32,32,0,0,0,0,,,
+2,4k-fit-P32,LocalAI on + preemption,139264,139264,32,256,32,32,32,0,0,0,0,0,0,
+2,4k-fit-P32,Stock llama.cpp,139264,139264,32,256,32,32,32,0,0,0,0,,,
+2,4k-pressure-P32,LocalAI off,100000,100096,32,256,32,25,2,7,0,0,0,,,
+2,4k-pressure-P32,LocalAI on + preemption,100000,100096,32,256,32,32,32,0,0,0,0,0,0,
+2,4k-pressure-P32,Stock llama.cpp,100000,100096,32,256,32,0,0,23,7,2,0,,,
+2,overload-100k,LocalAI off,100000,100096,16,1024,32,32,0,0,0,0,0,,,1
+2,overload-100k,LocalAI on + preemption,100000,100096,16,1024,32,32,32,0,0,0,0,3,3,1
+2,overload-100k,Stock llama.cpp,100000,100096,16,1024,32,0,0,32,0,0,0,,,1
+2,recovery-16k,LocalAI off,16384,16384,16,768,16,13,4,3,0,0,0,,,1
+2,recovery-16k,LocalAI on + preemption,16384,16384,16,768,16,16,16,0,0,0,0,4,4,1
+2,recovery-16k,Stock llama.cpp,16384,16384,16,768,16,0,0,9,3,4,0,,,1
+3,4k-fit-P1,LocalAI off,4352,4352,1,256,1,1,1,0,0,0,0,,,
+3,4k-fit-P1,LocalAI on + preemption,4352,4352,1,256,1,1,1,0,0,0,0,0,0,
+3,4k-fit-P1,Stock llama.cpp,4352,4352,1,256,1,1,1,0,0,0,0,,,
+3,4k-fit-P16,LocalAI off,69632,69632,16,256,16,16,16,0,0,0,0,,,
+3,4k-fit-P16,LocalAI on + preemption,69632,69632,16,256,16,16,16,0,0,0,0,0,0,
+3,4k-fit-P16,Stock llama.cpp,69632,69632,16,256,16,16,16,0,0,0,0,,,
+3,4k-fit-P32,LocalAI off,139264,139264,32,256,32,32,32,0,0,0,0,,,
+3,4k-fit-P32,LocalAI on + preemption,139264,139264,32,256,32,32,32,0,0,0,0,0,0,
+3,4k-fit-P32,Stock llama.cpp,139264,139264,32,256,32,32,32,0,0,0,0,,,
+3,4k-pressure-P32,LocalAI off,100000,100096,32,256,32,25,2,7,0,0,0,,,
+3,4k-pressure-P32,LocalAI on + preemption,100000,100096,32,256,32,32,32,0,0,0,0,0,0,
+3,4k-pressure-P32,Stock llama.cpp,100000,100096,32,256,32,0,0,23,7,2,0,,,
+3,overload-100k,LocalAI off,100000,100096,16,1024,32,32,0,0,0,0,0,,,1
+3,overload-100k,LocalAI on + preemption,100000,100096,16,1024,32,32,32,0,0,0,0,3,3,1
+3,overload-100k,Stock llama.cpp,100000,100096,16,1024,32,0,0,32,0,0,0,,,1
+3,recovery-16k,LocalAI off,16384,16384,16,768,16,13,4,3,0,0,0,,,1
+3,recovery-16k,LocalAI on + preemption,16384,16384,16,768,16,16,16,0,0,0,0,4,4,1
+3,recovery-16k,Stock llama.cpp,16384,16384,16,768,16,0,0,9,3,4,0,,,1
