@@ -2,7 +2,7 @@
 
 A person reading a chat notices when the text stops. A person submitting a long document notices how long it takes to start. On the same NVIDIA GB10, with the same model, a serving setting that helped one made the other wait longer. That trade-off was clearer than any overall throughput ranking.
 
-We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. Strata is not included in the ranking: its native pack uses different weights, and we have not qualified a comparable result for this release.
+We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights, 2,048-token context and token-ID interface differ from the GGUF/HTTP runs. It reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
 
 ## Which result matters for my workload?
 
