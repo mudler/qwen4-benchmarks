@@ -56,7 +56,7 @@ Across the three constrained 4K bursts, stock reached the cap on **0/96** reques
 
 ![Requests reaching their requested length under KV pressure](charts/paged-capacity.svg)
 
-**Other two engines:** Ollama and Strata have separate replays of the same constrained-budget scenarios underway. Their outcomes are **pending**, not zero. Ollama uses fixed KV partitions; Strata uses explicit native slots. Equal nominal budgets do not establish the same paging or preemption mechanism.
+**Fixed-slot counterparts:** [Ollama](reports/ollama-capacity.md) delivered the full input and requested output on 0/96 pressure, 0/96 overload and 0/48 recovery requests. Pressure and recovery requests were rejected before evaluation; overload requests were admitted but stopped short. Actual rounded KV allocations differ from the shared pool above. Strata’s explicit-slot counterpart is pending.
 
 ## Drafting: faster answers or a longer wait?
 

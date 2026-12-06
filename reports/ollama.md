@@ -39,3 +39,5 @@ Wall rate is all output tokens divided by first send to last completion. TTFT is
 **Capacity and release.** The paired guard stopped before P16 allocation: 117.94 GiB required including reserve versus 114.5 GiB available. P32 was not attempted. Neither has a paired speed result. Run `ollama-native-mtp.D57wuX`, resource-controller job `9e848f6d-9521-456b-86b9-8da751a2b50a`, ended with the intended capacity exit 42 and released the lease; the post-run queue showed the next job running.
 
 [Overload, mixed chat/document, and fit-boundary tests](ollama-workloads.md)
+
+[Constrained KV budgets: full completions, rejections and probes](ollama-capacity.md)
