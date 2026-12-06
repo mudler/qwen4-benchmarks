@@ -1,0 +1,46 @@
+series,concurrency,engine,status,repetitions,layout,total_context_tokens,slot_context_limit,burst_source,wall_output_tok_s,client_ttft_ms,client_decode_tok_s
+fresh-per-sequence,1,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,55.922713632094286,240.2149349800311,62.06904138886478
+fresh-per-sequence,1,Ollama,measured,3,partitioned,131072,131072,fresh-per-sequence,53.73645339194836,202.83602899871767,58.914972817018445
+fresh-per-sequence,1,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,4,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,124.22122426990833,537.94876349275,35.375413217074424
+fresh-per-sequence,4,Ollama,measured,3,partitioned,524288,131072,fresh-per-sequence,131.6531117292449,616.3394385075662,38.22573121266593
+fresh-per-sequence,4,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,8,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,176.7966429370149,892.8192664752714,25.635577240206942
+fresh-per-sequence,8,Ollama,measured,3,partitioned,1048576,131072,fresh-per-sequence,125.48130884915501,3321.349657489918,26.646055430158142
+fresh-per-sequence,8,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,16,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,220.69619845776486,1550.5094564869069,16.46568270320636
+fresh-per-sequence,16,Ollama,measured,3,partitioned,2097152,131072,fresh-per-sequence,220.8571172974506,1538.8572524825577,16.436268079040254
+fresh-per-sequence,16,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,32,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,250.63402751038402,2643.581446027383,9.33251817330883
+fresh-per-sequence,32,Ollama,capacity guard,0,,,,,,,
+fresh-per-sequence,32,Stock llama.cpp,not measured,0,,,,,,,
+fresh-equal-total,1,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,55.922713632094286,240.2149349800311,62.06904138886478
+fresh-equal-total,1,Ollama,measured,3,partitioned,131072,131072,fresh-equal-total,54.6946465088415,195.40655595483258,59.26973473276288
+fresh-equal-total,1,Stock llama.cpp,not measured,0,,,,,,,
+fresh-equal-total,4,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,124.22122426990833,537.94876349275,35.375413217074424
+fresh-equal-total,4,Ollama,measured,3,partitioned,131072,32768,fresh-equal-total,130.81010332149444,433.65746349445544,36.5179780457622
+fresh-equal-total,4,Stock llama.cpp,not measured,0,,,,,,,
+fresh-equal-total,8,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,176.7966429370149,892.8192664752714,25.635577240206942
+fresh-equal-total,8,Ollama,measured,3,partitioned,131072,16384,fresh-equal-total,187.54243826354866,728.6126344988588,26.8697270036985
+fresh-equal-total,8,Stock llama.cpp,not measured,0,,,,,,,
+fresh-equal-total,16,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,220.69619845776486,1550.5094564869069,16.46568270320636
+fresh-equal-total,16,Ollama,measured,3,partitioned,131072,8192,fresh-equal-total,217.8121231121256,1353.7601415009703,15.794143076212233
+fresh-equal-total,16,Stock llama.cpp,not measured,0,,,,,,,
+fresh-equal-total,32,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,250.63402751038402,2643.581446027383,9.33251817330883
+fresh-equal-total,32,Ollama,measured,3,partitioned,131072,4096,fresh-equal-total,212.41725937472773,5801.613482501125,9.415512599759563
+fresh-equal-total,32,Stock llama.cpp,not measured,0,,,,,,,
+historical-repeated,1,LocalAI,measured,3,shared,131072,131072,historical-repeated,58.71790125030395,114.29608199978247,61.7770964557621
+historical-repeated,1,Ollama,measured,3,partitioned,131072,131072,historical-repeated,47.31978102307037,79.77061602286994,
+historical-repeated,1,Stock llama.cpp,measured,3,shared,131072,131072,historical-repeated,54.3320867375706,161.23442101525143,57.9069605013256
+historical-repeated,4,LocalAI,measured,3,shared,131072,131072,historical-repeated,125.00426122326346,389.54961599665694,33.88848321525155
+historical-repeated,4,Ollama,measured,3,partitioned,131072,32768,historical-repeated,134.11725086370637,270.60914199682884,
+historical-repeated,4,Stock llama.cpp,measured,3,shared,131072,131072,historical-repeated,125.40331438700555,500.0877340207808,35.388609283853995
+historical-repeated,8,LocalAI,measured,3,shared,131072,131072,historical-repeated,167.3626147900867,680.1893984957132,23.3698211375676
+historical-repeated,8,Ollama,measured,3,partitioned,131072,16384,historical-repeated,185.04242480081592,539.7198550053872,
+historical-repeated,8,Stock llama.cpp,measured,3,shared,131072,131072,historical-repeated,159.68844422629863,1030.3444760211278,23.641690357244215
+historical-repeated,16,LocalAI,measured,3,shared,131072,131072,historical-repeated,204.21537276220025,1445.461904455442,14.811073595558625
+historical-repeated,16,Ollama,measured,3,partitioned,131072,8192,historical-repeated,222.52991333824374,1097.742012992967,
+historical-repeated,16,Stock llama.cpp,measured,3,shared,131072,131072,historical-repeated,198.7679076969523,1986.1270299879834,15.349164498857704
+historical-repeated,32,LocalAI,measured,3,shared,131072,131072,historical-repeated,230.262713922878,3044.1970769898035,8.620703489984255
+historical-repeated,32,Ollama,measured,3,partitioned,131072,4096,historical-repeated,265.3479268915355,2127.253003505757,
+historical-repeated,32,Stock llama.cpp,measured,3,shared,131072,131072,historical-repeated,229.42090639896043,4026.1382769967895,9.133254255713968

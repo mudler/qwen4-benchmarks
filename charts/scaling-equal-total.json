@@ -1,0 +1,75 @@
+{
+  "data": {
+    "values": [
+      {
+        "Requests": 1,
+        "Stack": "Ollama",
+        "Output tokens/s": 54.69
+      },
+      {
+        "Requests": 4,
+        "Stack": "Ollama",
+        "Output tokens/s": 130.81
+      },
+      {
+        "Requests": 8,
+        "Stack": "Ollama",
+        "Output tokens/s": 187.54
+      },
+      {
+        "Requests": 16,
+        "Stack": "Ollama",
+        "Output tokens/s": 217.81
+      },
+      {
+        "Requests": 32,
+        "Stack": "Ollama",
+        "Output tokens/s": 212.42
+      },
+      {
+        "Requests": 1,
+        "Stack": "LocalAI",
+        "Output tokens/s": 55.92
+      },
+      {
+        "Requests": 4,
+        "Stack": "LocalAI",
+        "Output tokens/s": 124.22
+      },
+      {
+        "Requests": 8,
+        "Stack": "LocalAI",
+        "Output tokens/s": 176.8
+      },
+      {
+        "Requests": 16,
+        "Stack": "LocalAI",
+        "Output tokens/s": 220.7
+      },
+      {
+        "Requests": 32,
+        "Stack": "LocalAI",
+        "Output tokens/s": 250.63
+      }
+    ]
+  },
+  "semantic_types": {
+    "Requests": "Quantity",
+    "Stack": "Category",
+    "Output tokens/s": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Line Chart",
+    "encodings": {
+      "x": {
+        "field": "Requests"
+      },
+      "y": {
+        "field": "Output tokens/s"
+      },
+      "color": {
+        "field": "Stack"
+      }
+    }
+  }
+}
