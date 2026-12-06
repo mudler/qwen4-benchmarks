@@ -70,6 +70,26 @@
         "Requests": 32,
         "Stack": "Stock llama.cpp",
         "Output tokens/s": 258.37
+      },
+      {
+        "Requests": 1,
+        "Stack": "Strata (native)",
+        "Output tokens/s": 50.63
+      },
+      {
+        "Requests": 4,
+        "Stack": "Strata (native)",
+        "Output tokens/s": 100.54
+      },
+      {
+        "Requests": 8,
+        "Stack": "Strata (native)",
+        "Output tokens/s": 100.14
+      },
+      {
+        "Requests": 16,
+        "Stack": "Strata (native)",
+        "Output tokens/s": 117.12
       }
     ]
   },

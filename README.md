@@ -2,7 +2,7 @@
 
 A person reading a chat notices when the text stops. A person submitting a long document notices how long it takes to start. On the same NVIDIA GB10, with the same model, a serving setting that helped one made the other wait longer. That trade-off was clearer than any overall throughput ranking.
 
-We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights, 2,048-token context and token-ID interface differ from the GGUF/HTTP runs. It reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
+We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights and token-ID interface differ from the GGUF/HTTP runs. In the earlier 2,048-context repeated-prompt run it reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
 
 ## Reports by engine
 
@@ -14,17 +14,17 @@ We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used
 
 | Active requests | LocalAI | Ollama | Stock llama.cpp | Strata native |
 |---:|---:|---:|---|---|
-| 1 | 55.9 | 53.7 | 54.1 | Not measured |
-| 4 | 124.2 | 131.7 | 130.0 | Not measured |
-| 8 | 176.8 | 125.5 | 174.2 | Not measured |
-| 16 | 220.7 | 220.9 | 214.9 | Not measured |
-| 32 | 250.6 | Capacity guard | 258.4 | Not measured |
+| 1 | 55.9 | 53.7 | 54.1 | 50.6 |
+| 4 | 124.2 | 131.7 | 130.0 | 100.5 |
+| 8 | 176.8 | 125.5 | 174.2 | 100.1 |
+| 16 | 220.7 | 220.9 | 214.9 | 117.1 |
+| 32 | 250.6 | Capacity guard | 258.4 | Capacity guard |
 
 ![Fresh short-request throughput at the same individual context limit](charts/scaling-matched.svg)
 
 LocalAI shares a 131,072-token pool; Ollama reserves that capacity per slot. The request limit matches, not the memory reservation. Ollama’s 32-slot allocation failed preflight and was not timed. These runs took place in separate jobs.
 
-The [scaling report](reports/scaling.md) keeps the historical repeated-prompt runs separate. The [Strata report](reports/strata.md) uses native token IDs, different weights and a 2,048-token context; its results do not qualify for this table.
+The [scaling report](reports/scaling.md) keeps the historical repeated-prompt runs separate. The [Strata report](reports/strata.md) verifies the native per-sequence admission limit and zero prompt reuse for P1–P16. P32 was not launched after memory preflight. The Strata column uses different weights and native token IDs; its earlier 2,048-context results are not used here.
 
 ## Which result matters for my workload?
 

@@ -24,3 +24,21 @@ P1 ran first with `GEN`, then P4, P8, P16 and P32 with native `BGEN` slots. Each
 
 - Model: `strata-engine/Qwen4-35B-A3B-Strata` at `e41f3637798568c4e0f7844bf14c217bbbe0f69e`. Balanced `.strata`, PLE Q8_0 and tokenizer files passed their pinned SHA-256 manifests.
 - Engine: `strata-q4-lite` 0.1.75.1, Linux AArch64 CUDA 13, from the Strata v0.2.28 ARM64 feed. Package SHA-256: `57c1c7feefaa930e06b3bfd9e9aab5d4b88514db6fc7cf529835d6b17e7b528a`.
+
+## Fresh prompts at a 131,072-token sequence limit
+
+This second run used the exact warmup and burst prompts from the cache-neutral short-request comparison, not the repeated prompts in the chart above. All 198 candidate prompts round-tripped through the pinned tokenizer to 128 IDs each, with distinct first IDs. One fresh warmup per repetition is excluded below. Rates include prefill and are aggregate output tokens per wall second.
+
+| Streams | Rep 0 | Rep 1 | Rep 2 | Median (tok/s) |
+|---:|---:|---:|---:|---:|
+| 1 | 50.2 | 50.7 | 50.6 | 50.6 |
+| 4 | 100.5 | 100.6 | 100.3 | 100.5 |
+| 8 | 99.8 | 100.7 | 100.1 | 100.1 |
+| 16 | 116.4 | 118.5 | 117.1 | 117.1 |
+| 32 | — | — | — | Not launched: capacity guard |
+
+**Context evidence.** For each completed cell, the running engine emitted `READY 131072 stop`, with the requested parallel slot count in `INFO` for P4–P16. In the [release’s batch serving code](https://github.com/Niko1221/Strata/blob/v0.2.28/engine/src/q4lite/q4_serve_batch.hpp), that same `max_ctx` bounds each slot’s prompt and generation; it is not divided by the slot count. This verifies the configured per-sequence admission limit, **not** successful ingestion of 131,072 tokens on every slot. All requests were short.
+
+**Work evidence.** For all 87 measured requests (and 12 excluded warmups), native prefill progress reached `PP 128 128`; the prompt terminal records reported 128 input tokens and zero reused. All measured streams emitted 128 output IDs, and all slots’ decode intervals overlapped in every concurrent burst. MTP and Loop were off. This qualifies the completed rows for the short-request admission rule, not for a same-weights or same-interface speed comparison.
+
+**Capacity and provenance.** The 8-slot mixer arena used 22,977 MiB. A separate bounded P16 job allowed 46 GiB for the arena plus 52 GiB fixed allowance and 12 GiB reserve; 113 GiB was available and the arena used 45,250 MiB. P32 was not launched: 114 GiB was available against the initial conservative 192 GiB gate. This is a preflight decision, not an engine rejection or proof of a hard limit. No smaller context was substituted. Benchmark jobs: `89b2b1ca-7c32-451f-8f8d-053bb9da7b5f` (P1–P8) and `985768bd-7edf-4c4e-9e31-f6e035f19c6b` (P16). The [CSV](../data/strata.csv) separates both runs; blank reuse counts mean not audited, not zero.
