@@ -6,6 +6,8 @@ A person reading a chat notices when the text stops. A person submitting a long 
 
 We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights and token-ID interface differ from the GGUF/HTTP runs. In the earlier 2,048-context repeated-prompt run it reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
 
+[Fresh HTTP drafting results: LocalAI and stock llama.cpp](reports/results.md) · [Time to first text, drafting off versus on](charts/drafting-fresh-ttft.svg)
+
 ## Reports by engine
 
 [LocalAI](reports/localai.md) · [Stock llama.cpp](reports/llama-cpp.md) · [Ollama](reports/ollama.md) · [Strata native](reports/strata.md)

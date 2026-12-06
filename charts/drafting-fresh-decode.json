@@ -1,0 +1,115 @@
+{
+  "data": {
+    "values": [
+      {
+        "Active streams": 1,
+        "Server and mode": "LocalAI \u00b7 off",
+        "Per-user decode (tokens/s)": 61.89
+      },
+      {
+        "Active streams": 1,
+        "Server and mode": "LocalAI \u00b7 MTP",
+        "Per-user decode (tokens/s)": 60.46
+      },
+      {
+        "Active streams": 4,
+        "Server and mode": "LocalAI \u00b7 off",
+        "Per-user decode (tokens/s)": 35.84
+      },
+      {
+        "Active streams": 4,
+        "Server and mode": "LocalAI \u00b7 MTP",
+        "Per-user decode (tokens/s)": 35.11
+      },
+      {
+        "Active streams": 8,
+        "Server and mode": "LocalAI \u00b7 off",
+        "Per-user decode (tokens/s)": 25.19
+      },
+      {
+        "Active streams": 8,
+        "Server and mode": "LocalAI \u00b7 MTP",
+        "Per-user decode (tokens/s)": 24.8
+      },
+      {
+        "Active streams": 16,
+        "Server and mode": "LocalAI \u00b7 off",
+        "Per-user decode (tokens/s)": 16.16
+      },
+      {
+        "Active streams": 16,
+        "Server and mode": "LocalAI \u00b7 MTP",
+        "Per-user decode (tokens/s)": 15.48
+      },
+      {
+        "Active streams": 1,
+        "Server and mode": "Stock llama.cpp \u00b7 off",
+        "Per-user decode (tokens/s)": 57.97
+      },
+      {
+        "Active streams": 1,
+        "Server and mode": "Stock llama.cpp \u00b7 MTP",
+        "Per-user decode (tokens/s)": 57.41
+      },
+      {
+        "Active streams": 4,
+        "Server and mode": "Stock llama.cpp \u00b7 off",
+        "Per-user decode (tokens/s)": 36.07
+      },
+      {
+        "Active streams": 4,
+        "Server and mode": "Stock llama.cpp \u00b7 MTP",
+        "Per-user decode (tokens/s)": 31.67
+      },
+      {
+        "Active streams": 8,
+        "Server and mode": "Stock llama.cpp \u00b7 off",
+        "Per-user decode (tokens/s)": 25.0
+      },
+      {
+        "Active streams": 8,
+        "Server and mode": "Stock llama.cpp \u00b7 MTP",
+        "Per-user decode (tokens/s)": 21.36
+      },
+      {
+        "Active streams": 16,
+        "Server and mode": "Stock llama.cpp \u00b7 off",
+        "Per-user decode (tokens/s)": 15.86
+      },
+      {
+        "Active streams": 16,
+        "Server and mode": "Stock llama.cpp \u00b7 MTP",
+        "Per-user decode (tokens/s)": 12.9
+      },
+      {
+        "Active streams": 32,
+        "Server and mode": "Stock llama.cpp \u00b7 off",
+        "Per-user decode (tokens/s)": 9.61
+      },
+      {
+        "Active streams": 32,
+        "Server and mode": "Stock llama.cpp \u00b7 MTP",
+        "Per-user decode (tokens/s)": 7.46
+      }
+    ]
+  },
+  "semantic_types": {
+    "Active streams": "Quantity",
+    "Server and mode": "Category",
+    "Per-user decode (tokens/s)": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Line Chart",
+    "encodings": {
+      "x": {
+        "field": "Active streams"
+      },
+      "color": {
+        "field": "Server and mode"
+      },
+      "y": {
+        "field": "Per-user decode (tokens/s)"
+      }
+    }
+  }
+}

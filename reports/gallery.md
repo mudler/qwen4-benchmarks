@@ -22,7 +22,17 @@ Lower is better. At P16, stock returned first text in 1.38 s, Ollama in 1.54 s a
 
 Here 131,072 tokens is the **whole server budget**. At P32, Ollama’s fixed slots hold 4,096 tokens each; LocalAI shares its pool. Both complete this burst. The LocalAI points are the same measurements as in the matched-limit view, not another replication. [Data](../data/scaling-medians.csv) · [Capacity explanation](scaling.md)
 
-## HTTP: drafting off versus on
+## HTTP: fresh prompts, drafting off versus on
+
+![HTTP TTFT (ms) by active streams, draft-off versus native MTP](../charts/drafting-fresh-ttft.svg)
+
+![Per-user decode (tokens/s) by active streams, draft-off versus native MTP](../charts/drafting-fresh-decode.svg)
+
+![Aggregate wall (tokens/s) by active streams, draft-off versus native MTP](../charts/drafting-fresh-wall.svg)
+
+Only three-pair medians are shown. LocalAI at 32 has two valid pairs; see the [fresh drafting results and exclusions](results.md).
+
+## HTTP: earlier repeated-prompt drafting off versus on
 
 ![Per-user decode rate with one active stream and eight configured slots](../charts/drafting-solo.svg)
 
