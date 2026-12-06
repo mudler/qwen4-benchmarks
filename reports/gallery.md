@@ -95,3 +95,11 @@ This brings the preceding two historical views together; it is not a fourth HTTP
 ![Ollama HTTP time to first text with native MTP on and off at 131K context](../charts/ollama-mtp-ttft.svg)
 
 Drafting delayed first text at all three measured loads. At four streams the median rose from 446 to 509 ms. Each request did equal token work, but none of the 39 paired outputs matched exactly. [Report](ollama.md) · [Data](../data/ollama-mtp.csv)
+
+## Time per output token
+
+![Time per output token across concurrent requests](../charts/tpot-scaling.svg)
+
+![Time per output token with drafting off and on](../charts/tpot-paired-mtp.svg)
+
+[Timing definition and coverage](tpot.md) · [Request-level CSV](../data/tpot-requests.csv) · [Summary](../data/tpot-summary.csv)

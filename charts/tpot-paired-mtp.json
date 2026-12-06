@@ -1,0 +1,145 @@
+{
+  "data": {
+    "values": [
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "LocalAI \u00b7 off",
+        "Mean interval (ms/token)": 16.157747826568315
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "LocalAI \u00b7 on",
+        "Mean interval (ms/token)": 16.540360070974018
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "LocalAI \u00b7 off",
+        "Mean interval (ms/token)": 27.90179765392755
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "LocalAI \u00b7 on",
+        "Mean interval (ms/token)": 28.48485826379913
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "LocalAI \u00b7 off",
+        "Mean interval (ms/token)": 39.70547998782365
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "LocalAI \u00b7 on",
+        "Mean interval (ms/token)": 40.33473298832679
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "LocalAI \u00b7 off",
+        "Mean interval (ms/token)": 61.872959224503546
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "LocalAI \u00b7 on",
+        "Mean interval (ms/token)": 64.61508224413943
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Stock llama.cpp \u00b7 off",
+        "Mean interval (ms/token)": 17.251751440628542
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Stock llama.cpp \u00b7 on",
+        "Mean interval (ms/token)": 17.41747392110497
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Stock llama.cpp \u00b7 off",
+        "Mean interval (ms/token)": 27.725043838594374
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Stock llama.cpp \u00b7 on",
+        "Mean interval (ms/token)": 31.579058047193357
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Stock llama.cpp \u00b7 off",
+        "Mean interval (ms/token)": 39.993677070817185
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Stock llama.cpp \u00b7 on",
+        "Mean interval (ms/token)": 46.81597194495963
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "Stock llama.cpp \u00b7 off",
+        "Mean interval (ms/token)": 63.04066054322243
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "Stock llama.cpp \u00b7 on",
+        "Mean interval (ms/token)": 77.51951464951426
+      },
+      {
+        "Concurrent requests": 32,
+        "HTTP series": "Stock llama.cpp \u00b7 off",
+        "Mean interval (ms/token)": 104.07621023248822
+      },
+      {
+        "Concurrent requests": 32,
+        "HTTP series": "Stock llama.cpp \u00b7 on",
+        "Mean interval (ms/token)": 134.07317171259194
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Ollama \u00b7 off",
+        "Mean interval (ms/token)": 16.793268385772247
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Ollama \u00b7 on",
+        "Mean interval (ms/token)": 18.426543464664164
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Ollama \u00b7 off",
+        "Mean interval (ms/token)": 26.56439071664161
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Ollama \u00b7 on",
+        "Mean interval (ms/token)": 56.80622394892431
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Ollama \u00b7 off",
+        "Mean interval (ms/token)": 37.43799307840092
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Ollama \u00b7 on",
+        "Mean interval (ms/token)": 53.35762907474074
+      }
+    ]
+  },
+  "semantic_types": {
+    "Concurrent requests": "Quantity",
+    "HTTP series": "Category",
+    "Mean interval (ms/token)": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Line Chart",
+    "encodings": {
+      "x": {
+        "field": "Concurrent requests"
+      },
+      "y": {
+        "field": "Mean interval (ms/token)"
+      },
+      "color": {
+        "field": "HTTP series"
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Qwen4 on one DGX Spark
 
+[Time per output token (TPOT): scaling and drafting comparisons](reports/tpot.md)
+
 **[Browse every benchmark chart](reports/gallery.md)** — start with the matched-context tests, then explore drafting, queueing, long documents, and the original repeated-prompt runs.
 
 A person reading a chat notices when the text stops. A person submitting a long document notices how long it takes to start. On the same NVIDIA GB10, with the same model, a serving setting that helped one made the other wait longer. That trade-off was clearer than any overall throughput ranking.

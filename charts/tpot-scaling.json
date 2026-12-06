@@ -1,0 +1,95 @@
+{
+  "data": {
+    "values": [
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "LocalAI",
+        "Mean interval (ms/token)": 16.111091417297136
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Ollama",
+        "Mean interval (ms/token)": 16.97361387411411
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "LocalAI",
+        "Mean interval (ms/token)": 28.268221236387724
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Ollama",
+        "Mean interval (ms/token)": 26.160389314658616
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "LocalAI",
+        "Mean interval (ms/token)": 39.00829072850097
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Ollama",
+        "Mean interval (ms/token)": 37.52901262601867
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "LocalAI",
+        "Mean interval (ms/token)": 60.73237468092519
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "Ollama",
+        "Mean interval (ms/token)": 60.84106168086369
+      },
+      {
+        "Concurrent requests": 32,
+        "HTTP series": "LocalAI",
+        "Mean interval (ms/token)": 107.1522156652943
+      },
+      {
+        "Concurrent requests": 1,
+        "HTTP series": "Stock llama.cpp",
+        "Mean interval (ms/token)": 17.21950714965901
+      },
+      {
+        "Concurrent requests": 4,
+        "HTTP series": "Stock llama.cpp",
+        "Mean interval (ms/token)": 27.704035495930373
+      },
+      {
+        "Concurrent requests": 8,
+        "HTTP series": "Stock llama.cpp",
+        "Mean interval (ms/token)": 40.63226331110611
+      },
+      {
+        "Concurrent requests": 16,
+        "HTTP series": "Stock llama.cpp",
+        "Mean interval (ms/token)": 64.46428898805348
+      },
+      {
+        "Concurrent requests": 32,
+        "HTTP series": "Stock llama.cpp",
+        "Mean interval (ms/token)": 104.36413476383865
+      }
+    ]
+  },
+  "semantic_types": {
+    "Concurrent requests": "Quantity",
+    "HTTP series": "Category",
+    "Mean interval (ms/token)": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Line Chart",
+    "encodings": {
+      "x": {
+        "field": "Concurrent requests"
+      },
+      "y": {
+        "field": "Mean interval (ms/token)"
+      },
+      "color": {
+        "field": "HTTP series"
+      }
+    }
+  }
+}
