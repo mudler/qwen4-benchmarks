@@ -26,6 +26,19 @@ LocalAI shares a 131,072-token pool; Ollama reserves that capacity per slot. The
 
 The [scaling report](reports/scaling.md) keeps the historical repeated-prompt runs separate. The [Strata report](reports/strata.md) verifies the native per-sequence admission limit and zero prompt reuse for P1–P16. P32 was not launched after memory preflight. The Strata column uses different weights and native token IDs; its earlier 2,048-context results are not used here.
 
+### What one user sees at 16 concurrent requests
+
+**Drafting OFF · 131,072-token request limit · 128 fresh input → 128 output tokens.** Per-user speed below is 1,000 divided by median TPOT. Total throughput includes prefill and queueing; it is not the speed of one stream.
+
+| Engine | Output observed at | TPOT (ms/output token) | Per-user decode (output tok/s) | Entire server (output tok/s) |
+|---|---|---:|---:|---:|
+| LocalAI | HTTP text | 60.73 | 16.5 | 220.7 |
+| Stock llama.cpp | HTTP text | 64.46 | 15.5 | 214.9 |
+| Ollama | HTTP text | 60.84 | 16.4 | 220.9 |
+| Strata | Native token IDs | 127.12 | 7.9 | 117.1 |
+
+[Per-request timing data](data/tpot-requests.csv) · [Scaling results](reports/scaling.md) · [Strata measurements](reports/strata.md)
+
 ## When the KV cache fills: speed and completion
 
 Each number below is **aggregate output tokens per wall second**, including prompt processing. Drain time runs from burst release to the last response. Values are medians of three bursts. We report speed only when *every* request reached its requested length; **incomplete** means a timing exists, but it describes less work. These are deliberately constrained aggregate KV pools, not the 131K-per-request short sweep above.
@@ -42,6 +55,8 @@ Each number below is **aggregate output tokens per wall second**, including prom
 Across the three constrained 4K bursts, stock reached the cap on **0/96** requests, LocalAI paging-off on **6/96**, and paging plus preemption on **96/96**. In the 1,024-output overload case the counts were **0/96, 0/96, 96/96**; in recovery, **0/48, 12/48, 48/48**. All 18 post-drain probes succeeded. No preemptions occurred in the constrained 4K case, so preemption alone does not explain that result. [Capacity report](reports/paged-capacity.md) · [Completion counts](data/paged-counts.csv) · [Reference matrix coverage](data/paged-coverage.csv)
 
 ![Requests reaching their requested length under KV pressure](charts/paged-capacity.svg)
+
+**Other two engines:** Ollama and Strata have separate replays of the same constrained-budget scenarios underway. Their outcomes are **pending**, not zero. Ollama uses fixed KV partitions; Strata uses explicit native slots. Equal nominal budgets do not establish the same paging or preemption mechanism.
 
 ## Drafting: faster answers or a longer wait?
 
