@@ -1,5 +1,21 @@
 # Fresh requests: what native drafting changes on DGX Spark
 
+## Where are the four engines?
+
+The HTTP drafting charts below cover the paired LocalAI and stock experiment, not the entire suite. [All four draft-off throughput curves](../README.md#short-request-results-across-all-four-engines) use the 131,072-token request limit. The table here distinguishes **measured without drafting** from **measured with MTP configured**.
+
+| Engine | Draft-off scaling: active requests | Full paired draft-off/on results | Why the series ends |
+|---|---|---|---|
+| LocalAI | 1, 4, 8, 16, 32 | 1, 4, 8, 16 | At 32 only two pairs passed equal-work checks. Under concurrency automatic drafting paused. |
+| Stock llama.cpp | 1, 4, 8, 16, 32 | 1, 4, 8, 16, 32 | Stock continued to draft under concurrent load. |
+| [Ollama](ollama.md) | 1, 4, 8, 16 | 1, 4, 8 | MTP preflight stopped at 16; 32 was not attempted. The separate draft-off run reached 16. |
+| [Strata native](strata.md) | 1, 4, 8, 16 | 1 | This release drafts for single-request GEN, not concurrent BGEN. Draft-off P32 stopped at memory preflight. |
+
+**At 16 active requests**, the four-engine draft-off scaling sweep measured **220.7 / 214.9 / 220.9 / 117.1** aggregate output tok/s for LocalAI / stock / Ollama / Strata. In the separate paired MTP experiment, LocalAI measured **217.75 off → 205.97 on** and stock **220.03 off → 173.06 on**. Use each experiment’s own baseline.
+
+**Strata at one active request:** native MTP raised wall throughput from **50.4 to 64.5 tok/s**; time to first native token ID was **121.9 ms off and 121.2 ms on**. See the [native TTFT chart](../charts/strata-mtp-ttft.svg) and [per-run data](../data/strata-mtp.csv). This is not HTTP time to first text. [Ollama’s HTTP MTP chart](../charts/ollama-mtp-ttft.svg) and [per-run data](../data/ollama-mtp.csv) cover the other separately executed comparison.
+
+
 With one fresh request and eight configured slots, native MTP did not improve median decode on either server. LocalAI went from 61.89 to 60.46 tokens/s; stock llama.cpp went from 57.97 to 57.41. Both took longer to deliver first text. This differs from the [earlier repeated-prompt drafting run](drafting.md); its latency numbers do not describe fresh prefill.
 
 ![HTTP TTFT (ms) by active streams, draft-off versus native MTP](../charts/drafting-fresh-ttft.svg)
