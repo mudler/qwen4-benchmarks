@@ -37,3 +37,5 @@ Ollama v0.40.21 accepted draft tokens from the APEX GGUF’s embedded next-token
 Wall rate is all output tokens divided by first send to last completion. TTFT is send to first nonempty text; client decode is 127 divided by seconds between first and last nonempty text. Latency and decode use the median request in each burst; the table gives medians across the three bursts. [Per-burst CSV](../data/ollama-mtp.csv) · [Chart data](../charts/ollama-mtp-ttft.json). Counts in the CSV are burst totals; the paired text-match count is repeated on both arm rows.
 
 **Capacity and release.** The paired guard stopped before P16 allocation: 117.94 GiB required including reserve versus 114.5 GiB available. P32 was not attempted. Neither has a paired speed result. Run `ollama-native-mtp.D57wuX`, resource-controller job `9e848f6d-9521-456b-86b9-8da751a2b50a`, ended with the intended capacity exit 42 and released the lease; the post-run queue showed the next job running.
+
+[Overload, mixed chat/document, and fit-boundary tests](ollama-workloads.md)

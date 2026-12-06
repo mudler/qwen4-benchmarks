@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 640 265"><title>Requests reaching output cap (%)</title><rect width="640" height="265" fill="white"/><g fill="#222" font-family="sans-serif"><text x="12" y="25" font-size="19">Requests reaching output cap (%)</text>
+<text x="110" y="58" text-anchor="end">64 arrivals</text><rect x="120" y="46" width="415.632" height="17" fill="#287399"/><text x="541.632" y="59">98.96</text>
+<text x="110" y="88" text-anchor="end">Mixed chats</text><rect x="120" y="76" width="139.986" height="17" fill="#287399"/><text x="265.986" y="89">33.33</text>
+<text x="110" y="118" text-anchor="end">Mixed doc</text><rect x="120" y="106" width="420.000" height="17" fill="#287399"/><text x="546.000" y="119">100.00</text>
+<text x="110" y="148" text-anchor="end">Chats only</text><rect x="120" y="136" width="157.500" height="17" fill="#287399"/><text x="283.500" y="149">37.50</text>
+<text x="110" y="178" text-anchor="end">Fit P1</text><rect x="120" y="166" width="420.000" height="17" fill="#287399"/><text x="546.000" y="179">100.00</text>
+<text x="110" y="208" text-anchor="end">Fit P16</text><rect x="120" y="196" width="349.986" height="17" fill="#287399"/><text x="475.986" y="209">83.33</text>
+<text x="110" y="238" text-anchor="end">Fit P32</text><rect x="120" y="226" width="380.604" height="17" fill="#287399"/><text x="506.604" y="239">90.62</text>
+</g></svg>

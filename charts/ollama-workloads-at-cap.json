@@ -1,0 +1,49 @@
+{
+  "data": {
+    "values": [
+      {
+        "Workload": "64 arrivals",
+        "Percent": 98.96
+      },
+      {
+        "Workload": "Mixed chats",
+        "Percent": 33.33
+      },
+      {
+        "Workload": "Mixed doc",
+        "Percent": 100.0
+      },
+      {
+        "Workload": "Chats only",
+        "Percent": 37.5
+      },
+      {
+        "Workload": "Fit P1",
+        "Percent": 100.0
+      },
+      {
+        "Workload": "Fit P16",
+        "Percent": 83.33
+      },
+      {
+        "Workload": "Fit P32",
+        "Percent": 90.62
+      }
+    ]
+  },
+  "semantic_types": {
+    "Workload": "Category",
+    "Percent": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Bar Chart",
+    "encodings": {
+      "x": {
+        "field": "Percent"
+      },
+      "y": {
+        "field": "Workload"
+      }
+    }
+  }
+}

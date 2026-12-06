@@ -1,0 +1,49 @@
+{
+  "data": {
+    "values": [
+      {
+        "Workload": "64 arrivals",
+        "Seconds": 135.03
+      },
+      {
+        "Workload": "Mixed chats",
+        "Seconds": 11.43
+      },
+      {
+        "Workload": "Mixed doc",
+        "Seconds": 33.45
+      },
+      {
+        "Workload": "Chats only",
+        "Seconds": 6.5
+      },
+      {
+        "Workload": "Fit P1",
+        "Seconds": 2.46
+      },
+      {
+        "Workload": "Fit P16",
+        "Seconds": 43.99
+      },
+      {
+        "Workload": "Fit P32",
+        "Seconds": 61.89
+      }
+    ]
+  },
+  "semantic_types": {
+    "Workload": "Category",
+    "Seconds": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Bar Chart",
+    "encodings": {
+      "x": {
+        "field": "Seconds"
+      },
+      "y": {
+        "field": "Workload"
+      }
+    }
+  }
+}

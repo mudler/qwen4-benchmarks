@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 640 265"><title>Client first-text latency: p95 (s)</title><rect width="640" height="265" fill="white"/><g fill="#222" font-family="sans-serif"><text x="12" y="25" font-size="19">Client first-text latency: p95 (s)</text>
+<text x="110" y="58" text-anchor="end">64 arrivals</text><rect x="120" y="46" width="378.084" height="17" fill="#287399"/><text x="504.084" y="59">135.03</text>
+<text x="110" y="88" text-anchor="end">Mixed chats</text><rect x="120" y="76" width="32.004" height="17" fill="#287399"/><text x="158.004" y="89">11.43</text>
+<text x="110" y="118" text-anchor="end">Mixed doc</text><rect x="120" y="106" width="93.660" height="17" fill="#287399"/><text x="219.660" y="119">33.45</text>
+<text x="110" y="148" text-anchor="end">Chats only</text><rect x="120" y="136" width="18.200" height="17" fill="#287399"/><text x="144.200" y="149">6.50</text>
+<text x="110" y="178" text-anchor="end">Fit P1</text><rect x="120" y="166" width="6.888" height="17" fill="#287399"/><text x="132.888" y="179">2.46</text>
+<text x="110" y="208" text-anchor="end">Fit P16</text><rect x="120" y="196" width="123.172" height="17" fill="#287399"/><text x="249.172" y="209">43.99</text>
+<text x="110" y="238" text-anchor="end">Fit P32</text><rect x="120" y="226" width="173.292" height="17" fill="#287399"/><text x="299.292" y="239">61.89</text>
+</g></svg>

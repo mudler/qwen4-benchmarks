@@ -103,3 +103,11 @@ Drafting delayed first text at all three measured loads. At four streams the med
 ![Time per output token with drafting off and on](../charts/tpot-paired-mtp.svg)
 
 [Timing definition and coverage](tpot.md) · [Request-level CSV](../data/tpot-requests.csv) · [Summary](../data/tpot-summary.csv)
+
+## Ollama under load: completion and tail latency
+
+![Requests reaching their requested output length](../charts/ollama-workloads-at-cap.svg)
+
+![Ollama p95 time to first text](../charts/ollama-workloads-ttft.svg)
+
+[Workload report](ollama-workloads.md) · [Per-request data](../data/ollama-workloads-requests.csv). HTTP success alone does not establish a full completion.
