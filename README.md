@@ -4,6 +4,26 @@ A person reading a chat notices when the text stops. A person submitting a long 
 
 We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights, 2,048-token context and token-ID interface differ from the GGUF/HTTP runs. It reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
 
+## Reports by engine
+
+[LocalAI](reports/localai.md) · [Stock llama.cpp](reports/llama-cpp.md) · [Ollama](reports/ollama.md) · [Strata native](reports/strata.md)
+
+## Short-request results across all four engines
+
+Aggregate output tokens per wall second, including prefill. The first three columns use the original repeated-prompt HTTP runs, **not** the fresh-prompt context comparison. Strata used native token IDs, different weights, a 2,048-token context and session reuse. Read its column as a separate experiment, not a fourth HTTP server.
+
+| Active requests | LocalAI · HTTP | Stock llama.cpp · HTTP | Ollama · HTTP | Strata · native |
+|---:|---:|---:|---:|---:|
+| 1 | 58.7 | 54.3 | 47.3 | 54.7 |
+| 4 | 125.0 | 125.4 | 134.1 | 108.1 |
+| 8 | 167.4 | 159.7 | 185.0 | 100.6 |
+| 16 | 204.2 | 198.8 | 222.5 | 120.9 |
+| 32 | 230.3 | 229.4 | 265.3 | 221.1 |
+
+![Repeated short prompts: three HTTP serving stacks and a separate native Strata run](charts/scaling-four-engines.svg)
+
+For the fresh-prompt comparison, see [matched capacity and cache controls](reports/scaling.md). Stock and Strata did not run that protocol.
+
 ## Which result matters for my workload?
 
 | If you are… | What we measured |
