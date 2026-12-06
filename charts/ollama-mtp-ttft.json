@@ -1,0 +1,55 @@
+{
+  "data": {
+    "values": [
+      {
+        "Streams": 1,
+        "MTP": "off",
+        "Client TTFT (ms)": 193.93
+      },
+      {
+        "Streams": 1,
+        "MTP": "on",
+        "Client TTFT (ms)": 212.57
+      },
+      {
+        "Streams": 4,
+        "MTP": "off",
+        "Client TTFT (ms)": 445.79
+      },
+      {
+        "Streams": 4,
+        "MTP": "on",
+        "Client TTFT (ms)": 508.87
+      },
+      {
+        "Streams": 8,
+        "MTP": "off",
+        "Client TTFT (ms)": 773.93
+      },
+      {
+        "Streams": 8,
+        "MTP": "on",
+        "Client TTFT (ms)": 906.66
+      }
+    ]
+  },
+  "semantic_types": {
+    "Streams": "Quantity",
+    "MTP": "Category",
+    "Client TTFT (ms)": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Line Chart",
+    "encodings": {
+      "x": {
+        "field": "Streams"
+      },
+      "y": {
+        "field": "Client TTFT (ms)"
+      },
+      "color": {
+        "field": "MTP"
+      }
+    }
+  }
+}

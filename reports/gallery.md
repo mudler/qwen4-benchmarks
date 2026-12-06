@@ -79,3 +79,9 @@ Strata’s original replay used a 2,048-token context and repeated prompts with 
 ![Historical HTTP throughput alongside Strata’s native repeated-prompt replay](../charts/scaling-four-engines.svg)
 
 This brings the preceding two historical views together; it is not a fourth HTTP server or another experiment. Model format, interface and context differ. [HTTP medians](../data/scaling-medians.csv) · [Native bursts](../data/strata.csv)
+
+## Ollama: native drafting and time to first text
+
+![Ollama HTTP time to first text with native MTP on and off at 131K context](../charts/ollama-mtp-ttft.svg)
+
+Drafting delayed first text at all three measured loads. At four streams the median rose from 446 to 509 ms. Each request did equal token work, but none of the 39 paired outputs matched exactly. [Report](ollama.md) · [Data](../data/ollama-mtp.csv)
