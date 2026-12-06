@@ -1,20 +1,12 @@
 # Qwen4 on one DGX Spark
 
-[KV-pressure results: which requests finished when the cache filled?](reports/paged-capacity.md)
+At 16 simultaneous short requests, LocalAI, stock llama.cpp and Ollama delivered **215–221 output tokens/s** on one NVIDIA GB10. That near-tie disappeared when the KV cache filled: on the 32-arrival overload trace, only LocalAI with paging and preemption enabled delivered every requested output token. It took longer to drain the queue because it finished the work.
 
-[Time per output token (TPOT): scaling and drafting comparisons](reports/tpot.md)
+**[Browse every chart](reports/gallery.md)** · [Methods and builds](reports/method.md) · [Per-run data](data/)
 
-**[Browse every benchmark chart](reports/gallery.md)** — start with the matched-context tests, then explore drafting, queueing, long documents, and the original repeated-prompt runs.
+**Engine reports:** [LocalAI](reports/localai.md) · [Stock llama.cpp](reports/llama-cpp.md) · [Ollama](reports/ollama.md) · [Strata native](reports/strata.md)
 
-A person reading a chat notices when the text stops. A person submitting a long document notices how long it takes to start. On the same NVIDIA GB10, with the same model, a serving setting that helped one made the other wait longer. That trade-off was clearer than any overall throughput ranking.
-
-We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights and token-ID interface differ from the GGUF/HTTP runs. In the earlier 2,048-context repeated-prompt run it reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
-
-[Fresh HTTP drafting results: LocalAI and stock llama.cpp](reports/results.md) · [Time to first text, drafting off versus on](charts/drafting-fresh-ttft.svg)
-
-## Reports by engine
-
-[LocalAI](reports/localai.md) · [Stock llama.cpp](reports/llama-cpp.md) · [Ollama](reports/ollama.md) · [Strata native](reports/strata.md)
+The first three engines used the same APEX-I-Balanced GGUF over HTTP. Strata used native Balanced weights, a separate lookup table and token IDs. Even with matched prompt lengths, its timing boundary differs from HTTP.
 
 ## Short-request results across all four engines
 
@@ -34,17 +26,47 @@ LocalAI shares a 131,072-token pool; Ollama reserves that capacity per slot. The
 
 The [scaling report](reports/scaling.md) keeps the historical repeated-prompt runs separate. The [Strata report](reports/strata.md) verifies the native per-sequence admission limit and zero prompt reuse for P1–P16. P32 was not launched after memory preflight. The Strata column uses different weights and native token IDs; its earlier 2,048-context results are not used here.
 
-## Which result matters for my workload?
+## When the KV cache fills: speed and completion
 
-| If you are… | What we measured |
+Each number below is **aggregate output tokens per wall second**, including prompt processing. Drain time runs from burst release to the last response. Values are medians of three bursts. We report speed only when *every* request reached its requested length; **incomplete** means a timing exists, but it describes less work. These are deliberately constrained aggregate KV pools, not the 131K-per-request short sweep above.
+
+| Workload | Stock llama.cpp | LocalAI paging off | LocalAI paging + preemption | Drain time, paging on |
+|---|---:|---:|---:|---:|
+| 4K prompts fit, 1 request | 37.7 | 38.2 | 38.6 | 6.63 s |
+| 4K prompts fit, 16 requests | 82.7 | 81.9 | 79.6 | 51.49 s |
+| 4K prompts fit, 32 requests | 88.3 | 87.3 | 85.8 | 95.52 s |
+| Same 32 requests, constrained pool | Incomplete | Incomplete | **80.8** | 101.41 s |
+| 32 arrivals, 16 slots, 1,024 output tokens each | Incomplete | Incomplete | **139.1** | 235.66 s |
+| Recovery: 16 requests, 768 output tokens each | Incomplete | Incomplete | **166.6** | 73.78 s |
+
+Across the three constrained 4K bursts, stock reached the cap on **0/96** requests, LocalAI paging-off on **6/96**, and paging plus preemption on **96/96**. In the 1,024-output overload case the counts were **0/96, 0/96, 96/96**; in recovery, **0/48, 12/48, 48/48**. All 18 post-drain probes succeeded. No preemptions occurred in the constrained 4K case, so preemption alone does not explain that result. [Capacity report](reports/paged-capacity.md) · [Completion counts](data/paged-counts.csv) · [Reference matrix coverage](data/paged-coverage.csv)
+
+![Requests reaching their requested length under KV pressure](charts/paged-capacity.svg)
+
+## Drafting: faster answers or a longer wait?
+
+One active user, fresh 128-token inputs, 128 generated tokens, 131K configured request limit. Compare **off → MTP on within each row**. Time to first output is HTTP first text except for Strata, where it is the first native token ID.
+
+| Engine | End-to-end output tok/s | First output (ms) | Exact matches, on vs off |
+|---|---:|---:|---:|
+| LocalAI | 55.7 → 54.1 | 238 → 260 | 0/3 |
+| Stock llama.cpp | 54.0 → 53.1 | 177 → 195 | 0/3 |
+| Ollama | 55.0 → 50.3 | 194 → 213 | 0/3 |
+| Strata native | 50.4 → 64.5 | 122 → 121 | 3/3 |
+
+On an earlier repeated prompt, LocalAI improved solo **decode** from 62.4 to 72.3 tok/s with matching text. That gain did not repeat on these fresh prompts. LocalAI paused drafting under concurrent decode; stock kept drafting and lost aggregate throughput. An exact-text mismatch is a reproducibility observation, not a judgment of answer quality. [Fresh paired results and limits](reports/results.md) · [Earlier drafting trace](reports/drafting.md)
+
+## What the individual caller sees
+
+At 16 active users in the fresh draft-off HTTP sweep, median **time per output token** was 60.73 ms for LocalAI, 60.84 ms for Ollama and 64.46 ms for stock. TPOT starts after first text; it does not include queueing or tell you the longest pause. [TTFT chart](charts/ttft-matched-http.svg) · [TPOT report](reports/tpot.md)
+
+| Scenario | Observed behavior |
 |---|---|
-| Reading one streaming answer | LocalAI native MTP raised decode from **62.4 to 72.3 tok/s**, and its text matched draft-off on the tested prompt. Stock rose from **58.8 to 64.5**, but its text changed. [Drafting and output checks](reports/drafting.md) |
-| Serving many short chats | With fresh prompts and a 131,072-token request limit, Ollama finished faster at four users, LocalAI at eight, and both reached **about 221 output tok/s at sixteen**. [Scaling and context capacity](reports/scaling.md) |
-| Already in a chat when a long document arrives | On LocalAI, switching the prefill budget from Off to Auto cut the worst chat pause from **1,000 ms to 225 ms**. The document waited **8.59 seconds longer** for its first text. [Mixed workloads](reports/workloads.md) |
-| Sending 64 requests to eight slots | Both engines served every request. Stock drained the queue in **50.60 s** versus **53.60 s** for LocalAI. Neither number is how long the typical caller waited. [Queueing and tail latency](reports/workloads.md) |
-| Reading a 65,536-token document | Isolated prefill was nearly tied: **2,268 input tok/s** for LocalAI and **2,280** for stock. [Long-context results](reports/workloads.md) |
+| 64 arrivals, eight slots | LocalAI and stock served every request. Stock drained in **50.60 s** versus LocalAI’s **53.60 s**; p95 first text was **45.33 vs 48.00 s**. Ollama served all 192 requests across three bursts, but only 190 reached cap. Strata explicitly admitted eight and rejected 56 each time; it did not queue the excess. |
+| Eight chats plus a 32K document | Changing only LocalAI’s prefill budget from Off to Auto cut the worst chat pause from **1,000 to 225 ms**; the document waited **8.59 s longer** for first text. On Strata, chat TPOT rose from **68.8 to 144.5 ms** versus chats alone. These are different metrics. Ollama’s mixed chats reached cap only **8/24** times; its timing is not an equal-output comparison. |
+| Isolated 65,536-token prompt | LocalAI and stock processed **2,268 vs 2,280 input tok/s**; first text arrived after **29.03 vs 28.82 s**. This measures actual long inputs, not merely configured capacity. |
 
-![Single-user decode with native drafting off and on](charts/drafting-solo.svg)
+[LocalAI/stock workload report](reports/workloads.md) · [Ollama workload outcomes](reports/ollama-workloads.md) · [Strata admission and mixed loads](reports/strata-workloads.md)
 
 ## What changed when we checked the setup?
 
