@@ -59,3 +59,5 @@ Native TTFT runs from the client’s request-start timestamp (`SEND`) to its fir
 Both arms were rerun in one DGX job (`8c3ab6c8-cfb5-46c7-b9ac-8e156cd51e62`), off first, with separate engine starts, identical fresh prompts and one excluded warmup before each repetition. Both reported `READY 131072` and `loop=0`; each measured prompt evaluated 128 input IDs with zero reuse. The engine reported `spec=off` or `spec=mtp` as appropriate. The on arm used `Qwen4-35B-A3B-MTP.strata` from the same pinned revision as Balanced and PLE Q8_0 (pack SHA-256 `a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2`). This tests short requests at the configured limit, not full-context prompts.
 
 **P4, P8, P16 and P32 have no native MTP-on result.** The pinned [Strata batch implementation](https://github.com/Niko1221/Strata/blob/v0.2.28/engine/src/q4lite/q4_serve_batch.hpp) uses the single-sequence drafter only for `GEN`. Concurrent `BGEN` slots do not draft, even with the pack loaded. Serializing those requests would not test concurrent MTP.
+
+[Mixed documents and explicit-slot admission](strata-workloads.md)

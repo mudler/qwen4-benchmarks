@@ -111,3 +111,9 @@ Drafting delayed first text at all three measured loads. At four streams the med
 ![Ollama p95 time to first text](../charts/ollama-workloads-ttft.svg)
 
 [Workload report](ollama-workloads.md) · [Per-request data](../data/ollama-workloads-requests.csv). HTTP success alone does not establish a full completion.
+
+## Strata: explicit-slot admission under load
+
+![Strata requests completed and rejected](../charts/strata-workloads-status.svg)
+
+Each 64-arrival trial completed eight requests and rejected 56 at occupied slots. This is native slot admission, not HTTP queueing. [Report](strata-workloads.md) · [Per-repetition data](../data/strata-workloads.csv)

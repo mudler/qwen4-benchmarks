@@ -1,0 +1,65 @@
+{
+  "data": {
+    "values": [
+      {
+        "Workload": "Chats only",
+        "Outcome": "Accepted",
+        "Requests": 24
+      },
+      {
+        "Workload": "Chats only",
+        "Outcome": "Rejected",
+        "Requests": 0
+      },
+      {
+        "Workload": "Chats + 8,002-ID doc",
+        "Outcome": "Accepted",
+        "Requests": 27
+      },
+      {
+        "Workload": "Chats + 8,002-ID doc",
+        "Outcome": "Rejected",
+        "Requests": 0
+      },
+      {
+        "Workload": "Chats + 32,768-ID doc",
+        "Outcome": "Accepted",
+        "Requests": 27
+      },
+      {
+        "Workload": "Chats + 32,768-ID doc",
+        "Outcome": "Rejected",
+        "Requests": 0
+      },
+      {
+        "Workload": "64 arrivals / 8 slots",
+        "Outcome": "Accepted",
+        "Requests": 24
+      },
+      {
+        "Workload": "64 arrivals / 8 slots",
+        "Outcome": "Rejected",
+        "Requests": 168
+      }
+    ]
+  },
+  "semantic_types": {
+    "Workload": "Category",
+    "Outcome": "Category",
+    "Requests": "Quantity"
+  },
+  "chart_spec": {
+    "chartType": "Bar Chart",
+    "encodings": {
+      "y": {
+        "field": "Workload"
+      },
+      "x": {
+        "field": "Requests"
+      },
+      "color": {
+        "field": "Outcome"
+      }
+    }
+  }
+}
