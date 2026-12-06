@@ -45,6 +45,31 @@
         "Requests": 32,
         "Stack": "LocalAI",
         "Output tokens/s": 250.63
+      },
+      {
+        "Requests": 1,
+        "Stack": "Stock llama.cpp",
+        "Output tokens/s": 54.09
+      },
+      {
+        "Requests": 4,
+        "Stack": "Stock llama.cpp",
+        "Output tokens/s": 129.96
+      },
+      {
+        "Requests": 8,
+        "Stack": "Stock llama.cpp",
+        "Output tokens/s": 174.19
+      },
+      {
+        "Requests": 16,
+        "Stack": "Stock llama.cpp",
+        "Output tokens/s": 214.86
+      },
+      {
+        "Requests": 32,
+        "Stack": "Stock llama.cpp",
+        "Output tokens/s": 258.37
       }
     ]
   },

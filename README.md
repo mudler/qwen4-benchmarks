@@ -14,11 +14,11 @@ We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used
 
 | Active requests | LocalAI | Ollama | Stock llama.cpp | Strata native |
 |---:|---:|---:|---|---|
-| 1 | 55.9 | 53.7 | Not measured | Not measured |
-| 4 | 124.2 | 131.7 | Not measured | Not measured |
-| 8 | 176.8 | 125.5 | Not measured | Not measured |
-| 16 | 220.7 | 220.9 | Not measured | Not measured |
-| 32 | 250.6 | Capacity guard | Not measured | Not measured |
+| 1 | 55.9 | 53.7 | 54.1 | Not measured |
+| 4 | 124.2 | 131.7 | 130.0 | Not measured |
+| 8 | 176.8 | 125.5 | 174.2 | Not measured |
+| 16 | 220.7 | 220.9 | 214.9 | Not measured |
+| 32 | 250.6 | Capacity guard | 258.4 | Not measured |
 
 ![Fresh short-request throughput at the same individual context limit](charts/scaling-matched.svg)
 

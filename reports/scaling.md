@@ -1,20 +1,20 @@
 # Short-request scaling on DGX Spark
 
-At 16 simultaneous fresh requests with a **131,072-token context limit per sequence**, LocalAI delivered 220.70 output tokens/s and Ollama 220.86. At 32 requests LocalAI completed the burst; the memory guard skipped Ollama before launch. There is no matched P32 throughput ratio. Under a different condition—**131,072 total context tokens per server**—both completed P32, at 250.63 and 212.42 output tokens/s respectively.
+At 16 simultaneous fresh requests with a **131,072-token context limit per sequence**, LocalAI delivered 220.70 output tokens/s and Ollama 220.86. At 32 requests LocalAI completed the burst; the memory guard skipped Ollama before launch. There is no matched P32 LocalAI/Ollama throughput ratio. Under a different condition—**131,072 total context tokens per server**—both completed P32, at 250.63 and 212.42 output tokens/s respectively.
 
 These are short completions on one NVIDIA GB10 with the same Qwen4-35B-A3B-APEX GGUF, not tests of filling a 131k prompt. P is the number of simultaneous requests. Each measured request generated 128 output tokens. The tables show **median aggregate output tokens per wall-clock second over three measured bursts**, excluding warmup. Higher is better. They compare full serving stacks: LocalAI v4.5.5 with its tested gRPC backend, Ollama v0.40.21 and, where available, the standalone stock llama.cpp server.
 
 ## 1. Fresh prompts, matched single-sequence limit
 
-Each backend evaluated 128 input tokens per request. LocalAI used one shared 131,072-token pool; the reported slot limit is not a reservation for every slot. Ollama reserved 131,072 tokens **for each** slot, so total capacity grew with P. At P32 that would be 4,194,304 cells; the guard estimated 158.54 GiB including reserve versus about 114 GiB available. This was a preflight decision, not an observed out-of-memory crash. Stock was not run.
+Each backend evaluated 128 input tokens per request. LocalAI used one shared 131,072-token pool; the reported slot limit is not a reservation for every slot. Ollama reserved 131,072 tokens **for each** slot, so total capacity grew with P. At P32 that would be 4,194,304 cells; the guard estimated 158.54 GiB including reserve versus about 114 GiB available. This was a preflight decision, not an observed out-of-memory crash. Stock used a single unified 131,072-token context with the same reported per-slot limit at every P. Its P32 result was 258.37 output tok/s. This does not imply 32 independent 131,072-token reservations.
 
 | P | LocalAI | Ollama | Stock llama.cpp |
 |---:|---:|---:|---:|
-| 1 | 55.92 | 53.74 | Not measured |
-| 4 | 124.22 | 131.65 | Not measured |
-| 8 | 176.80 | 125.48 | Not measured |
-| 16 | 220.70 | 220.86 | Not measured |
-| 32 | 250.63 | Capacity guard | Not measured |
+| 1 | 55.92 | 53.74 | 54.09 |
+| 4 | 124.22 | 131.65 | 129.96 |
+| 8 | 176.80 | 125.48 | 174.19 |
+| 16 | 220.70 | 220.86 | 214.86 |
+| 32 | 250.63 | Capacity guard | 258.37 |
 
 ![Aggregate output tokens per second by simultaneous requests: Fresh prompts, matched single-sequence limit](../charts/scaling-matched.svg)
 

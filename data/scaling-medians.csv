@@ -1,19 +1,19 @@
 series,concurrency,engine,status,repetitions,layout,total_context_tokens,slot_context_limit,burst_source,wall_output_tok_s,client_ttft_ms,client_decode_tok_s
 fresh-per-sequence,1,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,55.922713632094286,240.2149349800311,62.06904138886478
 fresh-per-sequence,1,Ollama,measured,3,partitioned,131072,131072,fresh-per-sequence,53.73645339194836,202.83602899871767,58.914972817018445
-fresh-per-sequence,1,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,1,Stock llama.cpp,measured,3,shared,131072,131072,fresh-per-sequence,54.08525994745705,176.34478799300268,58.07367140701252
 fresh-per-sequence,4,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,124.22122426990833,537.94876349275,35.375413217074424
 fresh-per-sequence,4,Ollama,measured,3,partitioned,524288,131072,fresh-per-sequence,131.6531117292449,616.3394385075662,38.22573121266593
-fresh-per-sequence,4,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,4,Stock llama.cpp,measured,3,shared,131072,131072,fresh-per-sequence,129.9631435477546,417.5299585040193,36.09582729093427
 fresh-per-sequence,8,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,176.7966429370149,892.8192664752714,25.635577240206942
 fresh-per-sequence,8,Ollama,measured,3,partitioned,1048576,131072,fresh-per-sequence,125.48130884915501,3321.349657489918,26.646055430158142
-fresh-per-sequence,8,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,8,Stock llama.cpp,measured,3,shared,131072,131072,fresh-per-sequence,174.18579281062947,708.6951184901409,24.610984723683778
 fresh-per-sequence,16,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,220.69619845776486,1550.5094564869069,16.46568270320636
 fresh-per-sequence,16,Ollama,measured,3,partitioned,2097152,131072,fresh-per-sequence,220.8571172974506,1538.8572524825577,16.436268079040254
-fresh-per-sequence,16,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,16,Stock llama.cpp,measured,3,shared,131072,131072,fresh-per-sequence,214.86233204957688,1381.1020989960525,15.512464626963187
 fresh-per-sequence,32,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,250.63402751038402,2643.581446027383,9.33251817330883
 fresh-per-sequence,32,Ollama,capacity guard,0,,,,,,,
-fresh-per-sequence,32,Stock llama.cpp,not measured,0,,,,,,,
+fresh-per-sequence,32,Stock llama.cpp,measured,3,shared,131072,131072,fresh-per-sequence,258.36548566338314,2536.4905879832804,9.584602048732556
 fresh-equal-total,1,LocalAI,measured,3,shared,131072,131072,fresh-equal-total,55.922713632094286,240.2149349800311,62.06904138886478
 fresh-equal-total,1,Ollama,measured,3,partitioned,131072,131072,fresh-equal-total,54.6946465088415,195.40655595483258,59.26973473276288
 fresh-equal-total,1,Stock llama.cpp,not measured,0,,,,,,,
