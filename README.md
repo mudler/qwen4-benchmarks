@@ -10,19 +10,21 @@ We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used
 
 ## Short-request results across all four engines
 
-Aggregate output tokens per wall second, including prefill. The first three columns use the original repeated-prompt HTTP runs, **not** the fresh-prompt context comparison. Strata used native token IDs, different weights, a 2,048-token context and session reuse. Read its column as a separate experiment, not a fourth HTTP server.
+**One admission rule: a configured limit of 131,072 tokens per individual request.** These are short requests, not full-context prompts. Each measured request evaluates 128 fresh input tokens and generates 128 output tokens, with drafting off. Values are median aggregate output tokens per wall second over three warm bursts. A missing measurement is never replaced with a result from a smaller context.
 
-| Active requests | LocalAI · HTTP | Stock llama.cpp · HTTP | Ollama · HTTP | Strata · native |
-|---:|---:|---:|---:|---:|
-| 1 | 58.7 | 54.3 | 47.3 | 54.7 |
-| 4 | 125.0 | 125.4 | 134.1 | 108.1 |
-| 8 | 167.4 | 159.7 | 185.0 | 100.6 |
-| 16 | 204.2 | 198.8 | 222.5 | 120.9 |
-| 32 | 230.3 | 229.4 | 265.3 | 221.1 |
+| Active requests | LocalAI | Ollama | Stock llama.cpp | Strata native |
+|---:|---:|---:|---|---|
+| 1 | 55.9 | 53.7 | Not measured | Not measured |
+| 4 | 124.2 | 131.7 | Not measured | Not measured |
+| 8 | 176.8 | 125.5 | Not measured | Not measured |
+| 16 | 220.7 | 220.9 | Not measured | Not measured |
+| 32 | 250.6 | Capacity guard | Not measured | Not measured |
 
-![Repeated short prompts: three HTTP serving stacks and a separate native Strata run](charts/scaling-four-engines.svg)
+![Fresh short-request throughput at the same individual context limit](charts/scaling-matched.svg)
 
-For the fresh-prompt comparison, see [matched capacity and cache controls](reports/scaling.md). Stock and Strata did not run that protocol.
+LocalAI shares a 131,072-token pool; Ollama reserves that capacity per slot. The request limit matches, not the memory reservation. Ollama’s 32-slot allocation failed preflight and was not timed. These runs took place in separate jobs.
+
+The [scaling report](reports/scaling.md) keeps the historical repeated-prompt runs separate. The [Strata report](reports/strata.md) uses native token IDs, different weights and a 2,048-token context; its results do not qualify for this table.
 
 ## Which result matters for my workload?
 
@@ -33,8 +35,6 @@ For the fresh-prompt comparison, see [matched capacity and cache controls](repor
 | Already in a chat when a long document arrives | On LocalAI, switching the prefill budget from Off to Auto cut the worst chat pause from **1,000 ms to 225 ms**. The document waited **8.59 seconds longer** for its first text. [Mixed workloads](reports/workloads.md) |
 | Sending 64 requests to eight slots | Both engines served every request. Stock drained the queue in **50.60 s** versus **53.60 s** for LocalAI. Neither number is how long the typical caller waited. [Queueing and tail latency](reports/workloads.md) |
 | Reading a 65,536-token document | Isolated prefill was nearly tied: **2,268 input tok/s** for LocalAI and **2,280** for stock. [Long-context results](reports/workloads.md) |
-
-![Fresh short-request throughput at the same individual context limit](charts/scaling-matched.svg)
 
 ![Single-user decode with native drafting off and on](charts/drafting-solo.svg)
 
