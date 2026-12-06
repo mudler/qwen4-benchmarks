@@ -1,5 +1,7 @@
 # Qwen4 on one DGX Spark
 
+**[Browse every benchmark chart](reports/gallery.md)** — start with the matched-context tests, then explore drafting, queueing, long documents, and the original repeated-prompt runs.
+
 A person reading a chat notices when the text stops. A person submitting a long document notices how long it takes to start. On the same NVIDIA GB10, with the same model, a serving setting that helped one made the other wait longer. That trade-off was clearer than any overall throughput ranking.
 
 We tested Qwen4-35B-A3B with LocalAI, stock llama.cpp and Ollama. The three used the same 38 GB APEX-I-Balanced GGUF. Results below come from warm requests on an isolated Spark. We also measured [Strata’s native engine](reports/strata.md) separately: its Balanced weights and token-ID interface differ from the GGUF/HTTP runs. In the earlier 2,048-context repeated-prompt run it reached 54.7 output tok/s with one request and 221.1 across 32 simultaneous requests.
