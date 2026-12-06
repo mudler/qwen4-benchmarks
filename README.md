@@ -56,7 +56,16 @@ Across the three constrained 4K bursts, stock reached the cap on **0/96** reques
 
 ![Requests reaching their requested length under KV pressure](charts/paged-capacity.svg)
 
-**Fixed-slot counterparts:** [Ollama](reports/ollama-capacity.md) delivered the full input and requested output on 0/96 pressure, 0/96 overload and 0/48 recovery requests. Pressure and recovery requests were rejected before evaluation; overload requests were admitted but stopped short. Actual rounded KV allocations differ from the shared pool above. Strata’s explicit-slot counterpart is pending.
+**Fixed-slot counterparts:** [Ollama](reports/ollama-capacity.md) delivered the full input and requested output on 0/96 pressure, 0/96 overload and 0/48 recovery requests. Pressure and recovery requests were rejected before evaluation; overload requests were admitted but stopped short. Actual rounded KV allocations differ from the shared pool above. [Native Strata](reports/strata-capacity.md) also completed none at the requested cap. Under overload it rejected 48 requests targeting occupied slots; the other 48 generated 250–251 IDs. All six post-drain probes succeeded on each engine.
+
+| Full input and requested output, three repetitions | 4K pressure | Overload | Recovery |
+|---|---:|---:|---:|
+| LocalAI, paging + preemption enabled | 96/96 | 96/96 | 48/48 |
+| Stock llama.cpp | 0/96 | 0/96 | 0/48 |
+| Ollama, fixed slots | 0/96 | 0/96 | 0/48 |
+| Strata, native explicit slots | 0/96 | 0/96 | 0/48 |
+
+These counts measure completion, not speed. The engines allocate context differently; zero completions does not mean zero output.
 
 ## Drafting: faster answers or a longer wait?
 

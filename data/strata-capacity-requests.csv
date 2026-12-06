@@ -1,0 +1,394 @@
+cell,rep,phase,trace_id,target_slot,arrival_s,offered_input_ids,requested_output_cap,engine_input_ids,reused_ids,input_truncated,emitted_output_ids,outcome,native_terminal_or_error,first_id_ms,wall_seconds
+4k-fit-P1,0,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,2385.3939520195127,7.088195079006255
+4k-fit-P1,1,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,2406.4066829741932,7.117609127948526
+4k-fit-P1,2,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,2413.8717129826546,7.151644229015801
+4k-fit-P16,0,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,36030.91003099689,75.8889038899797
+4k-fit-P16,0,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,47509.02064202819,77.49119135801448
+4k-fit-P16,0,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,47509.91469697328,77.49118498997996
+4k-fit-P16,0,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,47509.79873095639,77.49038361496059
+4k-fit-P16,0,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,47507.863662962336,77.4877652489813
+4k-fit-P16,0,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,47496.78412301,77.48516878800001
+4k-fit-P16,0,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,47494.87214698456,77.48299691797001
+4k-fit-P16,0,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,47492.400923976675,77.48027044098126
+4k-fit-P16,0,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,47490.25867297314,77.4780490520061
+4k-fit-P16,0,trace,9,9,0.0,4096,256,4096,0,0,24,early_stop,stop,47488.495911005884,50.47823818400502
+4k-fit-P16,0,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,47486.58039403381,77.47292513598222
+4k-fit-P16,0,trace,11,11,0.0,4096,256,4096,0,0,17,early_stop,stop,47485.0889419904,49.576164657017216
+4k-fit-P16,0,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,47483.29752194695,77.4682711569476
+4k-fit-P16,0,trace,13,13,0.0,4096,256,4096,0,0,166,early_stop,stop,47481.73931799829,67.4756839479669
+4k-fit-P16,0,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,47479.901994985994,77.46340389701072
+4k-fit-P16,0,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,47478.1932909973,77.46115805901354
+4k-fit-P16,1,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,35860.685546998866,75.92665301501984
+4k-fit-P16,1,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,47326.305643015075,77.51403387903702
+4k-fit-P16,1,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,47326.98235701537,77.51403200702043
+4k-fit-P16,1,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,47326.8896350055,77.51326478103874
+4k-fit-P16,1,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,47324.990757973865,77.51063883799361
+4k-fit-P16,1,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,47313.597974949516,77.50801841495559
+4k-fit-P16,1,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,47311.587385018356,77.5057387650013
+4k-fit-P16,1,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,47309.51890599681,77.50325890403474
+4k-fit-P16,1,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,47307.49942001421,77.50094954197994
+4k-fit-P16,1,trace,9,9,0.0,4096,256,4096,0,0,24,early_stop,stop,47305.534014012665,50.323869421030395
+4k-fit-P16,1,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,47303.62456099829,77.4957729849848
+4k-fit-P16,1,trace,11,11,0.0,4096,256,4096,0,0,17,early_stop,stop,47302.288396982476,49.41827392001869
+4k-fit-P16,1,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,47300.36796699278,77.49111658002948
+4k-fit-P16,1,trace,13,13,0.0,4096,256,4096,0,0,166,early_stop,stop,47298.93028101651,67.53290673298761
+4k-fit-P16,1,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,47296.988364018034,77.48637319903355
+4k-fit-P16,1,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,47295.67868000595,77.48420252697542
+4k-fit-P16,2,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,35820.924666011706,76.30244999803836
+4k-fit-P16,2,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,47276.73538296949,77.90323991101468
+4k-fit-P16,2,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,47277.445563988294,77.9032424709876
+4k-fit-P16,2,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,47277.313643018715,77.90242635202594
+4k-fit-P16,2,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,47275.25160898222,77.89960858400445
+4k-fit-P16,2,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,47263.72417103266,77.89660142204957
+4k-fit-P16,2,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,47261.4196719951,77.89418081002077
+4k-fit-P16,2,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,47258.879425993655,77.89124512101989
+4k-fit-P16,2,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,47256.67380698724,77.88891596498434
+4k-fit-P16,2,trace,9,9,0.0,4096,256,4096,0,0,24,early_stop,stop,47254.44090703968,50.258475472044665
+4k-fit-P16,2,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,47252.40351399407,77.88322073197924
+4k-fit-P16,2,trace,11,11,0.0,4096,256,4096,0,0,17,early_stop,stop,47250.72434800677,49.33956940798089
+4k-fit-P16,2,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,47248.64039401291,77.87795820797328
+4k-fit-P16,2,trace,13,13,0.0,4096,256,4096,0,0,166,early_stop,stop,47246.807656949386,67.8715456869686
+4k-fit-P16,2,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,47244.693958957214,77.87269587500487
+4k-fit-P16,2,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,47242.84675903618,77.87015297304606
+4k-fit-P32,0,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,73436.78281601751,133.6737321690307
+4k-fit-P32,0,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,98833.55824497994,140.73768280702643
+4k-fit-P32,0,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,98813.35983501049,140.73768538300646
+4k-fit-P32,0,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,98812.94199597323,140.73701626399998
+4k-fit-P32,0,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,98810.21231901832,140.7340368750156
+4k-fit-P32,0,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,98807.89507401641,140.7311415509903
+4k-fit-P32,0,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,98806.19477195432,140.72873240197077
+4k-fit-P32,0,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,98803.94117499236,140.72581653302768
+4k-fit-P32,0,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,98802.2252729861,140.72339962399565
+4k-fit-P32,0,trace,9,9,0.0,4096,256,4096,0,0,255,below_cap_length,length,98799.8076119693,140.72032100398792
+4k-fit-P32,0,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,98797.75804601377,140.71754969499307
+4k-fit-P32,0,trace,11,11,0.0,4096,256,4096,0,0,255,below_cap_length,length,98796.0998719791,140.71514225797728
+4k-fit-P32,0,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,98793.92040404491,140.71229048602981
+4k-fit-P32,0,trace,13,13,0.0,4096,256,4096,0,0,255,below_cap_length,length,98792.26123698754,140.7098635759903
+4k-fit-P32,0,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,98789.95967196533,140.7069541880046
+4k-fit-P32,0,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,98788.0871950183,140.70456201501656
+4k-fit-P32,0,trace,16,16,0.0,4096,256,4096,0,0,255,below_cap_length,length,98785.90103698662,140.7014832170098
+4k-fit-P32,0,trace,17,17,0.0,4096,256,4096,0,0,255,below_cap_length,length,98783.8220000267,140.69875080499332
+4k-fit-P32,0,trace,18,18,0.0,4096,256,4096,0,0,255,below_cap_length,length,98782.14355395176,140.696364487987
+4k-fit-P32,0,trace,19,19,0.0,4096,256,4096,0,0,255,below_cap_length,length,98779.88240402192,140.69333172304323
+4k-fit-P32,0,trace,20,20,0.0,4096,256,4096,0,0,255,below_cap_length,length,98778.24218303431,140.6908991659875
+4k-fit-P32,0,trace,21,21,0.0,4096,256,4096,0,0,255,below_cap_length,length,98775.98495304119,140.68805272103054
+4k-fit-P32,0,trace,22,22,0.0,4096,256,4096,0,0,255,below_cap_length,length,98774.2678510258,140.68560675601475
+4k-fit-P32,0,trace,23,23,0.0,4096,256,4096,0,0,255,below_cap_length,length,98772.0752619789,140.68273602396948
+4k-fit-P32,0,trace,24,24,0.0,4096,256,4096,0,0,255,below_cap_length,length,98769.77299299324,140.67971836298238
+4k-fit-P32,0,trace,25,25,0.0,4096,256,4096,0,0,255,below_cap_length,length,98768.29193904996,140.6775634540245
+4k-fit-P32,0,trace,26,26,0.0,4096,256,4096,0,0,255,below_cap_length,length,98766.20384596754,140.67454171401914
+4k-fit-P32,0,trace,27,27,0.0,4096,256,4096,0,0,255,below_cap_length,length,98764.42224695347,140.67212078796
+4k-fit-P32,0,trace,28,28,0.0,4096,256,4096,0,0,255,below_cap_length,length,98762.13052304229,140.6692630640464
+4k-fit-P32,0,trace,29,29,0.0,4096,256,4096,0,0,255,below_cap_length,length,98760.16214099946,140.66680713096866
+4k-fit-P32,0,trace,30,30,0.0,4096,256,4096,0,0,189,early_stop,stop,98758.33870301722,125.40579995699227
+4k-fit-P32,0,trace,31,31,0.0,4096,256,4096,0,0,255,below_cap_length,length,98756.01625797572,140.66113476996543
+4k-fit-P32,1,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,73645.44113603188,134.1979435790563
+4k-fit-P32,1,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,99151.16189798573,141.06489169597626
+4k-fit-P32,1,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,99130.4121040157,141.06489478400908
+4k-fit-P32,1,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,99130.25374704739,141.0643399230321
+4k-fit-P32,1,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,99127.88015499245,141.0617055579787
+4k-fit-P32,1,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,99125.8574030362,141.0591253080056
+4k-fit-P32,1,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,99124.40944695845,141.056970265985
+4k-fit-P32,1,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,99122.46349599445,141.05437602999154
+4k-fit-P32,1,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,99121.00538099185,141.05222034896724
+4k-fit-P32,1,trace,9,9,0.0,4096,256,4096,0,0,255,below_cap_length,length,99119.03110798448,141.04959476797376
+4k-fit-P32,1,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,99117.02384398086,141.04688729799818
+4k-fit-P32,1,trace,11,11,0.0,4096,256,4096,0,0,255,below_cap_length,length,99115.49900699174,141.04487654799595
+4k-fit-P32,1,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,99113.53095900267,141.04211219598074
+4k-fit-P32,1,trace,13,13,0.0,4096,256,4096,0,0,255,below_cap_length,length,99112.61850304436,141.0401327270083
+4k-fit-P32,1,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,99110.5525320163,141.03737267898396
+4k-fit-P32,1,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,99109.09368097782,141.03526959201554
+4k-fit-P32,1,trace,16,16,0.0,4096,256,4096,0,0,255,below_cap_length,length,99106.93990101572,141.0326512589818
+4k-fit-P32,1,trace,17,17,0.0,4096,256,4096,0,0,255,below_cap_length,length,99105.0108790514,141.03005112003302
+4k-fit-P32,1,trace,18,18,0.0,4096,256,4096,0,0,255,below_cap_length,length,99103.55141898617,141.02789172600023
+4k-fit-P32,1,trace,19,19,0.0,4096,256,4096,0,0,255,below_cap_length,length,99101.76454298198,141.02544355700957
+4k-fit-P32,1,trace,20,20,0.0,4096,256,4096,0,0,255,below_cap_length,length,99100.3090349841,141.02328888402553
+4k-fit-P32,1,trace,21,21,0.0,4096,256,4096,0,0,255,below_cap_length,length,99098.33565901499,141.02069957600906
+4k-fit-P32,1,trace,22,22,0.0,4096,256,4096,0,0,255,below_cap_length,length,99096.69528302038,141.01834806700936
+4k-fit-P32,1,trace,23,23,0.0,4096,256,4096,0,0,255,below_cap_length,length,99095.05181899294,141.0158743620268
+4k-fit-P32,1,trace,24,24,0.0,4096,256,4096,0,0,255,below_cap_length,length,99093.12081197277,141.01322663697647
+4k-fit-P32,1,trace,25,25,0.0,4096,256,4096,0,0,255,below_cap_length,length,99091.75282501383,141.01120505400468
+4k-fit-P32,1,trace,26,26,0.0,4096,256,4096,0,0,255,below_cap_length,length,99089.71540100174,141.00844246300403
+4k-fit-P32,1,trace,27,27,0.0,4096,256,4096,0,0,255,below_cap_length,length,99088.44256901648,141.0064836340025
+4k-fit-P32,1,trace,28,28,0.0,4096,256,4096,0,0,255,below_cap_length,length,99086.48317703046,141.00378824397922
+4k-fit-P32,1,trace,29,29,0.0,4096,256,4096,0,0,255,below_cap_length,length,99084.96843604371,141.00159717001952
+4k-fit-P32,1,trace,30,30,0.0,4096,256,4096,0,0,189,early_stop,stop,99083.54937494732,126.22131808998529
+4k-fit-P32,1,trace,31,31,0.0,4096,256,4096,0,0,255,below_cap_length,length,99081.68081700569,140.9964438030147
+4k-fit-P32,2,trace,0,0,0.0,4096,256,4096,0,0,255,below_cap_length,length,73358.77975495532,134.1045048739761
+4k-fit-P32,2,trace,1,1,0.0,4096,256,4096,0,0,255,below_cap_length,length,98659.44538102485,140.99426736397436
+4k-fit-P32,2,trace,2,2,0.0,4096,256,4096,0,0,255,below_cap_length,length,98639.6105120075,140.9942596689798
+4k-fit-P32,2,trace,3,3,0.0,4096,256,4096,0,0,255,below_cap_length,length,98639.08696902217,140.99343727400992
+4k-fit-P32,2,trace,4,4,0.0,4096,256,4096,0,0,255,below_cap_length,length,98636.23150897911,140.99052125395974
+4k-fit-P32,2,trace,5,5,0.0,4096,256,4096,0,0,255,below_cap_length,length,98634.34221898206,140.98762235301547
+4k-fit-P32,2,trace,6,6,0.0,4096,256,4096,0,0,255,below_cap_length,length,98632.61730095837,140.98522392299492
+4k-fit-P32,2,trace,7,7,0.0,4096,256,4096,0,0,255,below_cap_length,length,98630.33391098725,140.98222082998836
+4k-fit-P32,2,trace,8,8,0.0,4096,256,4096,0,0,255,below_cap_length,length,98628.55747202411,140.97982049599523
+4k-fit-P32,2,trace,9,9,0.0,4096,256,4096,0,0,255,below_cap_length,length,98626.25857803505,140.97692023502896
+4k-fit-P32,2,trace,10,10,0.0,4096,256,4096,0,0,255,below_cap_length,length,98624.0540050203,140.9740205350099
+4k-fit-P32,2,trace,11,11,0.0,4096,256,4096,0,0,255,below_cap_length,length,98621.96812202455,140.97156551200897
+4k-fit-P32,2,trace,12,12,0.0,4096,256,4096,0,0,255,below_cap_length,length,98620.05814502481,140.96867718803696
+4k-fit-P32,2,trace,13,13,0.0,4096,256,4096,0,0,255,below_cap_length,length,98618.30668197945,140.96625251800288
+4k-fit-P32,2,trace,14,14,0.0,4096,256,4096,0,0,255,below_cap_length,length,98615.86114700185,140.9633623859845
+4k-fit-P32,2,trace,15,15,0.0,4096,256,4096,0,0,255,below_cap_length,length,98614.01785799535,140.9609385629883
+4k-fit-P32,2,trace,16,16,0.0,4096,256,4096,0,0,255,below_cap_length,length,98612.21948202001,140.95801851100987
+4k-fit-P32,2,trace,17,17,0.0,4096,256,4096,0,0,255,below_cap_length,length,98609.567847976,140.9551171779749
+4k-fit-P32,2,trace,18,18,0.0,4096,256,4096,0,0,255,below_cap_length,length,98607.86509001628,140.9527026520227
+4k-fit-P32,2,trace,19,19,0.0,4096,256,4096,0,0,255,below_cap_length,length,98605.64978100592,140.9498228399898
+4k-fit-P32,2,trace,20,20,0.0,4096,256,4096,0,0,255,below_cap_length,length,98603.84790197713,140.947311048978
+4k-fit-P32,2,trace,21,21,0.0,4096,256,4096,0,0,255,below_cap_length,length,98601.85496299528,140.94450791098643
+4k-fit-P32,2,trace,22,22,0.0,4096,256,4096,0,0,255,below_cap_length,length,98600.1341890078,140.94210752903018
+4k-fit-P32,2,trace,23,23,0.0,4096,256,4096,0,0,255,below_cap_length,length,98597.83475002041,140.93920378002804
+4k-fit-P32,2,trace,24,24,0.0,4096,256,4096,0,0,255,below_cap_length,length,98595.63885000534,140.93629015999613
+4k-fit-P32,2,trace,25,25,0.0,4096,256,4096,0,0,255,below_cap_length,length,98593.69528800016,140.9336793430266
+4k-fit-P32,2,trace,26,26,0.0,4096,256,4096,0,0,255,below_cap_length,length,98591.69055800885,140.9309886849951
+4k-fit-P32,2,trace,27,27,0.0,4096,256,4096,0,0,255,below_cap_length,length,98589.94173497194,140.92856054299045
+4k-fit-P32,2,trace,28,28,0.0,4096,256,4096,0,0,255,below_cap_length,length,98587.751465966,140.9255404729629
+4k-fit-P32,2,trace,29,29,0.0,4096,256,4096,0,0,255,below_cap_length,length,98586.05037099915,140.92319490696536
+4k-fit-P32,2,trace,30,30,0.0,4096,256,4096,0,0,189,early_stop,stop,98583.94711196888,126.08009745297022
+4k-fit-P32,2,trace,31,31,0.0,4096,256,4096,0,0,255,below_cap_length,length,98581.79758000188,140.9175835569622
+4k-pressure-P32,0,trace,0,0,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,1,1,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,2,2,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,3,3,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,4,4,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,5,5,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,6,6,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,7,7,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,8,8,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,9,9,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,10,10,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,11,11,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,12,12,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,13,13,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,14,14,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,15,15,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,16,16,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,17,17,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,18,18,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,19,19,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,20,20,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,21,21,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,22,22,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,23,23,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,24,24,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,25,25,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,26,26,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,27,27,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,28,28,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,29,29,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,30,30,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,0,trace,31,31,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,0,0,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,1,1,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,2,2,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,3,3,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,4,4,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,5,5,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,6,6,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,7,7,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,8,8,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,9,9,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,10,10,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,11,11,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,12,12,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,13,13,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,14,14,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,15,15,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,16,16,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,17,17,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,18,18,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,19,19,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,20,20,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,21,21,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,22,22,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,23,23,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,24,24,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,25,25,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,26,26,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,27,27,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,28,28,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,29,29,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,30,30,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,1,trace,31,31,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,0,0,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,1,1,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,2,2,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,3,3,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,4,4,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,5,5,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,6,6,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,7,7,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,8,8,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,9,9,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,10,10,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,11,11,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,12,12,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,13,13,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,14,14,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,15,15,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,16,16,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,17,17,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,18,18,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,19,19,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,20,20,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,21,21,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,22,22,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,23,23,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,24,24,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,25,25,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,26,26,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,27,27,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,28,28,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,29,29,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,30,30,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+4k-pressure-P32,2,trace,31,31,0.0,4096,256,,,,,context_reject,prompt exceeds context (4096 of 3128),,
+overload-100k,0,trace,0,0,0.0,6004,1024,6004,0,0,251,below_cap_length,length,58877.21964804223,96.77301624399843
+overload-100k,0,trace,1,1,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70210.50749399001,98.34611378604313
+overload-100k,0,trace,2,2,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70210.98795701982,98.34610578598222
+overload-100k,0,trace,3,3,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70207.57941604825,98.3419974220451
+overload-100k,0,trace,4,4,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70203.8087809924,98.33758726698579
+overload-100k,0,trace,5,5,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70199.95803199708,98.33314834302291
+overload-100k,0,trace,6,6,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70195.99046895746,98.32852681196528
+overload-100k,0,trace,7,7,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70192.36946396995,98.32430164795369
+overload-100k,0,trace,8,8,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70188.46615601797,98.31991338101216
+overload-100k,0,trace,9,9,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70184.65729604941,98.3154993050266
+overload-100k,0,trace,10,10,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70181.48904299596,98.2322240070207
+overload-100k,0,trace,11,11,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70178.12490300275,98.22782578796614
+overload-100k,0,trace,12,12,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70174.20095502166,98.22342038399074
+overload-100k,0,trace,13,13,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70170.38503894582,98.21900307695614
+overload-100k,0,trace,14,14,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70157.74383500684,98.21461197698954
+overload-100k,0,trace,15,15,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70153.56481599156,98.21017963002669
+overload-100k,0,trace,16,0,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,17,1,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,18,2,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,19,3,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,20,4,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,21,5,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,22,6,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,23,7,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,24,8,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,25,9,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,26,10,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,27,11,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,28,12,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,29,13,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,30,14,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,trace,31,15,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,0,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,76.45831198897213,0.20753911696374416
+overload-100k,1,trace,0,0,0.0,6004,1024,6004,0,0,251,below_cap_length,length,59216.69699897757,96.02880136400927
+overload-100k,1,trace,1,1,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70606.56671400648,97.53924390400061
+overload-100k,1,trace,2,2,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70607.0409619715,97.53924454399385
+overload-100k,1,trace,3,3,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70604.01759500382,97.53558465500828
+overload-100k,1,trace,4,4,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70600.84729798837,97.5317350999685
+overload-100k,1,trace,5,5,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70597.4352210178,97.52768803702202
+overload-100k,1,trace,6,6,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70594.01015099138,97.52380569599336
+overload-100k,1,trace,7,7,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70590.90094396379,97.52005057397764
+overload-100k,1,trace,8,8,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70587.66770199873,97.5162346669822
+overload-100k,1,trace,9,9,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70584.4890360022,97.51240869495086
+overload-100k,1,trace,10,10,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70581.75521204248,97.43085890600923
+overload-100k,1,trace,11,11,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70578.5519219935,97.427009542007
+overload-100k,1,trace,12,12,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70575.42620098684,97.42318452999461
+overload-100k,1,trace,13,13,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70571.95452298038,97.41906341799768
+overload-100k,1,trace,14,14,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70560.17013901146,97.41534503299044
+overload-100k,1,trace,15,15,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70556.9017130183,97.41154751001159
+overload-100k,1,trace,16,0,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,17,1,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,18,2,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,19,3,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,20,4,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,21,5,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,22,6,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,23,7,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,24,8,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,25,9,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,26,10,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,27,11,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,28,12,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,29,13,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,30,14,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,trace,31,15,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,1,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,74.98659397242591,0.2070683609927073
+overload-100k,2,trace,0,0,0.0,6004,1024,6004,0,0,251,below_cap_length,length,58836.99138200609,96.27371355897048
+overload-100k,2,trace,1,1,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70180.35835499177,97.82942276500398
+overload-100k,2,trace,2,2,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70180.98421703326,97.8294187010033
+overload-100k,2,trace,3,3,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70178.40303998673,97.82622257398907
+overload-100k,2,trace,4,4,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70175.72982801357,97.82273122703191
+overload-100k,2,trace,5,5,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70172.88885603193,97.81926999305142
+overload-100k,2,trace,6,6,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70170.07900302997,97.81580290198326
+overload-100k,2,trace,7,7,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70167.09119698498,97.8122086750227
+overload-100k,2,trace,8,8,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70164.49089901289,97.8088647859986
+overload-100k,2,trace,9,9,0.0,6004,1024,6004,0,0,251,below_cap_length,length,70161.36070800712,97.80530347098829
+overload-100k,2,trace,10,10,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70159.30118202232,97.72258446901105
+overload-100k,2,trace,11,11,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70156.32003196515,97.71901715296553
+overload-100k,2,trace,12,12,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70153.4672040143,97.71568534499966
+overload-100k,2,trace,13,13,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70150.67991102114,97.71210988500388
+overload-100k,2,trace,14,14,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70138.87828303268,97.70864049100783
+overload-100k,2,trace,15,15,0.0,6005,1024,6005,0,0,250,below_cap_length,length,70135.52972197067,97.70519210596103
+overload-100k,2,trace,16,0,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,17,1,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,18,2,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,19,3,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,20,4,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,21,5,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,22,6,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,23,7,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,24,8,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,25,9,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,26,10,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,27,11,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,28,12,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,29,13,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,30,14,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,trace,31,15,0.0,6005,1024,,,,,slot_reject,BGEN: no such free slot,,
+overload-100k,2,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,34.93369201896712,0.16704935301095247
+recovery-16k,0,trace,0,0,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,1,1,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,2,2,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,3,3,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,4,4,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,5,5,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,6,6,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,7,7,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,8,8,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,9,9,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,0,trace,10,10,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,trace,11,11,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,trace,12,12,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,trace,13,13,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,trace,14,14,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,trace,15,15,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,0,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,34.281399042811245,0.1658311130013317
+recovery-16k,1,trace,0,0,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,1,1,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,2,2,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,3,3,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,4,4,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,5,5,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,6,6,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,7,7,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,8,8,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,9,9,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,1,trace,10,10,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,trace,11,11,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,trace,12,12,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,trace,13,13,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,trace,14,14,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,trace,15,15,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,1,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,33.7682890240103,0.16419263102579862
+recovery-16k,2,trace,0,0,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,1,1,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,2,2,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,3,3,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,4,4,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,5,5,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,6,6,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,7,7,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,8,8,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,9,9,0.0,1504,768,,,,,context_reject,prompt exceeds context (1504 of 1024),,
+recovery-16k,2,trace,10,10,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,trace,11,11,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,trace,12,12,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,trace,13,13,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,trace,14,14,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,trace,15,15,0.0,1505,768,,,,,context_reject,prompt exceeds context (1505 of 1024),,
+recovery-16k,2,probe,0,0,0.0,4,8,4,0,0,8,at_cap,length,34.75464700022712,0.1666351619642228
