@@ -1,5 +1,9 @@
 # What we ran
 
+## Model quantization
+
+All engines ran the `Qwen4-35B-A3B` **APEX-I-Balanced** GGUF. That is not an NVFP4 or q4-style quant: it is a different quantization target, and we chose it by trading some speed for quality. Every result in this repository therefore describes a quality-oriented quant, and throughput figures are not directly comparable to NVFP4/q4 baselines reported elsewhere. The [README](../README.md) carries the same note up front.
+
 One NVIDIA DGX Spark (GB10, Linux ARM64, 128 GB unified system memory) served one engine at a time. We used local loopback clients, not a production load balancer. All three GGUF engines loaded the text model `Qwen4-35B-A3B-APEX-I-Balanced`. We verified its 38,006,270,240 bytes against SHA-256 `2442fe554c3f0a09dcdb39c84f1d8013623206ed5cd9c617480706be59650792`. This is not the reference vLLM FP8 checkpoint.
 
 | Component | Build identification |

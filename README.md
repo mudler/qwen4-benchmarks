@@ -6,6 +6,10 @@ At 16 simultaneous short requests, LocalAI, stock llama.cpp and Ollama delivered
 
 **Engine reports:** [LocalAI](reports/localai.md) · [Stock llama.cpp](reports/llama-cpp.md) · [Ollama](reports/ollama.md) · [Strata native](reports/strata.md)
 
+## About the quantization
+
+The benchmarked model is the `Qwen4-35B-A3B` **APEX-I-Balanced** GGUF. Many people are now looking at NVFP4-quantized models. Our APEX model is not an NVFP4 or q4-style quant; it targets a different point on the quantization tradeoff. We trade some speed for quality, so these benchmarks measure a quality-oriented quant. Throughput numbers here are not directly comparable to NVFP4/q4 baselines you may have seen elsewhere. See the [method notes](reports/method.md) for the exact file and digest.
+
 The first three engines used the same APEX-I-Balanced GGUF over HTTP. Strata used native Balanced weights, a separate lookup table and token IDs. Even with matched prompt lengths, its timing boundary differs from HTTP.
 
 ## Short-request results across all four engines
