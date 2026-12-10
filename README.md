@@ -4,7 +4,7 @@
 >
 > Status: in progress. 128k and 256k are complete for stock llama.cpp, LocalAI, Ollama and Strata. 512k has stock llama.cpp only so far; LocalAI, Ollama and Strata at 512k and the 1M block are pending.
 >
-> Last update: 2026-12-10 18:13Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
+> Last update: 2026-12-10 19:08Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
 
 ## In plain words
 

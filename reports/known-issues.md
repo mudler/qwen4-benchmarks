@@ -81,6 +81,25 @@ Question: why does drafting (MTP and DFlash2) give little or no speedup in these
    - One rep per cell, so no noise estimate.
 4. **Stock DFlash2 acceptance is suspect (under investigation).** At `short-P1` the acceptance is 0.147 (63 of 428 drafted tokens). On `long-4096` it is 2 of 1,743 drafted tokens (0.1 percent), and the text of that cell collapsed into repeated words. LocalAI, built with the same drafter file, accepts 0.53 on `long-4096` and decodes at 49 tok/s against 42 tok/s without drafting. The stock DFlash2 rows are therefore marked as under investigation. They stay in the tables and CSV files; nothing is removed. The LocalAI DFlash2 rows are the more plausible DFlash2 numbers so far, but the two builds differ in more than one setting. A probe run with code, prose, copy-paste and long-copy prompts is in progress.
 
+### Follow-up probe (different machine)
+
+A separate probe ran on a different machine, an NVIDIA Thor-class device, with unpatched llama.cpp at commit e571a692, the same GGUF file (same hash), greedy decoding, 3 reps and thinking off. It compares speed with drafting off. Values are acceptance rate and speed relative to no drafting (for example 1.37x). MTP uses the draft length shown (n1, n2, n3). DFlash2 uses n3 or n7. This probe is a different machine, so its absolute speeds are not comparable with the tables above. It is not part of the smoke phase data.
+
+| Prompt | MTP | DFlash2 |
+|---|---|---|
+| Code (48-token prompt) | n1 93% / 1.37x; n2 84% / 1.44x; n3 83% / 1.65x | n3 62% / 1.51x; n7 31% / 1.21x |
+| Prose (39-token prompt) | n1 65% / 1.20x; n3 38% / 1.06x | n3 25% / 0.95x; n7 11% / 0.71x |
+| Copy of a 1.5K-token paragraph | n3 98% / 1.88x | n3 58% / 1.44x; n7 32% / 1.26x |
+| 4K context, copy | n3 99% / 1.85x | n3 47% / 1.27x; n7 24% / 1.03x |
+| 4K context, prose | n3 34% / 1.00x | n3 22% / 0.90x |
+
+What the probe shows:
+- DFlash2 acceptance on stock llama.cpp does not fall as the prompt gets longer: 25, 27 and 22 percent at draft length 3 on prose with 39, 1.5K and 4K tokens.
+- In this probe MTP is faster than DFlash2 on every prompt.
+- A longer draft (n7) lowers speed on prose.
+- The server logs show DFlash2 set up as documented.
+- The 0.1 percent acceptance seen in one smoke cell on the GB10 (`long-4096`, whose output collapsed into one repeated word) is not reproduced here. That cell had a degenerate output. The matched rerun will recheck it. No cause is claimed.
+
 ## Stock llama.cpp DFlash2 run
 
 Under investigation (see the Drafting section above). Reported as measured. No explanation is given, and it may be a real property or a settings problem. In this phase the stock run with the DFlash2 drafter has lower end-to-end tok/s at P4 and P16 than the no-drafting run and the MTP run, and a low acceptance rate. LocalAI with DFlash2 shows lower values at P4 and P16 than its other runs too. The values (end-to-end tok/s, and acceptance rate in brackets):
