@@ -1,6 +1,6 @@
 # Method
 
-> **SMOKE PHASE. One rep per cell (n=1). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.**
+> **SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). The engines ran with different server shapes (see the settings audit). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.**
 
 ## Scope of this phase
 
@@ -100,6 +100,21 @@ strata-q4-lite --native BALANCED.strata --ple-gguf PLE.gguf --max-context CTX --
 ```
 
 Strata drafts only for a single stream. Its times are measured at the native line protocol, not over HTTP. Its speed is therefore not compared with the HTTP engines.
+
+
+## Settings that differed between engines (audit of smoke phase 1)
+
+All results in this repository so far are **smoke phase 1, unmatched settings**. The settings audit ([settings](settings.md)) found that the engines ran with different server shapes. The old results stay in the repository and in `data/`, labelled this way. Facts from the audit:
+
+- **Request limit and pool.** Stock llama.cpp and LocalAI allowed 262,144 tokens per request in one shared pool, with 16 to 32 slots. Ollama allowed 131,072 tokens per slot with 6 slots (not a shared pool). Strata allowed 131,072 tokens with 8 slots. The "128k" label scales the prompts. It is not the same limit for every engine.
+- **Slots differ between runs.** In smoke phase 1 stock llama.cpp and LocalAI ran with 32 slots without drafting, 16 slots with MTP, and 32 or 16 slots with DFlash2. Comparing no drafting, MTP and DFlash2 at one stream is fair. Comparing them at several streams is not.
+- **LocalAI MTP pauses drafting by design.** In its default `auto` mode LocalAI pauses MTP drafting when 4 or more streams are decoding. In the same cells LocalAI drafted 897 tokens against 92,375 for stock llama.cpp. Multi-stream MTP numbers therefore compare two different drafting policies. They do not measure drafting speed.
+- **Ollama first request.** The first measured request of Ollama paid a cold prefill of 68 to 96 s although the model was already loaded. The cause is not proven. Ollama's first-request cells (`short-P1`, and the first requests of each new shape) are invalid. They stay in the tables with a dagger.
+- **Ollama reuses prefixes and stops on repeats.** Ollama reused cached prefixes in cells where stock llama.cpp and LocalAI did not, and the API cannot switch this off. It stopped with a "token repeat limit" error in `long-4096` and `4k-fit-P1`. Those two cells are invalid for Ollama.
+- **LocalAI disk prompt cache.** LocalAI also had a disk prompt cache on (limit 20 GiB), which stock llama.cpp did not have.
+- **Strata.** Strata ran different weights (a native 4-bit-class pack, not the GGUF), an older engine than its pack asks for, and a native token-ID interface. Use it for orientation only.
+
+What a rerun with matched shapes will fix: it adds the arms `stock-matched`, LocalAI with a fixed draft length of 6, and LocalAI with its product defaults, in new job folders, so that slots, request limit and drafting policy can be matched. These results will be added here and the old ones are kept. Not fixed by that rerun as planned: the Strata weights, the Ollama prefix reuse and repeat limit, and the LocalAI disk prompt cache (open). The cause of the Ollama cold prefill needs the longer warm-up rerun described in the known issues.
 
 ## What is not published here
 

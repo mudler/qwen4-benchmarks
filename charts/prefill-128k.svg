@@ -1,48 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="512" viewBox="0 0 640 512" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="528" viewBox="0 0 640 528" font-family="sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="22" y="24" font-size="17" font-weight="bold">How fast a long prompt is read (higher is better)</text>
 <text x="22" y="46" font-size="12" fill="#444">One request alone, no drafting. Server limit 128k tokens per request.</text>
-<text x="22" y="62" font-size="12" font-weight="bold" fill="#b00020">SMOKE PHASE: 1 run per cell (n=1). Measurements only, no ranking and no conclusion.</text>
-<line x1="62" x2="618" y1="358.0" y2="358.0" stroke="#e5e5e5"/>
-<text x="56" y="362.0" text-anchor="end" font-size="12">0</text>
-<line x1="62" x2="618" y1="304.0" y2="304.0" stroke="#e5e5e5"/>
-<text x="56" y="308.0" text-anchor="end" font-size="12">600</text>
-<line x1="62" x2="618" y1="250.0" y2="250.0" stroke="#e5e5e5"/>
-<text x="56" y="254.0" text-anchor="end" font-size="12">1200</text>
-<line x1="62" x2="618" y1="196.0" y2="196.0" stroke="#e5e5e5"/>
-<text x="56" y="200.0" text-anchor="end" font-size="12">1800</text>
-<line x1="62" x2="618" y1="142.0" y2="142.0" stroke="#e5e5e5"/>
-<text x="56" y="146.0" text-anchor="end" font-size="12">2400</text>
-<line x1="62" x2="618" y1="88.0" y2="88.0" stroke="#e5e5e5"/>
-<text x="56" y="92.0" text-anchor="end" font-size="12">3000</text>
-<line x1="62" x2="62" y1="88" y2="358" stroke="#333"/>
-<line x1="62" x2="618" y1="358" y2="358" stroke="#333"/>
-<line x1="80.7" x2="80.7" y1="358" y2="362" stroke="#333"/>
-<text x="80.7" y="376" text-anchor="middle" font-size="12">4096</text>
-<line x1="530.7" x2="530.7" y1="358" y2="362" stroke="#333"/>
-<text x="530.7" y="376" text-anchor="middle" font-size="12">65536</text>
-<line x1="599.3" x2="599.3" y1="358" y2="362" stroke="#333"/>
-<text x="599.3" y="376" text-anchor="middle" font-size="12">100000</text>
-<polyline points="80.7,128.5 530.7,144.4 599.3,172.3" fill="none" stroke="#1f77b4" stroke-width="2.5" />
-<circle cx="80.7" cy="128.5" r="4.5" fill="#1f77b4"/>
-<circle cx="530.7" cy="144.4" r="4.5" fill="#1f77b4"/>
-<circle cx="599.3" cy="172.3" r="4.5" fill="#1f77b4"/>
-<polyline points="80.7,133.0 530.7,148.5 599.3,176.0" fill="none" stroke="#d95f02" stroke-width="2.5" />
-<circle cx="80.7" cy="133.0" r="4.5" fill="#d95f02"/>
-<circle cx="530.7" cy="148.5" r="4.5" fill="#d95f02"/>
-<circle cx="599.3" cy="176.0" r="4.5" fill="#d95f02"/>
-<polyline points="530.7,150.7 599.3,177.4" fill="none" stroke="#2ca02c" stroke-width="2.5" />
-<circle cx="530.7" cy="150.7" r="4.5" fill="#2ca02c"/>
-<circle cx="599.3" cy="177.4" r="4.5" fill="#2ca02c"/>
-<text x="340" y="394" text-anchor="middle" font-size="12">prompt length (tokens, log scale)</text>
-<text transform="translate(14,223) rotate(-90)" text-anchor="middle" font-size="12">prompt tokens per second, higher is better</text>
-<text x="22" y="418" font-size="12" font-weight="bold">Legend</text>
-<line x1="22" x2="48" y1="430" y2="430" stroke="#1f77b4" stroke-width="3" />
-<text x="54" y="434" font-size="12">stock llama.cpp, no drafting</text>
-<line x1="332" x2="358" y1="430" y2="430" stroke="#d95f02" stroke-width="3" />
-<text x="364" y="434" font-size="12">LocalAI, no drafting</text>
-<line x1="22" x2="48" y1="448" y2="448" stroke="#2ca02c" stroke-width="3" />
-<text x="54" y="452" font-size="12">Ollama, no drafting</text>
-<text x="22" y="478" font-size="11" fill="#555">Speed as reported by the server. Not drawn: native-interface Strata and cells listed in</text>
-<text x="22" y="492" font-size="11" fill="#555">known issues.</text>
+<text x="22" y="62" font-size="12" font-weight="bold" fill="#b00020">SMOKE PHASE 1, UNMATCHED SETTINGS: 1 run per cell (n=1). Measurements only, no</text>
+<text x="22" y="78" font-size="12" font-weight="bold" fill="#b00020">ranking and no conclusion.</text>
+<line x1="62" x2="618" y1="374.0" y2="374.0" stroke="#e5e5e5"/>
+<text x="56" y="378.0" text-anchor="end" font-size="12">0</text>
+<line x1="62" x2="618" y1="320.0" y2="320.0" stroke="#e5e5e5"/>
+<text x="56" y="324.0" text-anchor="end" font-size="12">600</text>
+<line x1="62" x2="618" y1="266.0" y2="266.0" stroke="#e5e5e5"/>
+<text x="56" y="270.0" text-anchor="end" font-size="12">1200</text>
+<line x1="62" x2="618" y1="212.0" y2="212.0" stroke="#e5e5e5"/>
+<text x="56" y="216.0" text-anchor="end" font-size="12">1800</text>
+<line x1="62" x2="618" y1="158.0" y2="158.0" stroke="#e5e5e5"/>
+<text x="56" y="162.0" text-anchor="end" font-size="12">2400</text>
+<line x1="62" x2="618" y1="104.0" y2="104.0" stroke="#e5e5e5"/>
+<text x="56" y="108.0" text-anchor="end" font-size="12">3000</text>
+<line x1="62" x2="62" y1="104" y2="374" stroke="#333"/>
+<line x1="62" x2="618" y1="374" y2="374" stroke="#333"/>
+<line x1="80.7" x2="80.7" y1="374" y2="378" stroke="#333"/>
+<text x="80.7" y="392" text-anchor="middle" font-size="12">4096</text>
+<line x1="530.7" x2="530.7" y1="374" y2="378" stroke="#333"/>
+<text x="530.7" y="392" text-anchor="middle" font-size="12">65536</text>
+<line x1="599.3" x2="599.3" y1="374" y2="378" stroke="#333"/>
+<text x="599.3" y="392" text-anchor="middle" font-size="12">100000</text>
+<polyline points="80.7,144.5 530.7,160.4 599.3,188.3" fill="none" stroke="#1f77b4" stroke-width="2.5" />
+<circle cx="80.7" cy="144.5" r="4.5" fill="#1f77b4"/>
+<circle cx="530.7" cy="160.4" r="4.5" fill="#1f77b4"/>
+<circle cx="599.3" cy="188.3" r="4.5" fill="#1f77b4"/>
+<polyline points="80.7,149.0 530.7,164.5 599.3,192.0" fill="none" stroke="#d95f02" stroke-width="2.5" />
+<circle cx="80.7" cy="149.0" r="4.5" fill="#d95f02"/>
+<circle cx="530.7" cy="164.5" r="4.5" fill="#d95f02"/>
+<circle cx="599.3" cy="192.0" r="4.5" fill="#d95f02"/>
+<polyline points="530.7,166.7 599.3,193.4" fill="none" stroke="#2ca02c" stroke-width="2.5" />
+<circle cx="530.7" cy="166.7" r="4.5" fill="#2ca02c"/>
+<circle cx="599.3" cy="193.4" r="4.5" fill="#2ca02c"/>
+<text x="340" y="410" text-anchor="middle" font-size="12">prompt length (tokens, log scale)</text>
+<text transform="translate(14,239) rotate(-90)" text-anchor="middle" font-size="12">prompt tokens per second, higher is better</text>
+<text x="22" y="434" font-size="12" font-weight="bold">Legend</text>
+<line x1="22" x2="48" y1="446" y2="446" stroke="#1f77b4" stroke-width="3" />
+<text x="54" y="450" font-size="12">stock llama.cpp, no drafting</text>
+<line x1="332" x2="358" y1="446" y2="446" stroke="#d95f02" stroke-width="3" />
+<text x="364" y="450" font-size="12">LocalAI, no drafting</text>
+<line x1="22" x2="48" y1="464" y2="464" stroke="#2ca02c" stroke-width="3" />
+<text x="54" y="468" font-size="12">Ollama, no drafting</text>
+<text x="22" y="494" font-size="11" fill="#555">Speed as reported by the server. Not drawn: native-interface Strata and cells listed in</text>
+<text x="22" y="508" font-size="11" fill="#555">known issues.</text>
 </svg>

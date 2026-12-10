@@ -1,10 +1,10 @@
-# Qwen4-35B-A3B on four serving engines: smoke phase
+# Qwen4-35B-A3B on four serving engines: smoke phase 1 (unmatched settings)
 
-> **SMOKE PHASE. One rep per cell (n=1). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.**
+> **SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). The engines ran with different server shapes (see the settings audit). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.**
 >
 > Status: in progress. 128k and 256k are complete for stock llama.cpp, LocalAI, Ollama and Strata. 512k has stock llama.cpp only so far; LocalAI, Ollama and Strata at 512k and the 1M block are pending.
 >
-> Last update: 2026-12-10 18:09Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
+> Last update: 2026-12-10 18:13Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
 
 ## In plain words
 
@@ -17,7 +17,7 @@
 7. "DFlash2" is drafting with a second, small model that guesses the words. The main model checks them.
 8. Every test ran once (n=1). The numbers show that the setup works and how big the values are. They cannot tell which engine is better, and this page does not say so.
 9. The high-load results are in [High load and paged serving](#high-load-and-paged-serving) below, and in the report of each context.
-10. Some results are suspect or failed. They are listed in [known issues](reports/known-issues.md). Nothing is hidden or removed.
+10. These are results of smoke phase 1: the engines ran with different server shapes (see [settings audit](reports/settings.md)). A rerun with matched settings will follow, and these results stay. Some results are suspect or failed. They are listed in [known issues](reports/known-issues.md). Nothing is hidden or removed.
 
 ## Glossary
 
@@ -581,7 +581,7 @@ Cell rows per context, engine and run. `pending` means the job has not run yet. 
 
 ### Reports and data
 
-- Reports: [128k](reports/128k.md) | [256k](reports/256k.md) | [512k](reports/512k.md) | [1M](reports/1m.md) | [method](reports/method.md) | [known issues](reports/known-issues.md)
+- Reports: [128k](reports/128k.md) | [256k](reports/256k.md) | [512k](reports/512k.md) | [1M](reports/1m.md) | [method](reports/method.md) | [settings audit](reports/settings.md) | [known issues](reports/known-issues.md)
 - [data/](data/): `summary_cells.csv` (one row per cell, engine and run, with min, median and max), `summary_reps.csv` (one row per planned row), `exactness.csv` (text identity of drafting runs), `suspects.csv`, `plan.json`, `jobs.csv`, `servers.csv`, `preflight.json`.
 - [charts/](charts/): SVG charts. [harness/](harness/): the code that produced the data.
 

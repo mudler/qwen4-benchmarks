@@ -22,7 +22,7 @@ import textwrap
 from pathlib import Path
 
 W = 640
-BANNER = 'SMOKE PHASE: 1 run per cell (n=1). Measurements only, no ranking and no conclusion.'
+BANNER = 'SMOKE PHASE 1, UNMATCHED SETTINGS: 1 run per cell (n=1). Measurements only, no ranking and no conclusion.'
 ENGINE_COLOR = {'stock': '#1f77b4', 'localai': '#d95f02', 'ollama': '#2ca02c', 'strata': '#7b3294'}
 ENGINE_NAME = {'stock': 'stock llama.cpp', 'localai': 'LocalAI', 'ollama': 'Ollama', 'strata': 'Strata (native)'}
 RUN_DASH = {'off': '', 'A': '7 3', 'B': '2 3'}
