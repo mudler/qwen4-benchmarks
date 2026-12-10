@@ -106,6 +106,9 @@ M = dict(
     prefill=lambda r: num(r['prefill_tok_s_server_med'], 0),
     done=lambda r: f"{r['completed_total']}/{r['expected_total']}",
     gaps=lambda r: num(r['gaps_gt200_med'], 0),
+    gaps100=lambda r: num(r['gaps_gt100_med'], 0),
+    gaps400=lambda r: num(r['gaps_gt400_med'], 0),
+    ttft99=lambda r: num(r['ttft_p99_ms_med'], 0),
     accept=lambda r: num(r['accept_rate_med'], 3),
 )
 
@@ -132,12 +135,40 @@ def numkey(c):
     return [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', c)]
 
 
+
+def highload(cells, ctx, sus, bc, level='##'):
+    """The first section: busy servers and capacity-only cells. Returns markdown lines."""
+    rc = [r for r in cells if r['ctx'] == str(ctx)]
+    cap = sorted({r['cell'] for r in rc if r['class'] == 'capacity-only'}, key=numkey)
+    busy = sorted({r['cell'] for r in rc if r['cell'].startswith('busy-')}, key=numkey)
+    k = CTX_NAME[ctx]
+    L = [f'{level} High load and paged serving', '',
+         'These cells push the server past comfortable load: bursts on a server that is already decoding (`busy-*`), a pool smaller than the offered work (`4k-pressure`, `overload`, `recovery`), and long and short traffic mixed (`mixed-*`, `osteady*`). '
+         'Differences between engines are expected here, not in the short cells. In this phase each cell ran once (n=1). Counts are shown as completed requests over offered requests. '
+         'Only LocalAI with paging on ran in this phase: the LocalAI paging-off arm was not run, so there is no paging on/off comparison yet.', '']
+    if cap:
+        L += [f'{level}# Capacity-only cells (counts and latency only, no tok/s)', '',
+              'The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.', '']
+        for t, m in (('Completed / offered requests', 'done'), ('TTFT p99 (ms)', 'ttft99'), ('Gaps over 200 ms (count)', 'gaps'), ('Gaps over 400 ms (count)', 'gaps400')):
+            L += [f'**{t}**', '', table(cells, ctx, cap, M[m], sus, bc), '']
+        L += [f'![capacity](../charts/capacity-{k}.svg)', '']
+    if busy:
+        L += [f'{level}# Bursts on a busy server (half the slots already decoding)', '']
+        for t, m in (('Completed / offered requests', 'done'), ('TTFT p50 (ms)', 'ttft'), ('TTFT p99 (ms)', 'ttft99'), ('Gaps over 200 ms (count)', 'gaps'), ('Gaps over 400 ms (count)', 'gaps400')):
+            L += [f'**{t}**', '', table(cells, ctx, busy, M[m], sus, bc), '']
+    if not cap and not busy:
+        L += ['No cell of this kind has a result yet.', '']
+    L += ['`failed` and `n/s` entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.', '']
+    return L
+
+
 def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
     k = CTX_NAME[ctx]
     rc = [r for r in cells if r['ctx'] == str(ctx)]
     L = [f'# Smoke results at {k} context per request', '', f"> **{st['banner']}**", '',
          f"Phase: {st['phase']}. Generated {st['generated']}. Every value is one measurement (n=1). "
          'The tables describe what was measured. They draw no conclusion. See [method](method.md) for the metric definitions and [known issues](known-issues.md) for suspect cells.', '']
+    L += highload(cells, ctx, sus, bc)
     # status
     L += ['## Run status', '',
           'Cell rows per engine and run: how many finished (`ok`), were not supported, failed to start or are still pending.', '',
@@ -199,13 +230,6 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
         for t, m in (('Completed / offered requests', 'done'), ('End-to-end output tokens per second', 'e2e'),
                      ('Median time to first token (ms)', 'ttft'), ('Gaps over 200 ms between streamed chunks (count)', 'gaps')):
             L += [f'### {t}', '', table(cells, ctx, cols, M[m], sus, bc), '']
-    # capacity
-    cols = sorted({r['cell'] for r in rc if r['class'] == 'capacity-only'}, key=numkey)
-    if cols:
-        L += ['## Capacity-only cells (counts only)', '',
-              'The engines do unequal work in these cells, so only counts are shown: completed requests over offered requests. '
-              'No speed is given on purpose. Latency is in the CSV files.', '', table(cells, ctx, cols, M['done'], sus, bc), '',
-              f'![capacity](../charts/capacity-{k}.svg)', '']
     # not ok list
     bad = defaultdict(list)
     for r in reps:
@@ -297,6 +321,7 @@ def main():
     (data / 'status_table.md').write_text(status_table(cells) + '\n')
     for ctx in ctxs:
         (data / f'summary_{CTX_NAME[ctx]}.md').write_text(summary_table(cells, ctx, sus, bc) + '\n')
+        (data / f'highload_{CTX_NAME[ctx]}.md').write_text('\n'.join(highload(cells, ctx, sus, bc, '###')).replace('(../charts/', '(charts/') + '\n')
 
 
 if __name__ == '__main__':

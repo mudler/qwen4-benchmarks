@@ -10,6 +10,11 @@ localai,localai-paged-on,A,262144,long-65536,0,localai-paged-on,1,0,220,diverged
 localai,localai-paged-on,A,262144,longctx-200k,0,localai-paged-on,1,0,183,diverged,,0.8571428571428571
 localai,localai-paged-on,A,262144,short-P1,0,localai-paged-on,1,0,310,diverged,,0.9666666666666667
 localai,localai-paged-on,A,262144,short-P4,0,localai-paged-on,4,0,0,diverged,,
+localai,localai-paged-on,A,524288,long-4096,0,localai-paged-on,1,0,266,diverged,,0.8674698795180723
+localai,localai-paged-on,A,524288,long-65536,0,localai-paged-on,1,0,220,diverged,,0.9390243902439024
+localai,localai-paged-on,A,524288,longctx-400k,0,localai-paged-on,1,0,147,diverged,,1.0
+localai,localai-paged-on,A,524288,short-P1,0,localai-paged-on,1,0,310,diverged,,0.9666666666666667
+localai,localai-paged-on,A,524288,short-P4,0,localai-paged-on,4,0,0,diverged,,
 localai,localai-paged-on,B,131072,long-4096,0,localai-paged-on,1,0,230,diverged,,0.528957528957529
 localai,localai-paged-on,B,131072,long-65536,0,localai-paged-on,1,0,220,diverged,,0.38461538461538464
 localai,localai-paged-on,B,131072,longctx-100k,0,localai-paged-on,1,1,,exact,,0.08333333333333333

@@ -66,8 +66,12 @@ Until then, Ollama's short-request cells stay suspect: they are listed in the ta
 - **End-to-end tok/s** includes the prefill wait. For `long-65536` and the `longctx` cells almost all of the wall time is prefill, so it is not a decode speed. The reports show prefill, TTFT and decode speed as separate tables.
 - **Equal-work label.** The harness checks the input length that the server reports. LocalAI returns zero for the prompt token count in its stream, so the check cannot confirm the input, and the label for LocalAI cells is `unequal work` in `summary_cells.csv`. The label is a limit of the check, not a measured difference. No equal-work claim is made for LocalAI cells in this phase.
 - **Acceptance rate** has different sources. Stock llama.cpp and Ollama report drafted and accepted counts per request. LocalAI is read from one log line with a small denominator (for example 29 of 30 at `short-P1` MTP, against 73 of 176 for stock llama.cpp in the same cell). The rates are not comparable between engines.
-- **Output below the cap.** In 76 cell rows, some requests ended with a few tokens fewer than the cap (for example 254 of 256). The harness counts output tokens by tokenizing the streamed text, so a count can differ from the server count by a token or two. These cells are marked with a double dagger and are not equal work. Most of them are drafting runs. The cause is not established.
+- **Output below the cap.** In 78 cell rows, some requests ended with a few tokens fewer than the cap (for example 254 of 256). The harness counts output tokens by tokenizing the streamed text, so a count can differ from the server count by a token or two. These cells are marked with a double dagger and are not equal work. Most of them are drafting runs. The cause is not established.
 - **Drafted text differs from the no-drafting text.** In most cells of the MTP and DFlash2 runs the text is not identical to the no-drafting run (see the last table of each report). The no-drafting run is not repeated in this phase, so its stability is not measured. The cause is not established.
+
+## Drafting and speed: open question
+
+Question from the owner: why does drafting (MTP and DFlash2) give no clear speedup in these tables? Status: **under investigation, see next update.** This page gives no explanation. Nothing in the tables should be read as an answer. The related facts that are already listed here: the drafted text differs from the no-drafting text, acceptance rates have different sources per engine, and each value is one measurement.
 
 ## Stock llama.cpp DFlash2 run
 

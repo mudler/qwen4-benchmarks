@@ -29,7 +29,13 @@
 <circle cx="83.4" cy="123.0" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
 <circle cx="406.1" cy="141.6" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
 <circle cx="616.6" cy="240.5" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="83.4,123.1 406.1,142.1 616.6,241.3" fill="none" stroke="#d95f02" stroke-width="2" />
+<circle cx="83.4" cy="123.1" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<circle cx="406.1" cy="142.1" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<circle cx="616.6" cy="241.3" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
 <line x1="644" x2="666" y1="80" y2="80" stroke="#1f77b4" stroke-width="3" />
 <text x="672" y="84" font-size="11">stock llama.cpp, no drafting</text>
+<line x1="644" x2="666" y1="98" y2="98" stroke="#d95f02" stroke-width="3" />
+<text x="672" y="102" font-size="11">LocalAI, no drafting</text>
 <text x="70" y="458" fill="#555" font-size="11">Not drawn: native-interface Strata, and cells listed in known-issues.</text>
 </svg>
