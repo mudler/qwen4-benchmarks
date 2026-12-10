@@ -25,9 +25,36 @@ Rules, applied to every cell by `harness/build_report.py`: a short cell whose me
 | Ollama, MTP | 256k | short-P1 | first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s) | TTFT p50 68.6 s; end-to-end 1.81 tok/s; decode 64.4 tok/s per stream |
 | Ollama, MTP | 256k | short-P4 | first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s) | TTFT p50 9.5 s; end-to-end 27.60 tok/s; decode 17.5 tok/s per stream |
 
-### Ollama short cells
+### Ollama short cells: slow first token (read-only analysis of the raw files)
 
-Ollama's own timing for `short-P1`, no drafting, at 128k: prompt evaluation 96.4 s for a 128-token prompt, and decode 2.25 s for 128 tokens (56.8 tok/s). The client counted 128 output tokens, the same as Ollama's `eval_count`, so token counting is not the cause. The time goes into the wait before the first token. End-to-end tok/s includes that wait, so it is 1.3 tok/s. Decode speed per stream at P1 (56 to 67 tok/s) is in the range of the other engines, but the cell is suspect and is not charted. At P4 the first token takes 6.7 to 9.5 s. The cause of the long prompt evaluation is not established. Ollama's cells at P8 to P32 are `n/s` because Ollama started with 6 slots or fewer.
+What the raw files show (128k, no drafting; the MTP run looks the same). Times are from Ollama's own response fields and from its server log. The log and the response agree.
+
+| Request (same server, in order) | load_duration | prompt_eval_duration | prompt tokens | prompt tokens from cache | eval_duration | output tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| warmup before `short-P1` (1-token prompt) | 122.5 s | 13.5 s | 1 | 0 | 0.13 s | 8 |
+| scored `short-P1` (1 request) | 0 | 96.4 s | 128 | 0 | 2.25 s | 128 |
+| warmup before `short-P4` | 0 | 0.03 s | 1 | 0 | 0.14 s | 8 |
+| scored `short-P4`, request 0 | 0 | 3.7 s | 128 | 124 | 6.5 s | 128 |
+| scored `short-P4`, requests 1 to 3 (4 in parallel) | 0 | 6.6 s | 128 | 0 | 5.8 s | 128 |
+| warmup before `long-65536` | 0 | 0.03 s | 1 | 0 | 0.15 s | 8 |
+| scored `long-65536` (65,536 tokens) | 0 | 27.6 s | 65,536 | 2,048 | 5.4 s | 256 |
+
+Parameters of these runs: `num_ctx` 131072 in every request and in the Modelfile; `OLLAMA_NUM_PARALLEL` 6, so the server held 6 slots of 131072 tokens (786,432 cells, f16 KV cache, 42 of 42 layers on the GPU); `keep_alive` -1; `num_batch` 2048; `raw` true; temperature 0, seed 1.
+
+What can be established:
+- The model was not loaded before the first request. `ollama create` only registers it. The load (122.5 s) happened inside the warmup request, so the model was warm for the scored request (`load_duration` is 0 there).
+- The slowness is in the prompt evaluation, not in decode. Decode of the same request ran at 56.8 tok/s, in the range of the other engines. Token counting is not involved.
+- The server log shows the first 124 prompt tokens of `short-P1` taking 83.6 s (1.48 tok/s), then 4 more tokens. The same server evaluated 65,536 tokens at about 2,370 tok/s a few cells later. The very first request (1 token) also took 13.5 s.
+- The slow evaluation shrinks with use: 96.4 s for the first 128-token prompt, 3.7 to 6.6 s per 128-token prompt in the next cell, then normal speed. Per prompt token this is about 750 ms, then about 50 ms, then under 0.5 ms. This looks like a first-use cost of the server, but the log does not say what it is.
+- Prompt caching was not bypassed. The harness has no way to turn it off through the Ollama API. The prompts share the prefix `Record 0:` and the server reused 124 of 128 tokens for `short-P4` request 0 (from the `short-P1` slot). That explains the two different `prompt_eval_duration` values inside the P4 burst. It does not explain the 96 s, because that request had no cache hit.
+- The 4 parallel prompts of `short-P4` ran at 19.4 tok/s each, which is also slow against the long-prompt rate.
+- In the log, the Ollama CUDA library list reports `skipping CUDA device - compute capability not in compiled architectures` for this GPU (compute capability 12.1) in one library directory, and then a second library is used (`cuda_v13`) with 42 of 42 layers offloaded. Whether a missing kernel build (just-in-time compilation on first use) explains the slow first requests is a hypothesis. The files cannot confirm it.
+
+What needs a new run: whether the cost is a one-time warm-up and what causes it. The smoke job had one rep and ran `short-P1` right after the load, so the cell order and the cause are mixed.
+
+Minimum rerun (Ollama only, no drafting, 128k, about 10 minutes of GPU time after the 2 minute load): start the server as in the smoke job, then send, in this order and on the same server, `short-P1` prompts of 128 tokens (distinct prefixes) five times in a row, then `short-P4` twice, then `long-4096` twice. Keep the server log. If `prompt_eval_duration` of the 128-token prompts falls from tens of seconds to well under 1 s by the second or third request, the first-token times in this phase are a warm-up effect, and the harness needs 128-token warm-up requests before scoring Ollama. If it stays slow, the cause is in the settings or the build and needs a second run with the CUDA kernel cache enabled and kept between runs. The `long-4096` runs also show whether the `token repeat limit reached` abort repeats.
+
+Until then, Ollama's short-request cells stay suspect: they are listed in the table, not charted.
 
 ### Ollama requests that stopped early
 
