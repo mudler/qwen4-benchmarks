@@ -1,0 +1,21 @@
+name: {alias}
+backend: llama-cpp
+context_size: {pool}
+draft_model: {drafter_file}
+known_usecases:
+    - chat
+parameters:
+    model: {model_file}
+    batch: {batch}
+    temperature: 0
+    top_k: 1
+template:
+    use_tokenizer_template: true
+options:
+    - use_jinja:true
+    - parallel:{slots}
+    - ubatch:{batch}
+    - cache_ram:4096
+    - spec_type:draft-dflash2
+    - spec_n_max:7
+{arm_options}

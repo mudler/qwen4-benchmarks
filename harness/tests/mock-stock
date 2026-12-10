@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 "${MOCK_ENGINES:-$(dirname "$0")/mock_engines.py}" stock "$@"

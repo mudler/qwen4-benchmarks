@@ -1,0 +1,231 @@
+{
+  "_comment": "Command templates. Placeholders in braces are filled from the engines config and the plan row: {bin} {model} {drafter} {port} {slots} {pool} {ctx} {batch} {alias} {models_dir} {app} {grpc_server} {modelfile} {strata_model} {ple_gguf} {mtp} {dflash2}. Stock flags and LocalAI options were checked against the llama.cpp and LocalAI sources. The Strata flags were checked against the help text of engine 0.1.77.",
+  "stock": {
+    "argv": [
+      "{bin}",
+      "-m",
+      "{model}",
+      "--alias",
+      "{alias}",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "{port}",
+      "-ngl",
+      "99",
+      "-fa",
+      "on",
+      "--kv-unified",
+      "-b",
+      "{batch}",
+      "-ub",
+      "{batch}",
+      "-c",
+      "{pool}",
+      "-np",
+      "{slots}",
+      "--jinja",
+      "--no-webui",
+      "-s",
+      "1"
+    ],
+    "run_args": {
+      "off": [],
+      "A": [
+        "--spec-type",
+        "draft-mtp"
+      ],
+      "B": [
+        "-md",
+        "{drafter}",
+        "--spec-type",
+        "draft-dflash2",
+        "--spec-draft-n-max",
+        "7"
+      ]
+    },
+    "arms": {
+      "stock": {},
+      "stock-matched": {
+        "run_args": {
+          "A": [
+            "--spec-type",
+            "draft-mtp",
+            "--spec-draft-n-max",
+            "6",
+            "--spec-draft-p-min",
+            "0.75"
+          ],
+          "B": [
+            "-md",
+            "{drafter}",
+            "--spec-type",
+            "draft-dflash2",
+            "--spec-draft-n-max",
+            "6",
+            "--spec-draft-p-min",
+            "0.75"
+          ]
+        }
+      }
+    },
+    "health": "/health",
+    "batch": 2048
+  },
+  "localai": {
+    "argv": [
+      "{bin}",
+      "run",
+      "--address",
+      "127.0.0.1:{port}",
+      "--models-path",
+      "{models_dir}",
+      "--data-path",
+      "{app}/data",
+      "--backends-path",
+      "{app}/backends",
+      "--generated-content-path",
+      "{app}/gen",
+      "--upload-path",
+      "{app}/up",
+      "--localai-config-dir",
+      "{app}/config",
+      "--external-grpc-backends",
+      "llama-cpp:{grpc_server}",
+      "--disable-web-ui",
+      "--log-level",
+      "debug"
+    ],
+    "health": "/readyz",
+    "batch": 2048,
+    "model_yaml": {
+      "off": "templates/localai-off.yaml.in",
+      "A": "templates/localai-A.yaml.in",
+      "B": "templates/localai-B.yaml.in"
+    },
+    "arms": {
+      "localai-paged-on": {
+        "options": [
+          "paged_preempt:true"
+        ]
+      },
+      "localai-paged-off": {
+        "options": [
+          "paged_kv:false",
+          "prefill_budget:0"
+        ]
+      },
+      "localai-b512-bud0": {
+        "batch": 512,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:0"
+        ]
+      },
+      "localai-b512-budadaptive": {
+        "batch": 512,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:adaptive"
+        ]
+      },
+      "localai-b512-bud256": {
+        "batch": 512,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:256"
+        ]
+      },
+      "localai-b2048-bud0": {
+        "batch": 2048,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:0"
+        ]
+      },
+      "localai-b2048-budadaptive": {
+        "batch": 2048,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:adaptive"
+        ]
+      },
+      "localai-b2048-bud256": {
+        "batch": 2048,
+        "options": [
+          "paged_preempt:true",
+          "prefill_budget:256"
+        ]
+      }
+    }
+  },
+  "ollama": {
+    "argv": [
+      "{bin}",
+      "serve"
+    ],
+    "create_argv": [
+      "{bin}",
+      "create",
+      "{alias}",
+      "-f",
+      "{modelfile}"
+    ],
+    "env": {
+      "OLLAMA_HOST": "127.0.0.1:{port}",
+      "OLLAMA_NUM_PARALLEL": "{slots}",
+      "OLLAMA_CONTEXT_LENGTH": "{ctx}",
+      "OLLAMA_KV_CACHE_TYPE": "f16",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "OLLAMA_MAX_LOADED_MODELS": "1",
+      "OLLAMA_NO_CLOUD": "1",
+      "OLLAMA_MODELS": "{app}/store",
+      "HOME": "{app}/home"
+    },
+    "health": "/api/version",
+    "modelfile": "templates/Modelfile.in",
+    "draft_num_predict": {
+      "off": 0,
+      "A": 4
+    },
+    "batch": 2048,
+    "arms": {
+      "ollama": {}
+    }
+  },
+  "strata": {
+    "argv": [
+      "{bin}",
+      "--native",
+      "{strata_model}",
+      "--ple-gguf",
+      "{ple_gguf}",
+      "--max-context",
+      "{ctx}"
+    ],
+    "parallel_args": [
+      "--batch",
+      "{slots}"
+    ],
+    "_note": "The serving binary is strata-q4-lite. The model pack is given with --native. --batch N gives batch slots. --draft dflash2 --draft-model GGUF is accepted but ignored (the INFO line stays spec=mtp), so run B is not supported without a Strata DFlash2 pack. --serve goes last.",
+    "run_args": {
+      "off": [
+        "--serve"
+      ],
+      "A": [
+        "--mtp",
+        "{mtp}",
+        "--spec",
+        "4",
+        "--serve"
+      ],
+      "B": [
+        "--serve"
+      ]
+    },
+    "arms": {
+      "strata": {}
+    }
+  }
+}

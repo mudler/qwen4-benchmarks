@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="470" viewBox="0 0 820 470" font-family="sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold">Peak host memory against context</text>
+<text x="70" y="46" fill="#444">highest host memory in use sampled during any cell (unified memory: GPU and CPU share it)</text>
+<text x="70" y="62" fill="#b00020" font-weight="bold" font-size="12">SMOKE PHASE: 1 rep per cell (n=1). Measurements only, no comparison or conclusion.</text>
+<line x1="70" x2="630" y1="400.0" y2="400.0" stroke="#e5e5e5"/>
+<text x="64" y="404.0" text-anchor="end">0</text>
+<line x1="70" x2="630" y1="334.0" y2="334.0" stroke="#e5e5e5"/>
+<text x="64" y="338.0" text-anchor="end">30</text>
+<line x1="70" x2="630" y1="268.0" y2="268.0" stroke="#e5e5e5"/>
+<text x="64" y="272.0" text-anchor="end">60</text>
+<line x1="70" x2="630" y1="202.0" y2="202.0" stroke="#e5e5e5"/>
+<text x="64" y="206.0" text-anchor="end">90</text>
+<line x1="70" x2="630" y1="136.0" y2="136.0" stroke="#e5e5e5"/>
+<text x="64" y="140.0" text-anchor="end">120</text>
+<line x1="70" x2="630" y1="70.0" y2="70.0" stroke="#e5e5e5"/>
+<text x="64" y="74.0" text-anchor="end">150</text>
+<line x1="70" x2="70" y1="70" y2="400" stroke="#333"/>
+<line x1="70" x2="630" y1="400" y2="400" stroke="#333"/>
+<text x="350.0" y="440" text-anchor="middle">context per request (thousand tokens)</text>
+<text transform="translate(18,235.0) rotate(-90)" text-anchor="middle">GiB</text>
+<line x1="210.0" x2="210.0" y1="400" y2="404" stroke="#333"/>
+<text x="210.0" y="418" text-anchor="middle">128</text>
+<line x1="350.0" x2="350.0" y1="400" y2="404" stroke="#333"/>
+<text x="350.0" y="418" text-anchor="middle">256</text>
+<line x1="630.0" x2="630.0" y1="400" y2="404" stroke="#333"/>
+<text x="630.0" y="418" text-anchor="middle">512</text>
+<polyline points="210.0,207.7 350.0,191.6 630.0,191.4" fill="none" stroke="#1f77b4" stroke-width="2" />
+<circle cx="210.0" cy="207.7" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="350.0" cy="191.6" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="630.0" cy="191.4" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="210.0,188.2 350.0,185.5 630.0,186.6" fill="none" stroke="#1f77b4" stroke-width="2" stroke-dasharray="7 3"/>
+<circle cx="210.0" cy="188.2" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="350.0" cy="185.5" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="630.0" cy="186.6" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="210.0,181.1 350.0,166.5 630.0,170.8" fill="none" stroke="#1f77b4" stroke-width="2" stroke-dasharray="2 3"/>
+<circle cx="210.0" cy="181.1" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="350.0" cy="166.5" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="630.0" cy="170.8" r="4.5" fill="#1f77b4" stroke="#1f77b4" stroke-width="2"/>
+<polyline points="210.0,206.5 350.0,190.4" fill="none" stroke="#d95f02" stroke-width="2" />
+<circle cx="210.0" cy="206.5" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<circle cx="350.0" cy="190.4" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<polyline points="210.0,195.2 350.0,181.8" fill="none" stroke="#d95f02" stroke-width="2" stroke-dasharray="7 3"/>
+<circle cx="210.0" cy="195.2" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<circle cx="350.0" cy="181.8" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<polyline points="210.0,185.4 350.0,173.4" fill="none" stroke="#d95f02" stroke-width="2" stroke-dasharray="2 3"/>
+<circle cx="210.0" cy="185.4" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<circle cx="350.0" cy="173.4" r="4.5" fill="#d95f02" stroke="#d95f02" stroke-width="2"/>
+<polyline points="210.0,251.0 350.0,234.2" fill="none" stroke="#2ca02c" stroke-width="2" />
+<circle cx="210.0" cy="251.0" r="4.5" fill="#2ca02c" stroke="#2ca02c" stroke-width="2"/>
+<circle cx="350.0" cy="234.2" r="4.5" fill="#2ca02c" stroke="#2ca02c" stroke-width="2"/>
+<polyline points="210.0,228.1 350.0,204.4" fill="none" stroke="#2ca02c" stroke-width="2" stroke-dasharray="7 3"/>
+<circle cx="210.0" cy="228.1" r="4.5" fill="#2ca02c" stroke="#2ca02c" stroke-width="2"/>
+<circle cx="350.0" cy="204.4" r="4.5" fill="#2ca02c" stroke="#2ca02c" stroke-width="2"/>
+<polyline points="210.0,286.2 350.0,286.8" fill="none" stroke="#7b3294" stroke-width="2" />
+<circle cx="210.0" cy="286.2" r="4.5" fill="#7b3294" stroke="#7b3294" stroke-width="2"/>
+<circle cx="350.0" cy="286.8" r="4.5" fill="#7b3294" stroke="#7b3294" stroke-width="2"/>
+<polyline points="210.0,283.5 350.0,283.5" fill="none" stroke="#7b3294" stroke-width="2" stroke-dasharray="7 3"/>
+<circle cx="210.0" cy="283.5" r="4.5" fill="#7b3294" stroke="#7b3294" stroke-width="2"/>
+<circle cx="350.0" cy="283.5" r="4.5" fill="#7b3294" stroke="#7b3294" stroke-width="2"/>
+<line x1="644" x2="666" y1="80" y2="80" stroke="#1f77b4" stroke-width="3" />
+<text x="672" y="84" font-size="11">stock llama.cpp, no drafting</text>
+<line x1="644" x2="666" y1="98" y2="98" stroke="#1f77b4" stroke-width="3" stroke-dasharray="7 3"/>
+<text x="672" y="102" font-size="11">stock llama.cpp, MTP</text>
+<line x1="644" x2="666" y1="116" y2="116" stroke="#1f77b4" stroke-width="3" stroke-dasharray="2 3"/>
+<text x="672" y="120" font-size="11">stock llama.cpp, DFlash2</text>
+<line x1="644" x2="666" y1="134" y2="134" stroke="#d95f02" stroke-width="3" />
+<text x="672" y="138" font-size="11">LocalAI, no drafting</text>
+<line x1="644" x2="666" y1="152" y2="152" stroke="#d95f02" stroke-width="3" stroke-dasharray="7 3"/>
+<text x="672" y="156" font-size="11">LocalAI, MTP</text>
+<line x1="644" x2="666" y1="170" y2="170" stroke="#d95f02" stroke-width="3" stroke-dasharray="2 3"/>
+<text x="672" y="174" font-size="11">LocalAI, DFlash2</text>
+<line x1="644" x2="666" y1="188" y2="188" stroke="#2ca02c" stroke-width="3" />
+<text x="672" y="192" font-size="11">Ollama, no drafting</text>
+<line x1="644" x2="666" y1="206" y2="206" stroke="#2ca02c" stroke-width="3" stroke-dasharray="7 3"/>
+<text x="672" y="210" font-size="11">Ollama, MTP</text>
+<line x1="644" x2="666" y1="224" y2="224" stroke="#7b3294" stroke-width="3" />
+<text x="672" y="228" font-size="11">Strata (native), no drafting</text>
+<line x1="644" x2="666" y1="242" y2="242" stroke="#7b3294" stroke-width="3" stroke-dasharray="7 3"/>
+<text x="672" y="246" font-size="11">Strata (native), MTP</text>
+<text x="70" y="458" fill="#555" font-size="11">Slot counts differ between points (see the reports). Strata and Ollama size their own memory.</text>
+</svg>

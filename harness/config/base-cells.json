@@ -1,0 +1,197 @@
+{
+  "4k-fit-P1": {
+    "min_sequence": 4352,
+    "min_usable": 4352,
+    "pool": 4352,
+    "slots": 1,
+    "trace": "traces/4k-1.jsonl"
+  },
+  "4k-fit-P16": {
+    "min_sequence": 4352,
+    "min_usable": 69632,
+    "pool": 69632,
+    "slots": 16,
+    "trace": "traces/4k-16.jsonl"
+  },
+  "4k-fit-P32": {
+    "min_sequence": 4352,
+    "min_usable": 139264,
+    "pool": 139264,
+    "slots": 32,
+    "trace": "traces/4k-32.jsonl"
+  },
+  "4k-pressure-P32": {
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/4k-32.jsonl"
+  },
+  "busy-P16-N16": {
+    "incumbents": "traces/incumbents-8.jsonl",
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-16.jsonl"
+  },
+  "busy-P16-N32": {
+    "incumbents": "traces/incumbents-8.jsonl",
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-32.jsonl"
+  },
+  "busy-P16-N64": {
+    "incumbents": "traces/incumbents-8.jsonl",
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-64.jsonl"
+  },
+  "busy-P32-N128": {
+    "incumbents": "traces/incumbents-16.jsonl",
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-128.jsonl"
+  },
+  "busy-P32-N32": {
+    "incumbents": "traces/incumbents-16.jsonl",
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-32.jsonl"
+  },
+  "busy-P32-N64": {
+    "incumbents": "traces/incumbents-16.jsonl",
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-64.jsonl"
+  },
+  "idle-P16-N16": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-16.jsonl"
+  },
+  "idle-P16-N32": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-32.jsonl"
+  },
+  "idle-P16-N64": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-64.jsonl"
+  },
+  "idle-P32-N128": {
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-128.jsonl"
+  },
+  "idle-P32-N32": {
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-32.jsonl"
+  },
+  "idle-P32-N64": {
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-64.jsonl"
+  },
+  "long-16384": {
+    "pool": 100000,
+    "slots": 1,
+    "trace": "traces/long-16384.jsonl"
+  },
+  "long-32768": {
+    "pool": 100000,
+    "slots": 1,
+    "trace": "traces/long-32768.jsonl"
+  },
+  "long-4096": {
+    "pool": 100000,
+    "slots": 1,
+    "trace": "traces/4k-1.jsonl"
+  },
+  "long-65536": {
+    "pool": 100000,
+    "slots": 1,
+    "trace": "traces/long-65536.jsonl"
+  },
+  "mixed-32k": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/mixed-32k.jsonl"
+  },
+  "mixed-original": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "historical/out4/trace-omixed.jsonl"
+  },
+  "osteady16": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "historical/out4/trace-osteady16.jsonl"
+  },
+  "osteady8": {
+    "pool": 100000,
+    "slots": 8,
+    "trace": "historical/out4/trace-osteady8.jsonl"
+  },
+  "overload-100k": {
+    "pool": 100000,
+    "probe": "traces/probe.jsonl",
+    "slots": 16,
+    "trace": "historical/out4/trace-oovercommit.jsonl"
+  },
+  "prefix-shared-cold": {
+    "pool": 100000,
+    "prefix_tokens": 512,
+    "slots": 16,
+    "trace": "traces/prefix-shared.jsonl"
+  },
+  "prefix-shared-warm": {
+    "pool": 100000,
+    "prefix_tokens": 512,
+    "prime": "traces/prime-shared.jsonl",
+    "slots": 16,
+    "trace": "traces/prefix-shared.jsonl"
+  },
+  "prefix-unique-cold": {
+    "pool": 100000,
+    "prefix_tokens": 512,
+    "slots": 16,
+    "trace": "traces/prefix-unique.jsonl"
+  },
+  "prefix-unique-warm": {
+    "pool": 100000,
+    "prefix_tokens": 512,
+    "prime": "traces/prime-unique.jsonl",
+    "slots": 16,
+    "trace": "traces/prefix-unique.jsonl"
+  },
+  "recovery-16k": {
+    "pool": 16384,
+    "probe": "traces/probe.jsonl",
+    "slots": 16,
+    "trace": "historical/out5/trace-o2.jsonl"
+  },
+  "short-P1": {
+    "pool": 100000,
+    "slots": 1,
+    "trace": "traces/short-1.jsonl"
+  },
+  "short-P16": {
+    "pool": 100000,
+    "slots": 16,
+    "trace": "traces/short-16.jsonl"
+  },
+  "short-P32": {
+    "pool": 100000,
+    "slots": 32,
+    "trace": "traces/short-32.jsonl"
+  },
+  "short-P4": {
+    "pool": 100000,
+    "slots": 4,
+    "trace": "traces/short-4.jsonl"
+  },
+  "short-P8": {
+    "pool": 100000,
+    "slots": 8,
+    "trace": "traces/short-8.jsonl"
+  }
+}

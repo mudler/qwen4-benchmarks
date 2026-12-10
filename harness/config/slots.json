@@ -1,0 +1,153 @@
+{
+ "_comment": "Slots per engine and context (per-request maximum), from a stepped memory test of the stock server (f16 KV, kv-unified, -b/-ub 2048): safe up to 524288 pool tokens x 16 slots and 262144 x 32 slots; 1048576 x 8 left 13.8 GiB free and was the stop rule. Used GiB after load = base + per_mtok*P + per_slot_mtok*slots*P (P in million tokens). Stock and LocalAI slots are capped at the measured values. The Ollama and Strata rows are not measured: they are proxy values, and the harness tries the smaller candidates when a server does not start. 'pool' in a row caps the unified pool.",
+ "budget_gib": 110,
+ "weights_gib": 35.4,
+ "kv_bytes_per_token": 25600,
+ "recurrent_mib_per_slot": 62.8,
+ "reserve_gib": 12,
+ "table": {
+  "stock": {
+   "131072": {
+    "slots": 32,
+    "candidates": [
+     32,
+     16,
+     8
+    ],
+    "pool": 262144
+   },
+   "262144": {
+    "slots": 16,
+    "candidates": [
+     16,
+     8,
+     4
+    ],
+    "pool": 524288
+   },
+   "524288": {
+    "slots": 16,
+    "candidates": [
+     16,
+     8,
+     4
+    ],
+    "pool": 524288
+   },
+   "1048576": {
+    "slots": 1,
+    "candidates": [
+     1
+    ],
+    "pool": 1048576
+   }
+  },
+  "localai": {
+   "131072": {
+    "slots": 32,
+    "candidates": [
+     32,
+     16,
+     8
+    ],
+    "pool": 262144
+   },
+   "262144": {
+    "slots": 16,
+    "candidates": [
+     16,
+     8,
+     4
+    ],
+    "pool": 524288
+   },
+   "524288": {
+    "slots": 16,
+    "candidates": [
+     16,
+     8,
+     4
+    ],
+    "pool": 524288
+   },
+   "1048576": {
+    "slots": 1,
+    "candidates": [
+     1
+    ],
+    "pool": 1048576
+   }
+  },
+  "ollama": {
+   "131072": {
+    "slots": 6,
+    "candidates": [
+     6,
+     4,
+     2
+    ]
+   },
+   "262144": {
+    "slots": 4,
+    "candidates": [
+     4,
+     2,
+     1
+    ]
+   },
+   "524288": {
+    "slots": 2,
+    "candidates": [
+     2,
+     1
+    ]
+   },
+   "1048576": {
+    "slots": 1,
+    "candidates": [
+     1
+    ]
+   }
+  },
+  "strata": {
+   "131072": {
+    "slots": 8,
+    "candidates": [
+     8,
+     4,
+     2
+    ]
+   },
+   "262144": {
+    "slots": 4,
+    "candidates": [
+     4,
+     2
+    ]
+   },
+   "524288": {
+    "slots": 2,
+    "candidates": [
+     2,
+     1
+    ]
+   },
+   "1048576": {
+    "slots": 1,
+    "candidates": [
+     1
+    ]
+   }
+  }
+ },
+ "mem_model": {
+  "total_gib": 119.6,
+  "base_gib": 41.0,
+  "per_mtok_gib": 26.4,
+  "per_slot_mtok_gib": 4.19,
+  "burst_gib": 3.6,
+  "margin_gib": 15.0,
+  "error_gib": 1.0,
+  "measured_max_slots": 32
+ }
+}

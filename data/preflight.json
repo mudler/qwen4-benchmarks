@@ -1,0 +1,577 @@
+[
+ {
+  "job": "s128-lai-B",
+  "engine": "localai",
+  "run": "B",
+  "time_utc": "2026-12-10T11:23:59Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "drafter": {
+    "size": 801484128,
+    "sha256": "33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-lai-offA",
+  "engine": "localai",
+  "run": "A",
+  "time_utc": "2026-12-10T10:57:47Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-lai-offA",
+  "engine": "localai",
+  "run": "off",
+  "time_utc": "2026-12-10T10:55:40Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-ollama-offA",
+  "engine": "ollama",
+  "run": "A",
+  "time_utc": "2026-12-10T12:27:27Z",
+  "version": "0.40.21",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 42045000,
+    "sha256": "2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-ollama-offA",
+  "engine": "ollama",
+  "run": "off",
+  "time_utc": "2026-12-10T12:18:28Z",
+  "version": "0.40.21",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 42045000,
+    "sha256": "2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-stock-B",
+  "engine": "stock",
+  "run": "B",
+  "time_utc": "2026-12-10T09:16:20Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "drafter": {
+    "size": 801484128,
+    "sha256": "33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-stock-offA",
+  "engine": "stock",
+  "run": "A",
+  "time_utc": "2026-12-10T08:46:58Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-stock-offA",
+  "engine": "stock",
+  "run": "off",
+  "time_utc": "2026-12-10T08:43:47Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-strata-offA",
+  "engine": "strata",
+  "run": "A",
+  "time_utc": "2026-12-10T13:00:26Z",
+  "version": "strata-q4-lite 0.1.77",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 90128880,
+    "sha256": "1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0",
+    "matches_expected": true
+   },
+   "strata_model": {
+    "size": 22636199936,
+    "sha256": "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7",
+    "matches_expected": true
+   },
+   "strata_ple_gguf": {
+    "size": 21760423792,
+    "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+    "matches_expected": true
+   },
+   "strata_mtp": {
+    "size": 375226368,
+    "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s128-strata-offA",
+  "engine": "strata",
+  "run": "off",
+  "time_utc": "2026-12-10T12:56:09Z",
+  "version": "strata-q4-lite 0.1.77",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 90128880,
+    "sha256": "1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0",
+    "matches_expected": true
+   },
+   "strata_model": {
+    "size": 22636199936,
+    "sha256": "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7",
+    "matches_expected": true
+   },
+   "strata_ple_gguf": {
+    "size": 21760423792,
+    "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+    "matches_expected": true
+   },
+   "strata_mtp": {
+    "size": 375226368,
+    "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-lai-B",
+  "engine": "localai",
+  "run": "B",
+  "time_utc": "2026-12-10T14:30:11Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "drafter": {
+    "size": 801484128,
+    "sha256": "33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-lai-offA",
+  "engine": "localai",
+  "run": "A",
+  "time_utc": "2026-12-10T14:13:37Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-lai-offA",
+  "engine": "localai",
+  "run": "off",
+  "time_utc": "2026-12-10T14:08:42Z",
+  "version": "",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 271287056,
+    "sha256": "dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902",
+    "matches_expected": true
+   },
+   "grpc_server": {
+    "size": 164068888,
+    "sha256": "d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-ollama-offA",
+  "engine": "ollama",
+  "run": "A",
+  "time_utc": "2026-12-10T15:31:55Z",
+  "version": "0.40.21",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 42045000,
+    "sha256": "2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-ollama-offA",
+  "engine": "ollama",
+  "run": "off",
+  "time_utc": "2026-12-10T15:21:41Z",
+  "version": "0.40.21",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 42045000,
+    "sha256": "2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-stock-B",
+  "engine": "stock",
+  "run": "B",
+  "time_utc": "2026-12-10T13:24:19Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "drafter": {
+    "size": 801484128,
+    "sha256": "33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-stock-offA",
+  "engine": "stock",
+  "run": "A",
+  "time_utc": "2026-12-10T13:09:31Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-stock-offA",
+  "engine": "stock",
+  "run": "off",
+  "time_utc": "2026-12-10T13:04:58Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-strata-offA",
+  "engine": "strata",
+  "run": "A",
+  "time_utc": "2026-12-10T16:02:47Z",
+  "version": "strata-q4-lite 0.1.77",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 90128880,
+    "sha256": "1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0",
+    "matches_expected": true
+   },
+   "strata_model": {
+    "size": 22636199936,
+    "sha256": "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7",
+    "matches_expected": true
+   },
+   "strata_ple_gguf": {
+    "size": 21760423792,
+    "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+    "matches_expected": true
+   },
+   "strata_mtp": {
+    "size": 375226368,
+    "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s256-strata-offA",
+  "engine": "strata",
+  "run": "off",
+  "time_utc": "2026-12-10T15:57:15Z",
+  "version": "strata-q4-lite 0.1.77",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 90128880,
+    "sha256": "1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0",
+    "matches_expected": true
+   },
+   "strata_model": {
+    "size": 22636199936,
+    "sha256": "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7",
+    "matches_expected": true
+   },
+   "strata_ple_gguf": {
+    "size": 21760423792,
+    "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+    "matches_expected": true
+   },
+   "strata_mtp": {
+    "size": 375226368,
+    "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s512-stock-B",
+  "engine": "stock",
+  "run": "B",
+  "time_utc": "2026-12-10T16:34:18Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "drafter": {
+    "size": 801484128,
+    "sha256": "33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s512-stock-offA",
+  "engine": "stock",
+  "run": "A",
+  "time_utc": "2026-12-10T16:15:58Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ },
+ {
+  "job": "s512-stock-offA",
+  "engine": "stock",
+  "run": "off",
+  "time_utc": "2026-12-10T16:08:48Z",
+  "version": "version: 1.1.1-dev (build 1, commit 882eca0)\nbuilt with GNU 13.3.0 for Linux aarch64",
+  "gpu": "GPU 0: NVIDIA GB10",
+  "files": {
+   "model": {
+    "size": 38006269984,
+    "sha256": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+    "matches_expected": true
+   },
+   "bin": {
+    "size": 102531920,
+    "sha256": "610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d",
+    "matches_expected": true
+   }
+  }
+ }
+]

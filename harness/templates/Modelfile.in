@@ -1,0 +1,5 @@
+FROM {model}
+PARAMETER num_ctx {ctx}
+PARAMETER num_batch {batch}
+PARAMETER temperature 0
+PARAMETER seed 1

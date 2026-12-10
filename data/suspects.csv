@@ -1,0 +1,15 @@
+engine,run,ctx,cell,rule,detail
+ollama,off,131072,long-4096,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,off,131072,short-P1,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 96.4 s; end-to-end 1.30 tok/s; decode 56.4 tok/s per stream
+ollama,off,131072,short-P4,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 6.7 s; end-to-end 41.02 tok/s; decode 21.8 tok/s per stream
+ollama,A,131072,4k-fit-P1,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,A,131072,long-4096,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,A,131072,short-P1,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 68.5 s; end-to-end 1.82 tok/s; decode 67.1 tok/s per stream
+ollama,A,131072,short-P4,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 6.8 s; end-to-end 27.11 tok/s; decode 11.1 tok/s per stream
+ollama,off,262144,long-4096,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,off,262144,short-P1,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 95.7 s; end-to-end 1.31 tok/s; decode 57.0 tok/s per stream
+ollama,off,262144,short-P4,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 6.7 s; end-to-end 40.45 tok/s; decode 21.4 tok/s per stream
+ollama,A,262144,4k-fit-P1,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,A,262144,long-4096,requests did not complete,0 of 1 requests completed in a speed cell
+ollama,A,262144,short-P1,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 68.6 s; end-to-end 1.81 tok/s; decode 64.4 tok/s per stream
+ollama,A,262144,short-P4,first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s),TTFT p50 9.5 s; end-to-end 27.60 tok/s; decode 17.5 tok/s per stream
