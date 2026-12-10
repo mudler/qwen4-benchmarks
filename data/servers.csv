@@ -71,6 +71,13 @@ s256-stock-offA,stock,A,262144,started,8,524288,524288,true,16 slots: server exi
 s256-stock-offA,stock,off,262144,started,16,524288,524288,true,,,stock-llama-server -m model.gguf --alias m -ngl 99 -fa on --kv-unified -b 2048 -ub 2048 -c 524288 -np 16 --jinja --no-webui -s 1
 s256-strata-offA,strata,A,262144,started,4,1048576,,,,,strata-q4-lite --native balanced.strata --ple-gguf ple.gguf --max-context 262144 --batch 4 --mtp mtp.strata --spec 4 --serve
 s256-strata-offA,strata,off,262144,started,4,1048576,,,,,strata-q4-lite --native balanced.strata --ple-gguf ple.gguf --max-context 262144 --batch 4 --serve
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
+s512-lai-B,localai,B,524288,started,16,524288,524288,true,,,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
 s512-lai-offA,localai,A,524288,started,8,524288,524288,true,16 slots: model load request failed: RemoteDisconnected('Remote end closed connection without response'),,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
 s512-lai-offA,localai,A,524288,started,8,524288,524288,true,16 slots: model load request failed: RemoteDisconnected('Remote end closed connection without response'),,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug
 s512-lai-offA,localai,A,524288,started,8,524288,524288,true,16 slots: model load request failed: RemoteDisconnected('Remote end closed connection without response'),,local-ai run --external-grpc-backends llama-cpp:lai-grpc-server --disable-web-ui --log-level debug

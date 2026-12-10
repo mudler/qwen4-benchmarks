@@ -44,9 +44,10 @@
 <circle cx="201.0" cy="206.5" r="4.5" fill="#d95f02"/>
 <circle cx="340.0" cy="195.5" r="4.5" fill="#d95f02"/>
 <circle cx="618.0" cy="194.7" r="4.5" fill="#d95f02"/>
-<polyline points="201.0,198.4 340.0,188.6" fill="none" stroke="#d95f02" stroke-width="2.5" stroke-dasharray="2 3"/>
+<polyline points="201.0,198.4 340.0,188.6 618.0,188.6" fill="none" stroke="#d95f02" stroke-width="2.5" stroke-dasharray="2 3"/>
 <circle cx="201.0" cy="198.4" r="4.5" fill="#d95f02"/>
 <circle cx="340.0" cy="188.6" r="4.5" fill="#d95f02"/>
+<circle cx="618.0" cy="188.6" r="4.5" fill="#d95f02"/>
 <polyline points="201.0,252.1 340.0,238.3" fill="none" stroke="#2ca02c" stroke-width="2.5" />
 <circle cx="201.0" cy="252.1" r="4.5" fill="#2ca02c"/>
 <circle cx="340.0" cy="238.3" r="4.5" fill="#2ca02c"/>

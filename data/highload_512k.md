@@ -13,7 +13,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
 | stock llama.cpp, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
 | LocalAI, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
-| LocalAI, DFlash2 | pending | pending | pending | pending | pending | pending |
+| LocalAI, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 16/32 | 13/16‡ |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -25,7 +25,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | 1800 | n/s | failed | failed |
 | stock llama.cpp, DFlash2 | 15223 | 4111 | 25482 | 104066 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 8821 | n/s | failed | failed |
-| LocalAI, DFlash2 | pending | pending | pending | pending | pending | pending |
+| LocalAI, DFlash2 | 875 | 5413 | 693 | 27883 | 427834 | 753915‡ |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -37,7 +37,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | 130 | n/s | failed | failed |
 | stock llama.cpp, DFlash2 | 227 | 155 | 1393 | 3614 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 26 | n/s | failed | failed |
-| LocalAI, DFlash2 | pending | pending | pending | pending | pending | pending |
+| LocalAI, DFlash2 | 8 | 8 | 80 | 633 | 6959 | 2103‡ |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -49,7 +49,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | 3 | n/s | failed | failed |
 | stock llama.cpp, DFlash2 | 136 | 32 | 556 | 2350 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 5 | n/s | failed | failed |
-| LocalAI, DFlash2 | pending | pending | pending | pending | pending | pending |
+| LocalAI, DFlash2 | 8 | 0 | 6 | 0 | 3391 | 2060‡ |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -67,7 +67,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | stock llama.cpp, DFlash2 | 16/16 | 32/32‡ | 64/64‡ | n/s | n/s | n/s |
 | LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 16/16 | 32/32‡ | 64/64‡ | n/s | n/s | n/s |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -79,7 +79,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | stock llama.cpp, DFlash2 | 7813 | 28927‡ | 75395‡ | n/s | n/s | n/s |
 | LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 5298 | 15482‡ | 37764‡ | n/s | n/s | n/s |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -91,7 +91,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | stock llama.cpp, DFlash2 | 29203 | 72199‡ | 151138‡ | n/s | n/s | n/s |
 | LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 10980 | 32196‡ | 75402‡ | n/s | n/s | n/s |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -103,7 +103,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | stock llama.cpp, DFlash2 | 347 | 889‡ | 2245‡ | n/s | n/s | n/s |
 | LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 21 | 40‡ | 66‡ | n/s | n/s | n/s |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
@@ -115,7 +115,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | stock llama.cpp, DFlash2 | 238 | 466‡ | 1240‡ | n/s | n/s | n/s |
 | LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 2 | 24‡ | 40‡ | n/s | n/s | n/s |
 | Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |

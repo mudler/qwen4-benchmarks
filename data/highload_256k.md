@@ -14,7 +14,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
 | LocalAI, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
 | LocalAI, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 16/32‡ | 16/16 |
-| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | pending | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
 
@@ -26,7 +26,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, DFlash2 | 15262 | 4161 | 25629 | 104358 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 9185 | n/s | failed | failed |
 | LocalAI, DFlash2 | 810 | 5370 | 3498 | 28811 | 438188‡ | 824800 |
-| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | pending | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
 
@@ -38,7 +38,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, DFlash2 | 232 | 73 | 1522 | 3951 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 24 | n/s | failed | failed |
 | LocalAI, DFlash2 | 8 | 0 | 322 | 724 | 6142‡ | 2532 |
-| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | pending | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
 
@@ -50,7 +50,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | stock llama.cpp, DFlash2 | 136 | 32 | 877 | 2078 | no data | no data |
 | LocalAI, MTP | n/s | n/s | 5 | n/s | failed | failed |
 | LocalAI, DFlash2 | 8 | 0 | 94 | 76 | 3155‡ | 2438 |
-| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | pending | n/s | n/s | n/s |
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
 
