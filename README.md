@@ -4,7 +4,7 @@
 >
 > Status: in progress. 128k and 256k are complete for stock llama.cpp, LocalAI, Ollama and Strata. 512k has stock llama.cpp only so far; LocalAI, Ollama and Strata at 512k and the 1M block are pending.
 >
-> Last update: 2026-12-10 17:55Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
+> Last update: 2026-12-10 17:56Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
 
 This repository holds the data, the harness and the reports of a serving benchmark of one model on one machine, run with four engines. The phase published now is a **smoke phase**: every cell ran once (1 rep, n=1). Its purpose is to check that the harness, the engines and the settings work. It is not yet a result. The full phase will run each cell three times.
 
@@ -471,57 +471,63 @@ Cell rows per context, engine and run. `pending` means the job has not run yet.
 
 Job list with exit codes and peak memory: [data/jobs.csv](data/jobs.csv). Server settings that were started: [data/servers.csv](data/servers.csv).
 
-## Numbers so far (n=1)
+## Headline speed (n=1): decode-only next to end-to-end
 
-Short requests, 128 tokens in and 128 out. The values are single measurements. A dagger marks a suspect cell (see [known issues](reports/known-issues.md)). Do not read rows of different engines as a result: the cells differ in interface, output length and slot count.
+Both speeds are shown and labelled. Decode-only is 1000 divided by the median time per output token of one stream. End-to-end is output tokens over wall time and includes the wait for the first token, so it is lower. Neither is the speed a user sees on a draftable prompt. The values are single measurements. A dagger marks a suspect cell (see [known issues](reports/known-issues.md)). Do not read rows of different engines as a result: the cells differ in interface, output length and slot count.
 
 #### Context 128k
 
-| engine, run | P1 end-to-end tok/s | P1 decode tok/s | P1 TTFT ms | P16 end-to-end tok/s | P16 decode tok/s per stream | P16 TTFT ms |
-|---|---:|---:|---:|---:|---:|---:|
-| stock llama.cpp, no drafting | 42.7 | 58.7 | 838 | 219.4 | 15.9 | 1351 |
-| stock llama.cpp, MTP | 49.8 | 66.2 | 650 | 194.1‡ | 16.3‡ | 1314‡ |
-| stock llama.cpp, DFlash2 | 44.6 | 54.8 | 552 | 101.8 | 8.4 | 1554 |
-| LocalAI, no drafting | 56.2 | 61.5 | 214 | 211.8 | 15.2 | 1235 |
-| LocalAI, MTP | 57.0 | 62.9 | 227 | 205.6 | 14.9 | 1351 |
-| LocalAI, DFlash2 | 53.5 | 58.4 | 216 | 130.6 | 9.9 | 1414 |
-| Ollama, no drafting | 1.3† | 56.4† | 96440† | n/s | n/s | n/s |
-| Ollama, MTP | 1.8† | 67.1† | 68543† | n/s | n/s | n/s |
-| Strata (native), no drafting | 48.6 | 51.0 | 146 | n/s | n/s | n/s |
-| Strata (native), MTP | 54.4 | 57.8 | 154 | n/s | n/s | n/s |
-| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+| engine, run | short-P1 decode-only tok/s (1000 / median ms per output token) | short-P1 end-to-end tok/s (includes the wait for the first token) | long-4096 decode-only tok/s | long-4096 end-to-end tok/s (includes 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 58.7 | 42.7 | 57.7 | 42.4 |
+| stock llama.cpp, MTP | 66.2 | 49.8 | 107.8 | 62.9 |
+| stock llama.cpp, DFlash2 | 54.8 | 44.6 | 31.0 | 25.8 |
+| LocalAI, no drafting | 61.5 | 56.2 | 58.3 | 42.5 |
+| LocalAI, MTP | 62.9 | 57.0 | 88.8 | 55.4 |
+| LocalAI, DFlash2 | 58.4 | 53.5 | 73.3 | 49.4 |
+| Ollama, no drafting | 56.4† | 1.3† | no data | no data |
+| Ollama, MTP | 67.1† | 1.8† | no data | no data |
+| Strata (native), no drafting | 51.0 | 48.6 | 49.2 | 34.0 |
+| Strata (native), MTP | 57.8 | 54.4 | 68.1 | 39.7 |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
 
 #### Context 256k
 
-| engine, run | P1 end-to-end tok/s | P1 decode tok/s | P1 TTFT ms | P16 end-to-end tok/s | P16 decode tok/s per stream | P16 TTFT ms |
-|---|---:|---:|---:|---:|---:|---:|
-| stock llama.cpp, no drafting | 39.5 | 57.1 | 1017 | 215.7 | 15.5 | 1279 |
-| stock llama.cpp, MTP | 49.0 | 65.1 | 663 | n/s | n/s | n/s |
-| stock llama.cpp, DFlash2 | 40.6 | 53.0 | 758 | 97.7 | 7.9 | 1395 |
-| LocalAI, no drafting | 55.7 | 60.6 | 199 | 216.9 | 15.7 | 1345 |
-| LocalAI, MTP | 54.9 | 60.2 | 223 | n/s | n/s | n/s |
-| LocalAI, DFlash2 | 52.7 | 57.5 | 221 | 126.9 | 9.8 | 1511 |
-| Ollama, no drafting | 1.3† | 57.0† | 95663† | n/s | n/s | n/s |
-| Ollama, MTP | 1.8† | 64.4† | 68635† | n/s | n/s | n/s |
-| Strata (native), no drafting | 48.1 | 50.6 | 151 | n/s | n/s | n/s |
-| Strata (native), MTP | 54.3 | 57.6 | 152 | n/s | n/s | n/s |
-| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+| engine, run | short-P1 decode-only tok/s (1000 / median ms per output token) | short-P1 end-to-end tok/s (includes the wait for the first token) | long-4096 decode-only tok/s | long-4096 end-to-end tok/s (includes 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 57.1 | 39.5 | 57.4 | 42.1 |
+| stock llama.cpp, MTP | 65.1 | 49.0 | 106.7 | 62.2 |
+| stock llama.cpp, DFlash2 | 53.0 | 40.6 | 29.7 | 25.0 |
+| LocalAI, no drafting | 60.6 | 55.7 | 57.7 | 42.2 |
+| LocalAI, MTP | 60.2 | 54.9 | 90.0 | 55.9 |
+| LocalAI, DFlash2 | 57.5 | 52.7 | 73.4 | 49.4 |
+| Ollama, no drafting | 57.0† | 1.3† | no data | no data |
+| Ollama, MTP | 64.4† | 1.8† | no data | no data |
+| Strata (native), no drafting | 50.6 | 48.1 | 48.9 | 33.8 |
+| Strata (native), MTP | 57.6 | 54.3 | 68.0 | 39.6 |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
 
 #### Context 512k
 
-| engine, run | P1 end-to-end tok/s | P1 decode tok/s | P1 TTFT ms | P16 end-to-end tok/s | P16 decode tok/s per stream | P16 TTFT ms |
-|---|---:|---:|---:|---:|---:|---:|
-| stock llama.cpp, no drafting | 39.8 | 57.3 | 1003 | 218.6 | 15.6 | 1235 |
-| stock llama.cpp, MTP | 50.1 | 66.1 | 632 | n/s | n/s | n/s |
-| stock llama.cpp, DFlash2 | 42.3 | 53.8 | 665 | 108.9 | 8.9 | 1756 |
-| LocalAI, no drafting | 55.8 | 60.6 | 198 | 214.4 | 15.7 | 1430 |
-| LocalAI, MTP | 58.9 | 64.9 | 216 | n/s | n/s | n/s |
-| LocalAI, DFlash2 | pending | pending | pending | pending | pending | pending |
-| Ollama, no drafting | pending | pending | pending | n/s | n/s | n/s |
-| Ollama, MTP | pending | pending | pending | n/s | n/s | n/s |
-| Strata (native), no drafting | pending | pending | pending | n/s | n/s | n/s |
-| Strata (native), MTP | pending | pending | pending | n/s | n/s | n/s |
-| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+| engine, run | short-P1 decode-only tok/s (1000 / median ms per output token) | short-P1 end-to-end tok/s (includes the wait for the first token) | long-4096 decode-only tok/s | long-4096 end-to-end tok/s (includes 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 57.3 | 39.8 | 57.1 | 42.0 |
+| stock llama.cpp, MTP | 66.1 | 50.1 | 107.4 | 62.5 |
+| stock llama.cpp, DFlash2 | 53.8 | 42.3 | 30.5 | 25.5 |
+| LocalAI, no drafting | 60.6 | 55.8 | 58.0 | 42.4 |
+| LocalAI, MTP | 64.9 | 58.9 | 89.7 | 55.6 |
+| LocalAI, DFlash2 | pending | pending | pending | pending |
+| Ollama, no drafting | pending | pending | pending | pending |
+| Ollama, MTP | pending | pending | pending | pending |
+| Strata (native), no drafting | pending | pending | pending | pending |
+| Strata (native), MTP | pending | pending | pending | pending |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
 
 
 

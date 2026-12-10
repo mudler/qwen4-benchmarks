@@ -169,6 +169,7 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
          f"Phase: {st['phase']}. Generated {st['generated']}. Every value is one measurement (n=1). "
          'The tables describe what was measured. They draw no conclusion. See [method](method.md) for the metric definitions and [known issues](known-issues.md) for suspect cells.', '']
     L += highload(cells, ctx, sus, bc)
+    L += ['## Headline speed: decode-only next to end-to-end', '', summary_table(cells, ctx, sus, bc), '']
     # status
     L += ['## Run status', '',
           'Cell rows per engine and run: how many finished (`ok`), were not supported, failed to start or are still pending.', '',
@@ -278,19 +279,23 @@ def status_table(cells):
     return '\n'.join(L)
 
 
+SPEED_NOTE = ('Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): '
+              'stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. '
+              'Draftable prompts (code, quoted text) will be added in a later phase.')
+
+
 def summary_table(cells, ctx, sus, bc):
     rc = [r for r in cells if r['ctx'] == str(ctx)]
-    cols = ['short-P1', 'short-P16']
     idx = {(r['engine'], r['run'], r['cell']): r for r in rc}
-    L = [f'| engine, run | P1 end-to-end tok/s | P1 decode tok/s | P1 TTFT ms | P16 end-to-end tok/s | P16 decode tok/s per stream | P16 TTFT ms |', '|---|---:|---:|---:|---:|---:|---:|']
+    spec = [('short-P1', 'decode', 'short-P1 decode-only tok/s (1000 / median ms per output token)'), ('short-P1', 'e2e', 'short-P1 end-to-end tok/s (includes the wait for the first token)'),
+            ('long-4096', 'decode', 'long-4096 decode-only tok/s'), ('long-4096', 'e2e', 'long-4096 end-to-end tok/s (includes 4096-token prefill)')]
+    L = ['| engine, run | ' + ' | '.join(t for _, _, t in spec) + ' |', '|---|' + '---:|' * len(spec)]
     for e, run, label in series_list(rc):
-        vals = []
-        for c in cols:
-            r = idx.get((e, run, c))
-            vals += [cell_text(r, M[m], sus, bc) for m in ('e2e', 'decode', 'ttft')]
+        vals = [cell_text(idx.get((e, run, c)), M[m], sus, bc) for c, m, _ in spec]
         if all(v == '-' for v in vals):
             continue
         L.append(f'| {label} | ' + ' | '.join(vals) + ' |')
+    L += ['', SPEED_NOTE]
     return '\n'.join(L)
 
 
