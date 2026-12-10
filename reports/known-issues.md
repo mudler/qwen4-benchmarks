@@ -69,13 +69,21 @@ Until then, Ollama's short-request cells stay suspect: they are listed in the ta
 - **Output below the cap.** In 78 cell rows, some requests ended with a few tokens fewer than the cap (for example 254 of 256). The harness counts output tokens by tokenizing the streamed text, so a count can differ from the server count by a token or two. These cells are marked with a double dagger and are not equal work. Most of them are drafting runs. The cause is not established.
 - **Drafted text differs from the no-drafting text.** In most cells of the MTP and DFlash2 runs the text is not identical to the no-drafting run (see the last table of each report). The no-drafting run is not repeated in this phase, so its stability is not measured. The cause is not established.
 
-## Drafting and speed: open question
+## Drafting and speed
 
-Question from the owner: why does drafting (MTP and DFlash2) give no clear speedup in these tables? Status: **under investigation, see next update.** This page gives no explanation. Nothing in the tables should be read as an answer. The related facts that are already listed here: the drafted text differs from the no-drafting text, acceptance rates have different sources per engine, and each value is one measurement.
+Question: why does drafting (MTP and DFlash2) give little or no speedup in these tables? These are findings from the raw files of the smoke phase. They draw no conclusion about an engine. More probe runs are planned, and the results will be added here.
+
+1. **MTP gain is consistent with the measured acceptance.** For stock llama.cpp at 128k, `short-P1`: decode takes 17.0 ms per token without drafting and 15.1 ms with MTP (+13 percent decode speed). The acceptance rate is 0.42, which is 2.23 tokens per step. The MTP step takes 33.7 ms, which is 1.98 times a plain step. Rows: `data/summary_cells.csv` (engine `stock`, runs `off` and `A`, cell `short-P1`, ctx 131072). From P4 up, the gain is gone in these tables. A verify step costs about twice a plain step on this mixture-of-experts model, so the break-even acceptance is high. On the 4K-prompt cell `long-4096` the acceptance is 0.91 and decode is 87 percent faster (same file, cell `long-4096`).
+2. **The short-cell prompt is hard to draft.** It is a list of about 50 words (random nouns and colours): no code and no long repeats. Sampling is greedy (temperature 0, seed 1), `ignore_eos` is on and the prompt cache is off. The cells with a 4K prompt and with a 100K prompt accept more (0.91 and 0.97 for stock MTP).
+3. **Confounds in the smoke phase.**
+   - The stock MTP run used 16 slots (`-np 16`) because its 32-slot server was killed by the memory guard. The no-drafting and DFlash2 runs used 32 slots. See `data/servers.csv` (stock, run `A`, 128k).
+   - Stock MTP used the default maximum draft length of the server (about 3 tokens). LocalAI uses an automatic maximum of 6, a minimum probability of 0.75 and one drafting stream. The stock arm with matched limits (`stock-matched`) was not run.
+   - One rep per cell, so no noise estimate.
+4. **Stock DFlash2 acceptance is suspect (under investigation).** At `short-P1` the acceptance is 0.147 (63 of 428 drafted tokens). On `long-4096` it is 2 of 1,743 drafted tokens (0.1 percent), and the text of that cell collapsed into repeated words. LocalAI, built with the same drafter file, accepts 0.53 on `long-4096` and decodes at 49 tok/s against 42 tok/s without drafting. The stock DFlash2 rows are therefore marked as under investigation. They stay in the tables and CSV files; nothing is removed. The LocalAI DFlash2 rows are the more plausible DFlash2 numbers so far, but the two builds differ in more than one setting. A probe run with code, prose, copy-paste and long-copy prompts is in progress.
 
 ## Stock llama.cpp DFlash2 run
 
-Reported as measured. No explanation is given, and it may be a real property or a settings problem. In this phase the stock run with the DFlash2 drafter has lower end-to-end tok/s at P4 and P16 than the no-drafting run and the MTP run, and a low acceptance rate. LocalAI with DFlash2 shows lower values at P4 and P16 than its other runs too. The values (end-to-end tok/s, and acceptance rate in brackets):
+Under investigation (see the Drafting section above). Reported as measured. No explanation is given, and it may be a real property or a settings problem. In this phase the stock run with the DFlash2 drafter has lower end-to-end tok/s at P4 and P16 than the no-drafting run and the MTP run, and a low acceptance rate. LocalAI with DFlash2 shows lower values at P4 and P16 than its other runs too. The values (end-to-end tok/s, and acceptance rate in brackets):
 
 | engine | context | cell | no drafting | MTP | DFlash2 |
 |---|---|---|---:|---:|---:|

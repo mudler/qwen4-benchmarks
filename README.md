@@ -4,7 +4,7 @@
 >
 > Status: in progress. 128k and 256k are complete for stock llama.cpp, LocalAI, Ollama and Strata. 512k has stock llama.cpp only so far; LocalAI, Ollama and Strata at 512k and the 1M block are pending.
 >
-> Last update: 2026-12-10 17:53Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
+> Last update: 2026-12-10 17:55Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
 
 This repository holds the data, the harness and the reports of a serving benchmark of one model on one machine, run with four engines. The phase published now is a **smoke phase**: every cell ran once (1 rep, n=1). Its purpose is to check that the harness, the engines and the settings work. It is not yet a result. The full phase will run each cell three times.
 
