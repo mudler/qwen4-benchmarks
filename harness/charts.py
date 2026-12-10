@@ -4,23 +4,39 @@
   python3 charts.py --data DATA_DIR --out CHART_DIR
 
 Reads summary_cells.csv, summary_reps.csv and suspects.csv from DATA_DIR. Writes, for every context that has data:
-  throughput-<ctx>.svg  end-to-end output tokens per second (wall time includes the prefill wait) against streams
-  decode-<ctx>.svg      per-stream decode speed (1000 / median time per output token) against streams
-  ttft-<ctx>.svg        median time to first token against streams
-  prefill-<ctx>.svg     server-reported prefill speed of single-request cells against prompt length
-  capacity-<ctx>.svg    completed share of the capacity-only cells (counts only, no speed)
+  throughput-<ctx>.svg  total text per second for all users (the wait for the first token is included)
+  decode-<ctx>.svg      text per second for one user (the wait for the first token is excluded)
+  ttft-<ctx>.svg        seconds to the first token
+  prefill-<ctx>.svg     speed of reading a long prompt (single-request cells only)
+  capacity-<ctx>.svg    requests finished under heavy load, as a share of requests sent (counts only)
 and memory-vs-context.svg once.
+Every chart has a plain title, the direction on the axis label, units, the phase banner and a legend below the plot.
+CAPTIONS holds the one-sentence "How to read this" text; the report builder prints it under each chart.
 Cells listed in suspects.csv are not drawn. Native-interface engines are not drawn in speed charts.
-Every chart carries the banner text of the phase (--banner).
 """
 import argparse
 import csv
 import html
 import math
+import textwrap
 from pathlib import Path
 
-PALETTE = ['#1f77b4', '#d95f02', '#2ca02c', '#7b3294', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22']
+W = 640
+BANNER = 'SMOKE PHASE: 1 run per cell (n=1). Measurements only, no ranking and no conclusion.'
+ENGINE_COLOR = {'stock': '#1f77b4', 'localai': '#d95f02', 'ollama': '#2ca02c', 'strata': '#7b3294'}
+ENGINE_NAME = {'stock': 'stock llama.cpp', 'localai': 'LocalAI', 'ollama': 'Ollama', 'strata': 'Strata (native)'}
+RUN_DASH = {'off': '', 'A': '7 3', 'B': '2 3'}
+RUN_NAME = {'off': 'no drafting', 'A': 'MTP drafting', 'B': 'DFlash2 drafting'}
 STREAMS = {'short-P1': 1, 'short-P4': 4, 'short-P8': 8, 'short-P16': 16, 'short-P32': 32}
+SPEED_ENGINES = ('stock', 'localai', 'ollama')
+CAPS = {
+    'throughput': 'Each line is one engine and run. Higher means more text per second across all users together. The wait for the first word counts, so a slow start pulls the line down.',
+    'decode': 'Each line is one engine and run. Higher means one user sees text arrive faster once it has started. More users share the machine, so the lines fall to the right.',
+    'ttft': 'Each line is one engine and run. Lower means the first word appears sooner. Time to first token also holds the time spent reading the prompt.',
+    'prefill': 'Each line is one engine, with no drafting. Higher means the server reads a long prompt faster. One request runs alone, so this is the pure reading speed.',
+    'capacity': 'Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.',
+    'memory': 'Each line is one engine and run. The height is the most host memory in use at any moment. Lower leaves more room. Slot counts differ between points.',
+}
 
 
 def f(x):
@@ -40,119 +56,121 @@ def nice_max(v):
     return 10 * e
 
 
-def dash_attr(dash):
-    return f'stroke-dasharray="{dash}"' if dash else ''
-
-
 def fmt(v):
     if abs(v) >= 100 or v == int(v):
         return f'{v:.0f}'
     return f'{v:.2f}'.rstrip('0').rstrip('.')
 
 
+def esc(s):
+    return html.escape(s, quote=False)
+
+
 class Chart:
-    W, H = 820, 470
-    L, R, T, B = 70, 190, 70, 70
+    L, R, B0 = 62, 22, 50
 
-    banner = ''
-
-    def __init__(self, title, subtitle, xlabel, ylabel, xlog=False):
-        self.title, self.subtitle, self.xlabel, self.ylabel, self.xlog = title, subtitle, xlabel, ylabel, xlog
-        self.series = []        # (label, color, dash, [(x, y, filled, lo, hi)])
+    def __init__(self, title, subtitle, xlabel, ylabel, banner, xlog=False):
+        self.title, self.subtitle, self.xlabel, self.ylabel, self.banner, self.xlog = title, subtitle, xlabel, ylabel, banner, xlog
+        self.series = []        # (label, color, dash, [(x, y)])
         self.bars = None        # (categories, [(label, color, [value or None])])
         self.notes = []
         self.hline = None
 
-    def add(self, label, pts, dash=''):
-        self.series.append((label, PALETTE[len(self.series) % len(PALETTE)], dash, pts))
-
     def render(self):
-        pw, ph = self.W - self.L - self.R, self.H - self.T - self.B
-        out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.W}" height="{self.H}" viewBox="0 0 {self.W} {self.H}" font-family="sans-serif" font-size="12">',
-               '<rect width="100%" height="100%" fill="#ffffff"/>',
-               f'<text x="{self.L}" y="26" font-size="16" font-weight="bold">{html.escape(self.title)}</text>',
-               f'<text x="{self.L}" y="46" fill="#444">{html.escape(self.subtitle)}</text>']
-        if self.banner:
-            out.append(f'<text x="{self.L}" y="62" fill="#b00020" font-weight="bold" font-size="12">{html.escape(self.banner)}</text>')
+        head = []
+        y = 24
+        for line in textwrap.wrap(self.title, 62):
+            head.append(f'<text x="{self.L - 40}" y="{y}" font-size="17" font-weight="bold">{esc(line)}</text>')
+            y += 22
+        for line in textwrap.wrap(self.subtitle, 84):
+            head.append(f'<text x="{self.L - 40}" y="{y}" font-size="12" fill="#444">{esc(line)}</text>')
+            y += 16
+        for line in textwrap.wrap(self.banner, 84):
+            head.append(f'<text x="{self.L - 40}" y="{y}" font-size="12" font-weight="bold" fill="#b00020">{esc(line)}</text>')
+            y += 16
+        T = y + 10
+        PW, PH = W - self.L - self.R, 270
+        out_plot = []
+        py = None
         if self.bars:
             cats, groups = self.bars
-            ymax = nice_max(max([v for _, _, vs in groups for v in vs if v is not None] + [self.hline or 0] + [0.0001]))
+            ymax = nice_max(max([v for _, _, vs in groups for v in vs if v is not None] + [self.hline or 0, 0.0001]))
         else:
-            ys = [p[4] if p[4] is not None else p[1] for s in self.series for p in s[3]] or [1]
+            ys = [p[1] for s in self.series for p in s[3]] or [1]
             ymax = nice_max(max(ys + [self.hline or 0]))
             xs = [p[0] for s in self.series for p in s[3]] or [1]
-            xmin, xmax = (min(xs), max(xs))
+            xmin, xmax = min(xs), max(xs)
             if self.xlog:
                 lo, hi = math.log10(xmin), math.log10(xmax)
                 lo, hi = (lo - 0.1, hi + 0.1) if hi - lo < 1e-9 else (lo - 0.05, hi + 0.05)
-                px = lambda x: self.L + (math.log10(x) - lo) / (hi - lo) * pw
+                px = lambda x: self.L + (math.log10(x) - lo) / (hi - lo) * PW
             else:
-                hi_x = xmax if xmax > 0 else 1
-                px = lambda x: self.L + x / hi_x * pw
-        py = lambda y: self.T + ph - y / ymax * ph
+                px = lambda x: self.L + x / (xmax if xmax > 0 else 1) * PW
+        py = lambda v: T + PH - v / ymax * PH
         for i in range(6):
             v = ymax * i / 5
-            out.append(f'<line x1="{self.L}" x2="{self.L + pw}" y1="{py(v):.1f}" y2="{py(v):.1f}" stroke="#e5e5e5"/>')
-            out.append(f'<text x="{self.L - 6}" y="{py(v) + 4:.1f}" text-anchor="end">{fmt(v)}</text>')
-        out.append(f'<line x1="{self.L}" x2="{self.L}" y1="{self.T}" y2="{self.T + ph}" stroke="#333"/>')
-        out.append(f'<line x1="{self.L}" x2="{self.L + pw}" y1="{self.T + ph}" y2="{self.T + ph}" stroke="#333"/>')
-        out.append(f'<text x="{self.L + pw / 2}" y="{self.H - 30}" text-anchor="middle">{html.escape(self.xlabel)}</text>')
-        out.append(f'<text transform="translate(18,{self.T + ph / 2}) rotate(-90)" text-anchor="middle">{html.escape(self.ylabel)}</text>')
+            out_plot.append(f'<line x1="{self.L}" x2="{self.L + PW}" y1="{py(v):.1f}" y2="{py(v):.1f}" stroke="#e5e5e5"/>')
+            out_plot.append(f'<text x="{self.L - 6}" y="{py(v) + 4:.1f}" text-anchor="end" font-size="12">{fmt(v)}</text>')
+        out_plot.append(f'<line x1="{self.L}" x2="{self.L}" y1="{T}" y2="{T + PH}" stroke="#333"/>')
+        out_plot.append(f'<line x1="{self.L}" x2="{self.L + PW}" y1="{T + PH}" y2="{T + PH}" stroke="#333"/>')
         if self.hline is not None:
-            out.append(f'<line x1="{self.L}" x2="{self.L + pw}" y1="{py(self.hline):.1f}" y2="{py(self.hline):.1f}" stroke="#999" stroke-dasharray="4 3"/>')
+            out_plot.append(f'<line x1="{self.L}" x2="{self.L + PW}" y1="{py(self.hline):.1f}" y2="{py(self.hline):.1f}" stroke="#999" stroke-dasharray="4 3"/>')
         if self.bars:
             n = len(cats)
-            gw = pw / max(n, 1)
-            k = max(len(groups), 1)
-            bw = gw * 0.8 / k
+            gw = PW / max(n, 1)
+            bw = gw * 0.84 / max(len(groups), 1)
             for ci, c in enumerate(cats):
-                x0 = self.L + ci * gw + gw * 0.1
-                out.append(f'<text x="{self.L + ci * gw + gw / 2:.1f}" y="{self.T + ph + 16}" text-anchor="middle" font-size="9">{html.escape(str(c))}</text>')
+                cx = self.L + ci * gw + gw / 2
+                # label rotated so that it does not overlap on a narrow screen
+                out_plot.append(f'<text transform="translate({cx:.1f},{T + PH + 12}) rotate(-35)" text-anchor="end" font-size="11">{esc(str(c))}</text>')
                 for gi, (label, color, vs) in enumerate(groups):
                     v = vs[ci]
-                    x = x0 + gi * bw
+                    x = self.L + ci * gw + gw * 0.08 + gi * bw
                     if v is None:
-                        out.append(f'<text x="{x + bw / 2:.1f}" y="{py(0) - 4:.1f}" text-anchor="middle" fill="#777" font-size="10">n/a</text>')
+                        out_plot.append(f'<text transform="translate({x + bw / 2:.1f},{py(0) - 4:.1f}) rotate(-90)" font-size="9" fill="#777">n/a</text>')
                     else:
-                        out.append(f'<rect x="{x:.1f}" y="{py(v):.1f}" width="{bw - 2:.1f}" height="{py(0) - py(v):.1f}" fill="{color}"/>')
+                        out_plot.append(f'<rect x="{x:.1f}" y="{py(v):.1f}" width="{bw - 1.5:.1f}" height="{py(0) - py(v):.1f}" fill="{color}"/>')
                         if v == 0:
-                            out.append(f'<text x="{x + bw / 2:.1f}" y="{py(0) - 4:.1f}" text-anchor="middle" fill="{color}" font-size="10">0</text>')
+                            out_plot.append(f'<text x="{x + bw / 2:.1f}" y="{py(0) - 4:.1f}" text-anchor="middle" fill="{color}" font-size="10">0</text>')
+            xaxis_pad = 62
         else:
-            ticks = sorted(set(xs))
-            for x in ticks:
-                out.append(f'<line x1="{px(x):.1f}" x2="{px(x):.1f}" y1="{self.T + ph}" y2="{self.T + ph + 4}" stroke="#333"/>')
-                out.append(f'<text x="{px(x):.1f}" y="{self.T + ph + 18}" text-anchor="middle">{fmt(x)}</text>')
+            for x in sorted(set(xs)):
+                out_plot.append(f'<line x1="{px(x):.1f}" x2="{px(x):.1f}" y1="{T + PH}" y2="{T + PH + 4}" stroke="#333"/>')
+                out_plot.append(f'<text x="{px(x):.1f}" y="{T + PH + 18}" text-anchor="middle" font-size="12">{fmt(x)}</text>')
             for label, color, dash, pts in self.series:
                 pts = sorted(pts)
+                da = f'stroke-dasharray="{dash}"' if dash else ''
                 if len(pts) > 1:
-                    d = ' '.join(f'{px(p[0]):.1f},{py(p[1]):.1f}' for p in pts)
-                    out.append(f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="2" {dash_attr(dash)}/>')
-                for x, y, filled, elo, ehi in pts:
-                    if elo is not None and ehi is not None:
-                        out.append(f'<line x1="{px(x):.1f}" x2="{px(x):.1f}" y1="{py(elo):.1f}" y2="{py(ehi):.1f}" stroke="{color}"/>')
-                    fill = color if filled else '#ffffff'
-                    out.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="4.5" fill="{fill}" stroke="{color}" stroke-width="2"/>')
+                    out_plot.append(f'<polyline points="{" ".join(f"{px(p[0]):.1f},{py(p[1]):.1f}" for p in pts)}" fill="none" stroke="{color}" stroke-width="2.5" {da}/>')
+                for p in pts:
+                    out_plot.append(f'<circle cx="{px(p[0]):.1f}" cy="{py(p[1]):.1f}" r="4.5" fill="{color}"/>')
+            xaxis_pad = 22
+        base = T + PH + xaxis_pad
+        out = [f'<text x="{self.L + PW / 2:.0f}" y="{base + 14}" text-anchor="middle" font-size="12">{esc(self.xlabel)}</text>',
+               f'<text transform="translate(14,{T + PH / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="12">{esc(self.ylabel)}</text>']
+        y = base + 38
         labels = [(s[0], s[1], s[2]) for s in self.series] if not self.bars else [(g[0], g[1], '') for g in self.bars[1]]
+        out.append(f'<text x="{self.L - 40}" y="{y}" font-size="12" font-weight="bold">Legend</text>')
+        y += 16
+        col = (W - 20) / 2
         for i, (label, color, dash) in enumerate(labels):
-            y = self.T + 14 + i * 18
-            out.append(f'<line x1="{self.L + pw + 14}" x2="{self.L + pw + 36}" y1="{y - 4}" y2="{y - 4}" stroke="{color}" stroke-width="3" {dash_attr(dash)}/>')
-            out.append(f'<text x="{self.L + pw + 42}" y="{y}" font-size="11">{html.escape(label)}</text>')
-        for i, n in enumerate(self.notes):
-            out.append(f'<text x="{self.L}" y="{self.H - 12 - 13 * (len(self.notes) - 1 - i)}" fill="#555" font-size="11">{html.escape(n)}</text>')
-        out.append('</svg>')
-        return '\n'.join(out)
+            x0 = self.L - 40 + (i % 2) * col
+            yy = y + (i // 2) * 18
+            da = f'stroke-dasharray="{dash}"' if dash else ''
+            out.append(f'<line x1="{x0:.0f}" x2="{x0 + 26:.0f}" y1="{yy - 4}" y2="{yy - 4}" stroke="{color}" stroke-width="3" {da}/>')
+            out.append(f'<text x="{x0 + 32:.0f}" y="{yy}" font-size="12">{esc(label)}</text>')
+        y += ((len(labels) + 1) // 2) * 18 + 8
+        for note in self.notes:
+            for line in textwrap.wrap(note, 88):
+                out.append(f'<text x="{self.L - 40}" y="{y}" font-size="11" fill="#555">{esc(line)}</text>')
+                y += 14
+        H = y + 6
+        svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="sans-serif">',
+               '<rect width="100%" height="100%" fill="#ffffff"/>'] + head + out_plot + out + ['</svg>']
+        return '\n'.join(svg)
 
 
 # ---- data --------------------------------------------------------------------
-
-BANNER = 'SMOKE PHASE: 1 rep per cell (n=1). Measurements only, no comparison or conclusion.'
-ENGINE_COLOR = {'stock': '#1f77b4', 'localai': '#d95f02', 'ollama': '#2ca02c', 'strata': '#7b3294'}
-ENGINE_NAME = {'stock': 'stock llama.cpp', 'localai': 'LocalAI', 'ollama': 'Ollama', 'strata': 'Strata (native)'}
-RUN_DASH = {'off': '', 'A': '7 3', 'B': '2 3'}
-RUN_NAME = {'off': 'no drafting', 'A': 'MTP', 'B': 'DFlash2'}
-SPEED_ENGINES = ('stock', 'localai', 'ollama')
-CAPACITY_RUNS = 'A'
-
 
 def load(path):
     p = Path(path)
@@ -169,44 +187,25 @@ def kctx(ctx):
 
 def series_keys(cells):
     seen = {(r['engine'], r['run']) for r in cells if r['status'] == 'ok'}
-    order = [(e, r) for e in ENGINE_COLOR for r in ('off', 'A', 'B')]
-    return [k for k in order if k in seen]
-
-
-def points(cells, engine, run, xmap, ycol, bad, fn=None):
-    pts = []
-    for r in cells:
-        if r['engine'] != engine or r['run'] != run or r['status'] != 'ok' or r['cell'] not in xmap:
-            continue
-        if (r['engine'], r['run'], r['ctx'], r['cell']) in bad:
-            continue
-        y = f(r[ycol])
-        if y is None or y <= 0:
-            continue
-        pts.append((xmap[r['cell']], fn(y) if fn else y, True, None, None))
-    return pts
-
-
-def f(x):
-    try:
-        return float(x)
-    except (TypeError, ValueError):
-        return None
+    return [(e, r) for e in ENGINE_COLOR for r in ('off', 'A', 'B') if (e, r) in seen]
 
 
 def add_series(ch, cells, engines, xmap, ycol, bad, fn=None, runs=('off', 'A', 'B')):
     for engine, run in series_keys(cells):
         if engine not in engines or run not in runs:
             continue
-        pts = points(cells, engine, run, xmap, ycol, bad, fn)
+        pts = []
+        for r in cells:
+            if r['engine'] != engine or r['run'] != run or r['status'] != 'ok' or r['cell'] not in xmap:
+                continue
+            if (r['engine'], r['run'], r['ctx'], r['cell']) in bad:
+                continue
+            y = f(r[ycol])
+            if y is None or y <= 0:
+                continue
+            pts.append((xmap[r['cell']], fn(y) if fn else y))
         if pts:
             ch.series.append((f'{ENGINE_NAME[engine]}, {RUN_NAME[run]}', ENGINE_COLOR[engine], RUN_DASH[run], pts))
-
-
-def make_chart(title, sub, xl, yl, banner, xlog=False):
-    ch = Chart(title, sub, xl, yl, xlog=xlog)
-    ch.banner = banner
-    return ch
 
 
 def make_all(data, out, banner=BANNER):
@@ -216,26 +215,26 @@ def make_all(data, out, banner=BANNER):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     written = []
-    excl = 'Not drawn: Ollama short-request cells (suspect, see known-issues) and native-interface Strata (token IDs, no HTTP).'
+    excl = 'Not drawn: Ollama short cells (suspect, see known issues) and native-interface Strata (token IDs, no HTTP). One measurement per point.'
     for ctx in sorted({int(r['ctx']) for r in cells}):
         rc = [r for r in cells if int(r['ctx']) == ctx]
         k = kctx(ctx)
-        charts = []
-        ch = make_chart(f'End-to-end throughput, context {k}', 'short requests (128 in, 128 out); output tokens over wall time, prefill wait included', 'streams (simultaneous requests)', 'output tokens per second', banner)
+        specs = []
+        ch = Chart('Total text per second for all users (higher is better)', f'Short requests, 128 words in and 128 out. Server limit {k} tokens per request.', 'users asking at the same time (streams)', 'output tokens per second, higher is better', banner)
         add_series(ch, rc, ('stock', 'localai'), STREAMS, 'tok_s_med', bad)
-        charts.append(('throughput', ch))
-        ch = make_chart(f'Decode speed per stream, context {k}', 'short requests; 1000 / median time per output token (prefill wait excluded)', 'streams (simultaneous requests)', 'output tokens per second per stream', banner)
+        specs.append(('throughput', ch, excl))
+        ch = Chart('How fast one user gets text (higher is better)', f'Short requests. Speed after the first word. Server limit {k} tokens per request.', 'users asking at the same time (streams)', 'tokens per second per user, higher is better', banner)
         add_series(ch, rc, ('stock', 'localai'), STREAMS, 'tpot_p50_ms_med', bad, fn=lambda v: 1000.0 / v)
-        charts.append(('decode', ch))
-        ch = make_chart(f'Time to first token, context {k}', 'short requests; median over the requests of one burst; client side', 'streams (simultaneous requests)', 'milliseconds', banner)
-        add_series(ch, rc, ('stock', 'localai'), STREAMS, 'ttft_p50_ms_med', bad)
-        charts.append(('ttft', ch))
+        specs.append(('decode', ch, excl))
+        ch = Chart('Wait for the first word (lower is better)', f'Short requests. Server limit {k} tokens per request.', 'users asking at the same time (streams)', 'seconds to first token, lower is better', banner)
+        add_series(ch, rc, ('stock', 'localai'), STREAMS, 'ttft_p50_ms_med', bad, fn=lambda v: v / 1000.0)
+        specs.append(('ttft', ch, excl))
         lengths = {r['cell']: f(r['prompt_tokens']) for r in rc if r['family'] in ('long', 'longctx') and f(r['prompt_tokens'])}
-        ch = make_chart(f'Prefill speed, context {k}', 'server-reported prompt evaluation speed; one request alone in the server; no drafting', 'prompt tokens (log scale)', 'prompt tokens per second', banner, xlog=True)
+        ch = Chart('How fast a long prompt is read (higher is better)', f'One request alone, no drafting. Server limit {k} tokens per request.', 'prompt length (tokens, log scale)', 'prompt tokens per second, higher is better', banner, xlog=True)
         add_series(ch, rc, SPEED_ENGINES, lengths, 'prefill_tok_s_server_med', bad, runs=('off',))
-        charts.append(('prefill', ch))
-        for name, ch in charts:
-            ch.notes = [excl if name != 'prefill' else 'Not drawn: native-interface Strata, and cells listed in known-issues.']
+        specs.append(('prefill', ch, 'Speed as reported by the server. Not drawn: native-interface Strata and cells listed in known issues.'))
+        for name, ch, note in specs:
+            ch.notes = [note]
             if ch.series:
                 written.append(save(ch, out / f'{name}-{k}.svg'))
         capcells = sorted({r['cell'] for r in rc if r['class'] == 'capacity-only'})
@@ -243,27 +242,27 @@ def make_all(data, out, banner=BANNER):
         for engine in ENGINE_COLOR:
             vals = []
             for c in capcells:
-                m = next((r for r in rc if r['engine'] == engine and r['run'] == CAPACITY_RUNS and r['cell'] == c and r['status'] == 'ok'), None)
+                m = next((r for r in rc if r['engine'] == engine and r['run'] == 'A' and r['cell'] == c and r['status'] == 'ok'), None)
                 v = 100 * f(m['completed_total']) / f(m['expected_total']) if m and f(m['expected_total']) else None
                 used = used or v is not None
                 vals.append(v)
-            groups.append((ENGINE_NAME[engine] + ', MTP', ENGINE_COLOR[engine], vals))
+            groups.append((ENGINE_NAME[engine] + ', MTP drafting', ENGINE_COLOR[engine], vals))
         if used:
-            ch = make_chart(f'Capacity-only cells, context {k}', 'completed requests as a share of offered requests; counts only', 'cell', 'completed (%)', banner)
+            ch = Chart('Requests finished under heavy load (higher is better)', f'Heavy-load tests, capacity-only. Server limit {k} tokens per request.', 'heavy-load test', 'requests finished out of requests sent (%), higher is better', banner)
             ch.bars = ([c.replace(f'-c{k}', '') for c in capcells], groups)
             ch.hline = 100
-            ch.notes = ['n/a = not supported, failed to start or not run. The engines do unequal work here: no speed is compared.']
+            ch.notes = ['Capacity-only: the engines do unequal work, so this is not a speed comparison. n/a means not supported, failed to start or not run yet. A bar of 0 means no request finished.']
             written.append(save(ch, out / f'capacity-{k}.svg'))
-    ch = make_chart('Peak host memory against context', 'highest host memory in use sampled during any cell (unified memory: GPU and CPU share it)', 'context per request (thousand tokens)', 'GiB', banner)
+    ch = Chart('Memory in use at the peak (lower leaves more room)', 'Highest host memory in use during any test. CPU and GPU share it.', 'largest request the server accepts (thousand tokens)', 'GiB of host memory, lower leaves more room', banner)
     for engine, run in series_keys(cells):
         pts = []
         for ctx in sorted({int(r['ctx']) for r in reps}):
             v = [f(r['mem_host_mib']) for r in reps if r['engine'] == engine and r['run'] == run and int(r['ctx']) == ctx and r['status'] == 'ok' and f(r['mem_host_mib'])]
             if v:
-                pts.append((ctx / 1024, max(v) / 1024, True, None, None))
+                pts.append((ctx / 1024, max(v) / 1024))
         if pts:
             ch.series.append((f'{ENGINE_NAME[engine]}, {RUN_NAME[run]}', ENGINE_COLOR[engine], RUN_DASH[run], pts))
-    ch.notes = ['Slot counts differ between points (see the reports). Strata and Ollama size their own memory.']
+    ch.notes = ['Slot counts differ between points (see the reports). Ollama and Strata size their own memory.']
     if ch.series:
         written.append(save(ch, out / 'memory-vs-context.svg'))
     return written

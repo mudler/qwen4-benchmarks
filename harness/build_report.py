@@ -8,9 +8,13 @@ Everything else comes from the CSV files, so a re-run after new results rewrites
 """
 import argparse
 import csv
+import sys
 import json
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from charts import CAPS  # noqa: E402
 
 ENGINES = [('stock', 'stock llama.cpp'), ('localai', 'LocalAI'), ('ollama', 'Ollama'), ('strata', 'Strata (native)')]
 RUNS = [('off', 'no drafting'), ('A', 'MTP'), ('B', 'DFlash2')]
@@ -86,6 +90,21 @@ def cell_text(r, metric, sus, bc):
     return f'{v}{mark}'
 
 
+UNITS = dict(e2e=('tok/s', 'higher is better'), decode=('tok/s per stream', 'higher is better'), ttft=('ms', 'lower is better'),
+             prefill=('prompt tok/s', 'higher is better'), done=('finished/sent', 'higher is better'), gaps=('count', 'lower is better'),
+             gaps100=('count', 'lower is better'), gaps400=('count', 'lower is better'), ttft99=('ms', 'lower is better'),
+             accept=('accepted/drafted', 'higher keeps more drafts'))
+
+
+def hdr(m):
+    u, d = UNITS[m]
+    return f'engine, run ({u}; {d})'
+
+
+def img(name, k, alt):
+    return [f'![{alt}](../charts/{name}-{k}.svg)', '', f'*How to read this: {CAPS[name]}*', '']
+
+
 def table(cells, ctx, cols, metric, sus, bc, head='engine, run'):
     idx = {(r['engine'], r['run'], r['cell']): r for r in cells if r['ctx'] == str(ctx)}
     ser = series_list([r for r in cells if r['ctx'] == str(ctx)])
@@ -149,13 +168,13 @@ def highload(cells, ctx, sus, bc, level='##'):
     if cap:
         L += [f'{level}# Capacity-only cells (counts and latency only, no tok/s)', '',
               'The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.', '']
-        for t, m in (('Completed / offered requests', 'done'), ('TTFT p99 (ms)', 'ttft99'), ('Gaps over 200 ms (count)', 'gaps'), ('Gaps over 400 ms (count)', 'gaps400')):
-            L += [f'**{t}**', '', table(cells, ctx, cap, M[m], sus, bc), '']
-        L += [f'![capacity](../charts/capacity-{k}.svg)', '']
+        for t, m in (('Requests finished out of requests sent (higher is better)', 'done'), ('Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)', 'ttft99'), ('Pauses over 200 ms between streamed chunks (count, lower is better)', 'gaps'), ('Pauses over 400 ms (count, lower is better)', 'gaps400')):
+            L += [f'**{t}**', '', table(cells, ctx, cap, M[m], sus, bc, head=hdr(m)), '']
+        L += img('capacity', k, 'requests finished under heavy load')
     if busy:
         L += [f'{level}# Bursts on a busy server (half the slots already decoding)', '']
-        for t, m in (('Completed / offered requests', 'done'), ('TTFT p50 (ms)', 'ttft'), ('TTFT p99 (ms)', 'ttft99'), ('Gaps over 200 ms (count)', 'gaps'), ('Gaps over 400 ms (count)', 'gaps400')):
-            L += [f'**{t}**', '', table(cells, ctx, busy, M[m], sus, bc), '']
+        for t, m in (('Requests finished out of requests sent (higher is better)', 'done'), ('Wait for the first word, median (TTFT p50, ms, lower is better)', 'ttft'), ('Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)', 'ttft99'), ('Pauses over 200 ms between streamed chunks (count, lower is better)', 'gaps'), ('Pauses over 400 ms (count, lower is better)', 'gaps400')):
+            L += [f'**{t}**', '', table(cells, ctx, busy, M[m], sus, bc, head=hdr(m)), '']
     if not cap and not busy:
         L += ['No cell of this kind has a result yet.', '']
     L += ['`failed` and `n/s` entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.', '']
@@ -206,21 +225,21 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
                          ('Decode tokens per second per stream (1000 / median time per output token)', 'decode'),
                          ('Median time to first token (ms)', 'ttft'), ('Drafting acceptance rate (accepted / drafted)', 'accept'),
                          ('Completed / offered requests', 'done')):
-            L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc), '']
-        L += [f'![end-to-end throughput](../charts/throughput-{k}.svg)', f'![decode speed](../charts/decode-{k}.svg)', f'![time to first token](../charts/ttft-{k}.svg)', '']
+            L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc, head=hdr(m)), '']
+        L += img('throughput', k, 'total text per second') + img('decode', k, 'decode speed per user') + img('ttft', k, 'wait for the first word')
     # long
     cols = [c for c in sorted({r['cell'] for r in rc if r['family'] in ('long', 'longctx')}, key=lambda c: (f(next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), 0)) or 0))]
     if cols:
-        hdr = {c: next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), '') for c in cols}
+        plen = {c: next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), '') for c in cols}
         L += ['## One long request alone (prefill and decode)', '',
-              'One request in the server. Prompt tokens: ' + ', '.join(f'{c} = {hdr[c] or "?"}' for c in cols) + '. 128 or 256 output tokens.', '']
+              'One request in the server. Prompt tokens: ' + ', '.join(f'{c} = {plen[c] or "?"}' for c in cols) + '. 128 or 256 output tokens.', '']
         for title, m in (('Server-reported prefill speed (prompt tokens per second); single-request cells only', 'prefill'),
                          ('Median time to first token (ms)', 'ttft'),
                          ('Decode tokens per second (1000 / median time per output token)', 'decode'),
                          ('End-to-end output tokens per second (wall time includes the whole prefill)', 'e2e'),
                          ('Drafting acceptance rate', 'accept')):
-            L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc), '']
-        L += [f'![prefill speed](../charts/prefill-{k}.svg)', '']
+            L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc, head=hdr(m)), '']
+        L += img('prefill', k, 'prefill speed')
     # bursts
     for title, pre, intro in (('Bursts on an idle server and on a busy server', ('idle-', 'busy-'), 'idle-P{p}-N{n}: N requests arrive at once on an idle server. busy-: the same on a server where half the slots already decode.'),
                               ('Requests that fit the pool (4K prompts) and prefix cache cells', ('4k-fit', 'prefix-'), '')):
@@ -230,7 +249,7 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
         L += [f'## {title}', '', intro, '']
         for t, m in (('Completed / offered requests', 'done'), ('End-to-end output tokens per second', 'e2e'),
                      ('Median time to first token (ms)', 'ttft'), ('Gaps over 200 ms between streamed chunks (count)', 'gaps')):
-            L += [f'### {t}', '', table(cells, ctx, cols, M[m], sus, bc), '']
+            L += [f'### {t}', '', table(cells, ctx, cols, M[m], sus, bc, head=hdr(m)), '']
     # not ok list
     bad = defaultdict(list)
     for r in reps:
@@ -287,8 +306,8 @@ SPEED_NOTE = ('Short cells use a list of random words, which is poor for draftin
 def summary_table(cells, ctx, sus, bc):
     rc = [r for r in cells if r['ctx'] == str(ctx)]
     idx = {(r['engine'], r['run'], r['cell']): r for r in rc}
-    spec = [('short-P1', 'decode', 'short-P1 decode-only tok/s (1000 / median ms per output token)'), ('short-P1', 'e2e', 'short-P1 end-to-end tok/s (includes the wait for the first token)'),
-            ('long-4096', 'decode', 'long-4096 decode-only tok/s'), ('long-4096', 'e2e', 'long-4096 end-to-end tok/s (includes 4096-token prefill)')]
+    spec = [('short-P1', 'decode', 'short-P1 decode-only (tok/s, higher is better)'), ('short-P1', 'e2e', 'short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token)'),
+            ('long-4096', 'decode', 'long-4096 decode-only (tok/s, higher is better)'), ('long-4096', 'e2e', 'long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill)')]
     L = ['| engine, run | ' + ' | '.join(t for _, _, t in spec) + ' |', '|---|' + '---:|' * len(spec)]
     for e, run, label in series_list(rc):
         vals = [cell_text(idx.get((e, run, c)), M[m], sus, bc) for c, m, _ in spec]
