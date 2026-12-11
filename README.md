@@ -19,6 +19,10 @@
 9. The high-load results are in [High load and paged serving](#high-load-and-paged-serving) below, and in the report of each context.
 10. These are results of smoke phase 1: the engines ran with different server shapes (see [settings audit](reports/settings.md)). A rerun with matched settings will follow, and these results stay. Some results are suspect or failed. They are listed in [known issues](reports/known-issues.md). Nothing is hidden or removed.
 
+## Separate measurement: DFlash2 drafting limits
+
+[DFlash2 drafting limits on GB10](reports/dflash2-drafting.md): decode speed with different draft limits, on a newer build that has a DFlash2 drafter fix. It is not part of smoke phase 1 and its numbers are not comparable with the tables here.
+
 ## Glossary
 
 - **Token**: a piece of text, about three quarters of a word. Engines count text in tokens.

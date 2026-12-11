@@ -71,6 +71,8 @@ Until then, Ollama's short-request cells stay suspect: they are listed in the ta
 
 ## Drafting and speed
 
+- **Smoke phase 1 DFlash2 numbers predate a drafter fix.** All DFlash2 rows of phase 1 were measured without the DFlash2 tap fix (patch `0095-dflash2-attn-mix-tap` of the LocalAI series). See the separate [DFlash2 drafting measurement](dflash2-drafting.md).
+
 Question: why does drafting (MTP and DFlash2) give little or no speedup in these tables? These are findings from the raw files of the smoke phase. They draw no conclusion about an engine. More probe runs are planned, and the results will be added here.
 
 1. **MTP gain is consistent with the measured acceptance.** For stock llama.cpp at 128k, `short-P1`: decode takes 17.0 ms per token without drafting and 15.1 ms with MTP (+13 percent decode speed). The acceptance rate is 0.42, which is 2.23 tokens per step. The MTP step takes 33.7 ms, which is 1.98 times a plain step. Rows: `data/summary_cells.csv` (engine `stock`, runs `off` and `A`, cell `short-P1`, ctx 131072). From P4 up, the gain is gone in these tables. A verify step costs about twice a plain step on this mixture-of-experts model, so the break-even acceptance is high. On the 4K-prompt cell `long-4096` the acceptance is 0.91 and decode is 87 percent faster (same file, cell `long-4096`).
