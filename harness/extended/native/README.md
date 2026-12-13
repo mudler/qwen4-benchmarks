@@ -114,7 +114,7 @@ For Basalt on the RTX 5090, the second measured 4,096-token prompt produced a ru
 
 The prefill column reports tokens per second for one request. Engines can overlap several prompt reads or admit requests one at a time. Strata's batch timer measures elapsed time for each prompt while other prompts can run. Basalt can read a prompt during admission before it emits a token for that slot. Per-request prefill rates cannot establish aggregate prompt throughput across these schedules.
 
-Use a local filesystem for timing logs. We excluded the first Thor PolyStrata run because the client's stream intervals exceeded the engine's decode time while it logged to network storage. The Thor Strata run used local logs. Its single-stream first-to-last intervals and server decode times differed by less than 0.44 ms.
+Use a local filesystem for timing logs. We excluded the first Thor PolyStrata run because the client's stream intervals exceeded the engine's decode time while it logged to network storage. The repeat used local logs. Its single-stream first-to-last intervals and server decode times differed by less than 0.74 ms. The Thor Strata run used local logs. Its single-stream first-to-last intervals and server decode times differed by less than 0.44 ms.
 
 These hashes identify the executable files. Source builds can produce different binaries with different toolchains or build paths.
 
@@ -143,3 +143,9 @@ For Strata, the 20.3 GiB lookup table also used drive reads on Thor after the en
 A [fresh Basalt process](../../../data/extended/native/rtx5090-basalt-repeat.jsonl) reproduced the output hashes of all 12 single-stream requests, including the response with 115 zeros. The repeat uses the same arguments and stays outside the primary summary.
 
 The PolyStrata Q8_0 run also had a degenerate response. At eight streams, request 5 (zero-based) of measured burst 3 repeated a 16-token phrase. The summary omits rates for this scenario.
+
+## Thor Q8_0 startup
+
+PolyStrata started the single-stream Q8_0 process with 6,393 of 10,240 routed experts in VRAM. It reported cache sizes of 6,723, 7,715, 9,062 and 10,240 after the first four requests. The three measured 512-token requests had TTFTs between 6.85 and 33.31 seconds. The client timer includes the wait for the engine between requests. The server's prefill timer covers only the prompt read. These short-prompt results describe an unstable startup period.
+
+The 4,096-token warmup followed the last large cache resize. The measured 4,096- and 16,384-token requests reported all expert lookups as hits. The four-stream and eight-stream processes started with all 10,240 experts resident.

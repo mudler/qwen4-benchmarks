@@ -83,6 +83,13 @@ class TestSummary(unittest.TestCase):
 
 
 class TestReplay(unittest.TestCase):
+    def test_storage_counter(self):
+        from counters import delta
+        before = {1: (1, 0), 2: (2, 15)}
+        self.assertEqual(delta(before, {1: (1, 3)}), {})
+        self.assertEqual(delta(before, {1: (9, 3), 2: (14, 8)}),
+                         dict(processes=2, read_bytes=20, swap_end_kib=11))
+
     def test_request_modes(self):
         import json
         from replay import body

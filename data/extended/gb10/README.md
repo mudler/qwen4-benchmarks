@@ -60,3 +60,33 @@ It hashes the decoded output with special tokens retained and records the engine
 The GB10 client wrote Strata events to network storage.
 To check the effect on timing, compare `tpot_ms × 127` with `server_decode_ms` in the [request rows](strata/requests.jsonl).
 For the 45 measured requests, these intervals differ by less than 0.7 ms.
+
+## Q8_0
+
+The [unsloth Q8_0 revision](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/Q8_0)
+contains two GGUF shards. Keep both in the same directory.
+They total 59,993,231,392 bytes. Check both SHA-256 digests before loading the model.
+
+| Shard | Bytes | SHA-256 |
+|---|---:|---|
+| Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf | 38,232,743,776 | `6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04` |
+| Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf | 21,760,487,616 | `537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e` |
+
+For llama.cpp and LocalAI, point the model setting to the first shard.
+For Ollama, import both files in one model with this Modelfile.
+
+```text
+FROM ./Qwen4-35B-A3B-Q8_0-*.gguf
+PARAMETER num_ctx 32768
+PARAMETER num_batch 2048
+PARAMETER temperature 0
+PARAMETER seed 1
+```
+
+LocalAI ran first for Q8_0. Its memory fit logs report 41 GPU layers, zero expert layers on the CPU and no expert streaming.
+For both APEX and Q8_0, the LocalAI backend timing logs confirm 128 generated tokens for all 60 requests per model, including the warmups.
+Each slot count had a separate process with a shared KV pool of 32,768 tokens.
+
+For Q8_0, the SHA-256 digests of the LocalAI and stock llama.cpp responses match on all nine measured single-stream requests.
+One of 12 outputs matches at four streams and four of 24 match at eight streams.
+The concurrent measurements compare request rates for the same prompts and output lengths. The generated text differs.

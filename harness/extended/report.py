@@ -120,6 +120,13 @@ def generate(files, root):
                   "Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.",
                   "A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.",
                   "The [native runs](../harness/extended/native/README.md) send token IDs directly.", ""]
+    if any(row["engine"] == "polystrata" and row["device"] == "thor" and row["weights"] == "Q8_0" for row in rows):
+        lines += ["**PolyStrata Q8_0 startup on Thor.** The expert cache grew from 6,393 to 10,240 entries during the first four single-stream requests.",
+                  "At 512 prompt tokens, measured TTFT ranged from 6.85 to 33.31 seconds.",
+                  "The [startup record](../harness/extended/native/README.md#thor-q8_0-startup) explains why this scenario cannot establish steady-state performance.", ""]
+    if any(r["engine"] == "ollama" and r["device"] == "rtx5090" and r["weights"] == "Q8_0" for r in rows):
+        lines += ["**Ollama Q8_0 on RTX 5090.** The server and runner read 31.6 to 476.8 MiB from storage per measured burst.",
+                  "The [process counters](../data/extended/rtx5090/ollama/q8/counters.csv) also show swap allocations.", ""]
     if any(row["engine"] == "ollama" for row in rows):
         lines += ["**Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.",
                   "The tables exclude those runs. [Ollama on RTX 5090](../data/extended/rtx5090/ollama/README.md) reads embeddings on demand.",

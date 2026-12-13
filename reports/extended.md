@@ -125,6 +125,13 @@ Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as u
 A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.
 The [native runs](../harness/extended/native/README.md) send token IDs directly.
 
+**PolyStrata Q8_0 startup on Thor.** The expert cache grew from 6,393 to 10,240 entries during the first four single-stream requests.
+At 512 prompt tokens, measured TTFT ranged from 6.85 to 33.31 seconds.
+The [startup record](../harness/extended/native/README.md#thor-q8_0-startup) explains why this scenario cannot establish steady-state performance.
+
+**Ollama Q8_0 on RTX 5090.** The server and runner read 31.6 to 476.8 MiB from storage per measured burst.
+The [process counters](../data/extended/rtx5090/ollama/q8/counters.csv) also show swap allocations.
+
 **Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.
 The tables exclude those runs. [Ollama on RTX 5090](../data/extended/rtx5090/ollama/README.md) reads embeddings on demand.
 Ollama allocates 32,768 tokens per stream. The llama.cpp servers share a 32,768-token pool.
@@ -140,6 +147,8 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | GB10 | [llama.cpp](#gb10-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 3/4 |
 | GB10 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
+| GB10 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
+| GB10 | [llama.cpp](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-hc-completions) | APEX-I-Balanced-v2 | hc | completions | 3/3 |
@@ -157,9 +166,12 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-experts-ram-completions) | Q8_0 | experts-ram | completions | 5/5 |
 | RTX 5090 | [llama.cpp](#rtx5090-q8-0-experts-ram-completions) | Q8_0 | experts-ram | completions | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-experts-ram7-completions) | Q8_0 | experts-ram7 | completions | 1/1 |
+| RTX 5090 | [Ollama](#rtx5090-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
 | RTX 5090 | [PolyStrata](#rtx5090-q8-0-off-native) | Q8_0 | off | native | 4/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-stream24-completions) | Q8_0 | stream24 | completions | 1/1 |
+| Thor | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
+| Thor | [PolyStrata](#thor-q8-0-off-native) | Q8_0 | off | native | 5/5 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
 
@@ -237,6 +249,27 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Strata | 16,384 | 1 | 3/3 | 3/3 | 1,597.66 | 10,268.16 | 19.06 | 52.47 | 10.09 |
 | Strata | 512 | 4 | 12/12 | 3/3 | 474.43 | 1,082.14 | 37.42 | 26.73 | 87.81 |
 | Strata | 512 | 8 | 24/24 | 3/3 | 241.01 | 2,129.62 | 81.59 | 12.26 | 81.95 |
+
+<a name="gb10-q8-0-off-completions"></a>
+
+## GB10 · Q8_0 · off · completions
+
+![Prefill and decode rates for GB10 · Q8_0 · off · completions](../charts/extended/gb10-q8-0-off-completions.svg)
+
+![Throughput and per-stream decode rates for GB10 · Q8_0 · off · completions](../charts/extended/gb10-q8-0-off-completions-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 1,475.38 | 353.99 | 18.46 | 54.16 | 47.41 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 1,468.22 | 351.07 | 19.39 | 51.58 | 45.40 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 2,277.68 | 1,807.47 | 18.72 | 53.43 | 30.60 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 2,248.97 | 1,826.64 | 19.51 | 51.25 | 29.74 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 2,259.50 | 7,320.32 | 19.07 | 52.43 | 13.12 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 2,255.33 | 7,326.35 | 19.96 | 50.11 | 12.98 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 605.26 | 1,146.67 | 34.49 | 29.00 | 92.59 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 550.16 | 1,105.04 | 33.94 | 29.47 | 94.86 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 281.23 | 2,148.05 | 48.91 | 20.44 | 121.50 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 279.84 | 2,155.18 | 47.71 | 20.96 | 124.06 |
 
 <a name="rtx5090-apex-i-balanced-v2-experts-ram-completions"></a>
 
@@ -411,6 +444,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 680.12 | 769.55 | 23.19 | 43.13 | 34.46 |
 
+<a name="rtx5090-q8-0-off-generate"></a>
+
+## RTX 5090 · Q8_0 · off · generate
+
+![Prefill and decode rates for RTX 5090 · Q8_0 · off · generate](../charts/extended/rtx5090-q8-0-off-generate.svg)
+
+![Throughput and per-stream decode rates for RTX 5090 · Q8_0 · off · generate](../charts/extended/rtx5090-q8-0-off-generate-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 464.34 | 1,139.07 | 46.56 | 21.48 | 18.20 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 819.97 | 5,060.89 | 40.86 | 24.47 | 13.40 |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 1,120.75 | 14,642.45 | 42.26 | 23.66 | 6.40 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 280.59 | 2,983.12 | 67.40 | 14.84 | 42.58 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 132.75 | 4,674.28 | 96.81 | 10.33 | 60.28 |
+
 <a name="rtx5090-q8-0-off-native"></a>
 
 ## RTX 5090 · Q8_0 · off · native
@@ -437,6 +486,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 114.70 | 4,480.94 | 18.73 | 53.40 | 18.66 |
 
+<a name="thor-apex-i-balanced-v2-off-native"></a>
+
+## Thor · APEX-I-Balanced-v2 · off · native
+
+![Prefill and decode rates for Thor · APEX-I-Balanced-v2 · off · native](../charts/extended/thor-apex-i-balanced-v2-off-native.svg)
+
+![Throughput and per-stream decode rates for Thor · APEX-I-Balanced-v2 · off · native](../charts/extended/thor-apex-i-balanced-v2-off-native-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 1,033.72 | 522.57 | 18.77 | 53.28 | 43.85 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 1,237.39 | 3,335.05 | 19.06 | 52.45 | 22.22 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 1,213.08 | 13,529.12 | 19.00 | 52.64 | 8.03 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 1,017.59 | 1,284.06 | 37.77 | 26.55 | 84.19 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 1,018.50 | 2,317.33 | 59.19 | 16.91 | 104.12 |
+
 <a name="thor-balanced-ple-q8-0-off-native"></a>
 
 ## Thor · Balanced+PLE-Q8_0 · off · native
@@ -452,3 +517,19 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Strata | 16,384 | 1 | 3/3 | 3/3 | 895.67 | 18,306.86 | 23.99 | 41.68 | 6.00 |
 | Strata | 512 | 4 | 12/12 | 3/3 | 246.35 | 2,080.56 | 57.16 | 17.49 | 54.89 |
 | Strata | 512 | 8 | 24/24 | 3/3 | 125.56 | 4,081.93 | 108.48 | 9.22 | 57.39 |
+
+<a name="thor-q8-0-off-native"></a>
+
+## Thor · Q8_0 · off · native
+
+![Prefill and decode rates for Thor · Q8_0 · off · native](../charts/extended/thor-q8-0-off-native.svg)
+
+![Throughput and per-stream decode rates for Thor · Q8_0 · off · native](../charts/extended/thor-q8-0-off-native-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 311.64 | 16,663.21 | 21.91 | 45.65 | 6.58 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 1,444.08 | 2,860.93 | 20.98 | 47.67 | 23.10 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 1,457.82 | 11,286.79 | 20.96 | 47.72 | 9.19 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 1,323.85 | 998.26 | 39.46 | 25.39 | 85.27 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 1,324.19 | 1,798.62 | 59.62 | 16.78 | 109.27 |

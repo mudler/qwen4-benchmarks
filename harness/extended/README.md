@@ -109,3 +109,16 @@ A short heading underline can be valid formatting.
 The [native checks](native/README.md#output-checks) use decoded text and token IDs.
 The first RTX 5090 llama.cpp and LocalAI runs retained output hashes and the first 100 characters.
 A prefix alone cannot rule out a loop later in the response.
+
+## Linux storage counters
+
+To include disk reads and swap for an HTTP server, pass its process ID to `replay.py` with `--pid`.
+The client samples the server and its current children before and after each burst, including the short health check.
+It reports the change in Linux `read_bytes` and the sum of `VmSwap` at the end of the burst.
+Swap at the end can be smaller than peak swap. Reads served by the file cache do not add to `read_bytes`.
+If the process set changes between samples, the client leaves the counters blank.
+Export one server and weight combination at a time.
+
+```sh
+python3 harness/extended/counters.py raw/ollama-q8 > counters.csv
+```

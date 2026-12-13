@@ -3,6 +3,8 @@
 [Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21) uses the [same APEX I-Balanced v2 weights as GB10](../../gb10/README.md).
 The Linux AMD64 binary has SHA-256 `0b879e7ffffde8e814fd588c0699a3f0eca4bbc5d7dc86f8c80026c70e79997f`.
 
+## APEX I-Balanced v2
+
 The launch requests flash attention, FP16 KV and one, four or eight streams.
 The server logs show 32,768 context tokens per stream, separate KV caches and a batch and microbatch size of 2,048.
 The runner offloads all 42 layers. It reads the 10,986 MiB per-layer embedding tensor on demand.
@@ -13,3 +15,23 @@ The [excluded records](invalidated.jsonl) cover the initial 16,384-token request
 Each reused 2,048 prompt tokens after the 4,096-token test.
 The table uses a fresh process for the 16,384-token scenario.
 All four requests, including the warmup, report zero cached prompt tokens.
+
+## Q8_0
+
+We imported both [Q8_0 shards](../../gb10/README.md#q8_0) with the same Ollama binary and launch settings.
+Each slot count had a separate process. The 16,384-token scenario started in another fresh process.
+All 60 requests reported zero cached tokens and returned 128 tokens.
+
+Ollama reported 42 of 42 layers on the GPU and read the 20,752 MiB embedding tensor on demand.
+The number of CPU mappings increased as the context buffers grew. The layer count alone cannot show where all the weights were stored.
+
+| Streams | CUDA model buffer (MiB) | CPU mappings of 272 MiB each |
+|---:|---:|---:|
+| 1 | 29,077.97 | 21 |
+| 4 | 26,354.90 | 30 |
+| 8 | 22,549.97 | 45 |
+
+The [Linux counters](q8/counters.csv) cover the server and its runner.
+Each measured burst read between 31.6 and 476.8 MiB from storage.
+The last column reports the total swap allocation in KiB at the end of each burst.
+It does not measure swap traffic. The counters cannot distinguish embedding reads from other storage activity.

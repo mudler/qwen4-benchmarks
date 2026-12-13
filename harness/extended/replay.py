@@ -8,6 +8,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from counters import delta, snapshot
 from workload import CELLS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -66,8 +67,11 @@ def replay(a, tk, session):
                 target = dict(api="ollama" if a.engine == "ollama" else "openai",
                               port=a.port, body_fn=lambda r: body(a.engine, a.model, r))
                 start = a.log.stat().st_size if a.log else 0
+                counters = snapshot(a.pid) if a.pid else None
                 summary = client.execute(cell, {"trace": (rows, [length] * slots)},
                                          target, tk, out / "phase", rep)
+                if counters:
+                    result.update(delta(counters, snapshot(a.pid)))
                 client.dump(out / "summary.json", summary)
                 if a.log:
                     with a.log.open("rb") as f:
@@ -90,6 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("--slots", type=int, required=True, choices=[1, 4, 8])
     parser.add_argument("--length", type=int, action="append", choices=[512, 4096, 16384],
                         help="Run this prompt length. Repeat to select more than one.")
+    parser.add_argument("--pid", type=int, help="Record Linux server storage and swap counters")
     parser.add_argument("--model", default="m")
     parser.add_argument("--port", type=int)
     parser.add_argument("--log", type=Path)
