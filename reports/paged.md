@@ -11,7 +11,7 @@ The client sets seed 1, temperature 0 and `ignore_eos`. Only prefix cases reques
 
 ## GB10
 
-[All 238 measurements and exclusion reasons](../data/paged/gb10.csv) · [How to reproduce the traces](../harness/paged/README.md)
+[238 cases and exclusion reasons](../data/paged/gb10.csv) · [6,854 request records](../data/paged/gb10-requests.csv) · [How to reproduce the traces](../harness/paged/README.md)
 
 The most visible difference appeared under overload. With drafting disabled, LocalAI with paging on returned all 32 requests at 1,024 tokens each.
 LocalAI with paging off ended all 32 streams normally but stopped short on every request.

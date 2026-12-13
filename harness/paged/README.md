@@ -23,8 +23,9 @@ It verifies the requested schedule, lengths and generation controls. A case only
 The tests exercise the cap and group checks. The report generator reads the committed CSVs.
 
 ```sh
-python3 harness/paged/audit.py "$WORK/raw" "$WORK/traces" "$WORK/audit.csv"
+python3 harness/paged/audit.py "$WORK/raw" "$WORK/traces" "$WORK/audit.csv" --requests "$WORK/requests.csv"
 python3 -B -m unittest discover -s harness/paged
+python3 -B harness/paged/verify.py data/paged/gb10.csv data/paged/gb10-requests.csv
 python3 -B harness/paged/report.py
 ```
 
@@ -32,6 +33,9 @@ Raw logs and generated text stay out of the report. The CSV gives one row per ca
 `completed` counts normal stream endings. `at_cap` additionally requires exact token counts.
 `loops` counts flagged responses, including partial responses. The counts can overlap.
 The `reason` column records all applicable exclusions. Only `matched` rows have speed metrics.
+The optional request CSV includes trace, incumbent, priming and probe records.
+A zero in a reported token column means the server returned zero. An empty field means it omitted the count.
+Only matched traces include request timing. Divide the sum of their output tokens by one copy of the shared wall time to recover throughput.
 The inter-chunk statistics cover the measured burst. P99 uses the nearest rank.
 
 ## GB10 provenance
@@ -47,3 +51,35 @@ The CSV also preserves counts from separate Ollama and Strata tests. Strata used
 | Stock llama-server | `099a48f1bf24044a65112fd470e0b8962dc37e0d16370ed684b82c20e9afd75c` |
 | LocalAI | `9cf77283a9cfa00a61232c5cd521a1e21ee26eec8884d44c35462103801eff75` |
 | LocalAI gRPC backend | `72a1cbd88b6b2f16e9986c4cefa948e08a025d7c2e06c82e4b87497a1e7691a9` |
+
+## Run the three configurations on an RTX 5090
+
+Use the [stock and LocalAI build instructions](../extended/rtx5090/README.md) to prepare the binaries, runtime dependencies and `v2.gguf` in the same working directory as `tokenizer.json`.
+Record the binary hashes before the run. The runner checks these hashes, the weights, tokenizer, traces and dynamic libraries.
+Use a dedicated GPU. The runner stops on a conflicting process and excludes samples with one or more cores of other CPU activity.
+
+```sh
+ROOT=$PWD
+cd "$WORK"
+python3 - <<'PY' > pins.json
+import hashlib, json
+files = ["native/bin/llama-server", "gen/grpc-server", "local-ai"]
+files += [f"{d}/bin/lib{name}.so" for d in ("native", "build") for name in ("llama", "ggml-cuda")]
+pins = {}
+for path in files:
+    with open(path, "rb") as f:
+        pins[path] = hashlib.file_digest(f, "sha256").hexdigest()
+print(json.dumps(pins))
+PY
+python3 -B "$ROOT/harness/paged/run.py" traces raw pins.json
+python3 -B "$ROOT/harness/paged/audit.py" raw traces audit.csv --requests requests.csv
+python3 -B "$ROOT/harness/paged/verify.py" audit.csv requests.csv
+```
+
+The runner groups cases by slot count and pool size. It starts a fresh server for each prefix, pressure and recovery test.
+It rotates the engine order across groups. Each server handles a load probe and each case includes a warmup.
+The RTX 5090 configurations disable drafting. Both LocalAI configurations set the prefill budget to zero.
+The on configuration enables paging with preemption. The off configuration disables paging.
+Both use the same [base model configuration](../extended/rtx5090/qwen4.yaml).
+The runner checks the actual slot count, unified KV pool, batch sizes, offload and LocalAI paging mode before measurement.
+Use `--cells short-P1` for one complete triplet. Use a new output directory for each additional repetition and increment `--rep`.

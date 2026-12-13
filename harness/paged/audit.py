@@ -49,7 +49,7 @@ def exact_output(r):
             and usage in (None, 0, r["max_tokens"]))
 
 
-def audit(path, workload, counts):
+def audit(path, workload, counts, evidence=None):
     result = read(path / "result.json")
     arm, cell = result["arm"].removeprefix("rep-"), result["cell"]
     spec = CELLS[cell]
@@ -136,6 +136,23 @@ def audit(path, workload, counts):
     if cell.endswith("-warm"):
         issues.append("cache reuse unverified")
     row["reason"] = " / ".join(dict.fromkeys(issues))
+    if evidence is not None:
+        for phase, rows in phases.items():
+            for r in rows:
+                pieces = [piece for _, piece in r["deltas"]]
+                item = {key: row[key] for key in ("rep", "draft", "cell", "arm")}
+                item.update(phase=phase, request=r["id"], prompt=r["expected_input_tokens"],
+                            max_output=r["max_tokens"], output=r["output_tokens"],
+                            reported_prompt=(r.get("usage") or {}).get("prompt_tokens"),
+                            reported_output=(r.get("usage") or {}).get("completion_tokens"),
+                            outcome=r["outcome"], at_cap=int(exact_output(r)),
+                            loop=int(bool(anomaly("".join(pieces), pieces))))
+                if phase == "trace" and not issues:
+                    item.update(ttft_ms=round(1000 * r["ttft_s"], 4),
+                                tpot_ms=round(1000 * r["interval_tpot_s"], 4),
+                                latency_ms=round(1000 * r["elapsed_s"], 4),
+                                wall_s=round(summary["phases"]["trace"]["wall_s"], 8))
+                evidence.append(item)
     if issues:
         return row, {}
     metrics = timing(trace, summary["phases"]["trace"]["wall_s"])
@@ -204,12 +221,23 @@ def main():
     parser.add_argument("raw", type=Path)
     parser.add_argument("workload", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--requests", type=Path)
     args = parser.parse_args()
     counts = read(args.workload / "counts.json")
     results = sorted(f.parent for f in args.raw.rglob("result.json"))
     for directory in sorted(args.raw.glob("*/*/rep-*")):
         check_gb10(directory)
-    export(gate(audit(path, args.workload, counts) for path in results), args.output)
+    evidence = [] if args.requests else None
+    rows = list(gate(audit(path, args.workload, counts, evidence) for path in results))
+    export(rows, args.output)
+    if evidence:
+        keys = ("rep", "draft", "cell", "arm")
+        matched = {tuple(r[k] for k in keys) for r in rows if r["label"] == "matched"}
+        for r in evidence:
+            if tuple(r[k] for k in keys) not in matched:
+                for field in ("ttft_ms", "tpot_ms", "latency_ms", "wall_s"):
+                    r.pop(field, None)
+        export(sorted(evidence, key=lambda r: tuple(r[k] for k in keys)), args.requests)
 
 
 if __name__ == "__main__":
