@@ -5,7 +5,7 @@ import re
 import json
 from pathlib import Path
 import sys
-from tokenizers import Tokenizer
+
 
 
 def anomaly(ids, text):
@@ -82,6 +82,7 @@ def validate(path, tokenizer):
 
 
 if __name__ == "__main__":
+    from tokenizers import Tokenizer
     tokenizer = Tokenizer.from_file(sys.argv[1])
     for filename in sys.argv[2:]:
         validate(Path(filename), tokenizer)

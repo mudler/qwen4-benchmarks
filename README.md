@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B serving benchmarks
 
-[**Extended measurements**](reports/extended.md) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
+[**Extended measurements**](reports/extended.md) · [CUDA patch decisions](reports/extended.md#cuda-patch-decisions) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
 
 The extended tests measure how quickly the engine reads a prompt and how long a user waits for the first token.
 They also measure the speed of the remaining output.

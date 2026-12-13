@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import native
+from check import anomaly
 
 
 class NativeTest(unittest.TestCase):
@@ -17,6 +18,12 @@ class NativeTest(unittest.TestCase):
             with redirect_stdout(output):
                 native.run(proc, rows, 1, {})
         return list(map(json.loads, output.getvalue().splitlines()))
+
+    def test_output_sanity(self):
+        self.assertIn("115 consecutive", anomaly([5, 6] + [15] * 115, ""))
+        self.assertIn("characters", anomaly(list(range(128)), "0" * 115))
+        self.assertIn("pattern", anomaly([1, 2, 3] * 16, ""))
+        self.assertIsNone(anomaly(list(range(128)), "normal response"))
 
     def test_interleaved_admissions(self):
         events = [

@@ -6,7 +6,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-from findings import highlights, slug
+from findings import highlights, patch_decisions, slug
 from summary import summarize
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
@@ -86,8 +86,9 @@ def generate(files, root):
         groups[tuple(row[k] for k in ("device", "weights", "mode", "interface"))].append(row)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
-        "[Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)", "",
+        "[CUDA patch decisions](#cuda-patch-decisions) · [Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)", "",
         *highlights(rows, name, fmt),
+        *(patch_decisions() if any(r["mode"] == "hc" for r in rows) else []),
         "## Method", "",
         "Each request asks for 128 output tokens. P is the number of simultaneous requests.",
         "The tables separate devices, weights, modes, and interfaces. Compare rows only within a group at the same prompt length and P.",

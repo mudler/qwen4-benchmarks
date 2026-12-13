@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B serving measurements
 
-[Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)
+[CUDA patch decisions](#cuda-patch-decisions) · [Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)
 
 ## RTX 5090 memory placement with APEX-I-Balanced-v2
 
@@ -24,7 +24,32 @@ Prefill measures prompt processing. TTFT measures the wait for the first output 
 
 LocalAI includes its HTTP and gRPC services. Patched llama.cpp runs the server directly.
 The streaming runs read data from storage. The 16 GiB GPU cache run also used swap.
+The [direct I/O counters](../data/extended/rtx5090/stream.csv) cover the entire server lifetime, including warmup.
+Large batches read 25.76 GiB and 22.03 GiB respectively for the 16 GiB and 20 GiB GPU caches.
 See the [build and run commands](../harness/extended/rtx5090/README.md) and [memory measurements](../data/extended/rtx5090/memory.csv).
+
+## CUDA patch decisions
+
+**Keep the existing defaults for this APEX model on the RTX 5090.**
+These tests use the patched standalone server. The one-stream tests repeat three prompts twice at each length.
+Controls A, B and C run with the default settings. A download overlapped the early runs.
+Control A used up to 825 MiB of swap. Small differences from this control need a clean repeat.
+
+| Patch | Observation | Decision for this workload |
+|---|---|---|
+| 0010 · Tile order | Only 2 of 18 response hashes matched both controls. Two runs of the same 4,096-token prompt repeated a numeric pattern in a filename. | Leave the override off. Investigate the changed outputs before comparing speed. |
+| 0012 · Padding | The grouped-query ratio is eight. It already fills the tile. | No padding to remove here. |
+| 0014 · Weight staging | Disabling staging reduced median decode speed at all three lengths against controls B and C. At 512 tokens, decode fell to 231.73 tokens/s from 243.79 and 241.24. | Keep staging enabled. |
+| 0025 · Inclusive gate threshold | Both trials decoded more slowly than control B at all three lengths. The threshold made 165 of 330 traced gate launches eligible for 0024. | Leave the override off. |
+| 0024 · Split gate | With 0025 enabled, split improved decode against both inclusive trials at all three lengths. It still trailed control B at every length. | Keep the default gate path. |
+| 0096 · Lightning indexer | With four streams, the repeat measured 146.45 tokens/s per stream with the override off and 145.26 with it on. The isolated kernel result did not carry over. | Leave the override off. |
+| 0097 · Fused normalization | Prefill at 4,096 tokens reached 12,937 tokens/s against 11,675 and 12,653. At 16,384 tokens it fell below both controls. | No consistent improvement across lengths. |
+
+The [dispatch traces](../data/extended/rtx5090/launch-counts.csv) include graph capture and exclude graph replay.
+They verify which code paths ran. Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),
+[ranges](../data/extended/rtx5090/switch-summary.csv), [four-stream repeats](../harness/extended/rtx5090/README.md#repeats)
+and [reproduction commands](../harness/extended/rtx5090/README.md#cuda-switches-on-apex) to check the timing results.
+Output differences alone cannot establish a kernel error.
 
 ## Method
 
@@ -90,6 +115,7 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [llama.cpp](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream-completions) | APEX-I-Balanced-v2 | stream | completions | 1/1 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream20-completions) | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
+| RTX 5090 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | RTX 5090 | [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 
@@ -273,6 +299,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 444.37 | 1,172.43 | 7.16 | 139.70 | 61.49 |
+
+<a name="rtx5090-balanced-ple-q8-0-off-native"></a>
+
+## RTX 5090 · Balanced+PLE-Q8_0 · off · native
+
+![Prefill and decode rates for RTX 5090 · Balanced+PLE-Q8_0 · off · native](../charts/extended/rtx5090-balanced-ple-q8-0-off-native.svg)
+
+![Throughput and per-stream decode rates for RTX 5090 · Balanced+PLE-Q8_0 · off · native](../charts/extended/rtx5090-balanced-ple-q8-0-off-native-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Strata | 512 | 1 | 3/3 | 3/3 | 743.54 | 689.44 | 6.17 | 161.98 | 84.64 |
+| Strata | 4,096 | 1 | 3/3 | 3/3 | 941.05 | 4,355.93 | 6.26 | 159.79 | 24.65 |
+| Strata | 16,384 | 1 | 3/3 | 3/3 | 2,048.15 | 8,008.08 | 6.47 | 154.54 | 14.49 |
+| Strata | 512 | 4 | 12/12 | 3/3 | 612.00 | 837.81 | 11.66 | 85.74 | 221.22 |
+| Strata | 512 | 8 | 24/24 | 3/3 | 470.80 | 1,089.63 | 25.03 | 39.96 | 238.29 |
 
 <a name="rtx5090-nvfp4-off-native"></a>
 

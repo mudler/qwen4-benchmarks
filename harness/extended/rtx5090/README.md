@@ -8,7 +8,7 @@ The test machine has an RTX 5090 (32 GiB), 14 virtual CPUs and 23 GiB of host RA
 The build uses CUDA 13.2, SM 120, CMake 4.5.1 and Ninja 1.13.2.
 The driver version is 620.70.06.
 
-Copy this directory into an empty working directory. Generate the workload there with [workload.py](../workload.py).
+Copy this directory into an empty working directory. Place quality.py and summary.py from the parent directory one level above it. Generate the workload there with [workload.py](../workload.py).
 Check the prompt files against [workload.sha256](../workload.sha256). Use Linux with Python 3.11 or later, GNU patch and a CUDA compiler.
 
 ```sh
@@ -173,3 +173,51 @@ No fused gate operation takes the short-row path in the default run.
 Patch 0025 makes 165 of 330 fused gate launches eligible for patch 0024.
 Those 165 launches use Q5_K or Q6_K weights and a row length of 2,048. The Q8_0 gates keep the long-row path.
 Patch 0012 cannot reduce padding at this model's grouped-query ratio of eight.
+
+## CUDA switches on APEX
+
+Each launch starts the patched server with one slot. The script runs three prompts twice at each length after a warmup.
+The [comparison](../../../data/extended/rtx5090/switch-comparison.csv) brackets candidates with two reference launches.
+The [summary](../../../data/extended/rtx5090/switch-summary.csv) reports ranges and omits rates for incomplete or invalid cells.
+The [request rows](../../../data/extended/rtx5090/switches.jsonl) include the failed samples.
+A model download overlapped the early launches. In particular, [memory samples](../../../data/extended/rtx5090/switch-memory.csv) show up to 825 MiB of process swap for the first control.
+Small timing differences need a repeat under stable conditions.
+
+| Patch | Setting | Median decode at 512 / 4,096 / 16,384 tokens (tokens/s) | Matching measured responses against both references |
+|---|---|---|---|
+| Defaults | Control A | 235.08 / 223.30 / 220.03 | |
+| 0010 | Column order | 243.82 / excluded / 228.25 | 2/18 |
+| 0097 | Hyper-connection normalization | 243.21 / 236.12 / 230.75 | 18/18 |
+| Defaults | Control B | 243.79 / 236.24 / 230.01 | |
+| 0025 | Inclusive A | 236.54 / 229.68 / 223.59 | 18/18 |
+| 0025 + 0024 | Inclusive with split gate | 241.46 / 234.24 / 226.92 | 18/18 |
+| 0025 | Inclusive B | 239.21 / 230.80 / 225.51 | 18/18 |
+| 0014 | Weight staging off | 231.73 / 222.29 / 222.08 | 18/18 |
+| Defaults | Control C | 241.24 / 232.31 / 223.25 | |
+
+Patch 0010 changes the order of quantized matrix multiplication tiles. Forcing it produced a repeated `01-` fragment twice on the same 4,096-token prompt.
+The two surrounding controls produced identical text without that loop. A change in the generated text alone cannot establish a kernel error.
+
+Patch 0097 applies to prompts of at least 32 tokens. It quantizes the normalized residual stream directly, skipping separate RMS_NORM and multiplication nodes.
+DSV4_HC_PRE recomputes the normalization. Its 4,096-token prefill median reached 12,937 tokens/s, compared with 11,675 and 12,653 in controls A and B.
+At 16,384 tokens it reached 13,485 against 13,642 and 13,622.
+
+The split gate improved decode relative to both inclusive controls. It failed to beat control B at any length.
+Patch 0014 stages weight rows before the programmatic dependent launch wait. Disabling it reduced median decode at all three lengths against controls B and C.
+These measurements do not support changing the defaults.
+
+Keep [quality.py](../quality.py) and [summary.py](../summary.py) in the parent directory of the scripts.
+Run the following before starting the Q8 tests.
+
+```sh
+bash switches.sh
+python switch-export.py >switches.jsonl
+python switch-summary.py <switches.jsonl >switch-comparison.csv
+python ../summary.py switches.jsonl >switch-summary.csv
+python memory.py runs/switch-* >switch-memory.csv
+python screen.py $(dirname runs/*/results.jsonl) >screen.jsonl
+```
+
+The [screen](../../../data/extended/rtx5090/screen.jsonl) checks 278 complete responses, including matches by SHA-256 digest.
+Only prefixes of 243 other responses were available, mainly for concurrent runs and expert offload.
+The two 0010 repetitions were the only flags. The check detects simple text loops and cannot assess answer quality.

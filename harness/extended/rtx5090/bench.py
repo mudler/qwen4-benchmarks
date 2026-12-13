@@ -122,6 +122,8 @@ if args.pilot == "none":
 elif not args.pilot:
     if args.model == "v2.gguf" and args.arm != "devcache":
         cmd += ["-lm", "none", "-lzm", "off"]
+    elif args.model != "v2.gguf":
+        cmd += ["-lm", "none", "-lzm", "auto"]
     cmd += ["-lv", "4"]
 if args.arm in ["stream", "streamoff", "devcache"]:
     cmd += ["--moe-cache-mib", str(args.device)]
@@ -136,7 +138,7 @@ if args.arm == "hc":
 if args.arm == "index":
     env["LLAMA_LOCALAI_LI_SMALL_TILE"] = "1"
 if args.arm == "localai":
-    cmd = ["bash", "frontend.sh", str(args.port)]
+    cmd = ["bash", "frontend.sh", str(args.port), args.model]
 if args.arm == "pdl-off":
     env["LLAMA_LOCALAI_PDL_STAGE"] = "0"
 for switch in args.switch:
@@ -158,14 +160,27 @@ def stats(file, keys):
 
 
 def snapshot():
+    pid = server.pid
+    if args.arm == "localai" and args.model != "v2.gguf":
+        for task in Path(f"/proc/{server.pid}/task").glob("*/children"):
+            try:
+                for child in task.read_text().split():
+                    if Path(f"/proc/{child}/comm").read_text().strip() == "grpc-server":
+                        pid = int(child)
+                        break
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                continue
+            if pid != server.pid:
+                break
     return dict(
+        pid=pid,
         t=time.time(),
         **stats("/proc/meminfo", ["MemAvailable", "SwapFree", "Cached"]),
         **stats(
-            f"/proc/{server.pid}/status",
+            f"/proc/{pid}/status",
             ["VmRSS", "RssAnon", "RssFile", "VmLck", "VmPin", "VmSwap"],
         ),
-        **stats(f"/proc/{server.pid}/io", ["read_bytes", "rchar"]),
+        **stats(f"/proc/{pid}/io", ["read_bytes", "rchar"]),
     )
 
 
@@ -261,7 +276,7 @@ def generate(row, barrier):
         "usage": usage,
         "timings": timings,
         "sha": hashlib.sha256("".join(chunks).encode()).hexdigest(),
-        "sample": "".join(chunks)[:100],
+        "sample": "".join(chunks),
         "chunks": len(times),
         "first": times[0],
         "last": times[-1],
