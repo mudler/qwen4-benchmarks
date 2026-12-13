@@ -151,11 +151,12 @@ class TestReplay(unittest.TestCase):
     def test_memory_placement_groups(self):
         from findings import highlights, slug
         from report import fmt, name
-        row = dict(engine="stock", mode="ple-ram", interface="completions", device="rtx5090",
+        row = dict(engine="stock", mode="experts-ram", interface="completions", device="rtx5090",
                    prompt_tokens=512, concurrency=1, prefill_tps=100, decode_tps=10, ttft_ms=500)
         rows = [dict(row, weights=w) for w in ("APEX-I-Balanced-v2", "Q8_0")]
         rows.append(dict(row, weights="other", interface="native"))
         sections = [v for v in highlights(rows, name, fmt) if v.startswith("##")]
+        self.assertIn("Nine expert layers", " ".join(highlights(rows, name, fmt)))
         self.assertEqual(len(sections), 2)
         self.assertTrue(sections[-1].endswith("Q8_0"))
         self.assertEqual(slug("rtx5090", "Q8_0", "ple-ram", "completions"),

@@ -35,6 +35,8 @@ def admission_times(folder, records):
                 done = fields[1:]
             elif fields[1] == "BDONE" and int(fields[2]) in by_id:
                 by_id[int(fields[2])]["n_out"] = int(fields[3])
+                if len(fields) > 5:
+                    by_id[int(fields[2])]["decode_ms"] = float(fields[5])
             elif fields[1] == "BADM" and fields[3] == "1" and done:
                 k = int(fields[2])
                 seen = int(done[2])
@@ -106,6 +108,8 @@ def extract(result, record, n, p, tokenizer=None):
         stream["anomaly"] = reason
         if status == "ok":
             status = "degenerate"
+    if result["engine"] == "strata":
+        stream.update(server_decode_ms=native.get("decode_ms"))
     if result["engine"] == "ollama":
         stream.update(stream_deltas=len(deltas), finish=record.get("finish"))
     return dict(status=status, input_tokens=count, input_source=source, **stream,

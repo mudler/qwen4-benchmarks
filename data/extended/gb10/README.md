@@ -56,3 +56,7 @@ The engine reported 10,240 experts on the GPU and none in host memory.
 The [replay client](../../../harness/extended/README.md) sends an eight-token health check before each burst.
 The client excludes these checks from the measurements.
 It hashes the decoded output with special tokens retained and records the engine's generation count.
+
+The GB10 client wrote Strata events to network storage.
+To check the effect on timing, compare `tpot_ms × 127` with `server_decode_ms` in the [request rows](strata/requests.jsonl).
+For the 45 measured requests, these intervals differ by less than 0.7 ms.

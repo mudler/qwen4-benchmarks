@@ -91,21 +91,26 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream-completions) | APEX-I-Balanced-v2 | stream | completions | 1/1 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream20-completions) | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
 | RTX 5090 | [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
+| Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
 
 The [Thor ARM release of Strata](../harness/extended/native/README.md#arm-builds-and-q8-weights) failed at the first forward pass because it lacked a compatible GPU kernel.
-The table omits configurations that never started.
+The Thor results use a source build for SM 110. The table omits configurations that never started.
+
+Native batch prefill timings depend on how the engine admits requests.
+Strata reports overlapping prompt times. Basalt reports prompt times for sequential admissions.
+Read these as per-request timings. Use total throughput to evaluate the burst.
 
 [GB10 settings](../data/extended/gb10/README.md) cover unified memory and the LocalAI API.
 
 The [RTX 5090 tests](../harness/extended/rtx5090/README.md) run on a 32 GiB GPU with 23 GiB of host RAM.
-In `ple-ram`, the per-layer embedding table stays in host memory. The experts fit on the GPU.
+For APEX, `ple-ram` keeps the per-layer embedding table in host memory. The experts fit on the GPU.
 The `stream` test limits the expert cache to 16 GiB on the GPU and 4 GiB in host memory.
 During each measured burst, the process read 3,198 to 4,075 MiB from storage. Peak swap reached 1,015 MiB.
 The `stream20` test uses 20 GiB on the GPU and 3 GiB in host memory. Storage reads ranged from 1,276 to 2,520 MiB per measured request.
 Both pilots include disk access and cannot isolate the speed of streaming from RAM.
-The `experts-ram` configuration places four expert layers on the CPU.
+With APEX weights, the `experts-ram` configuration places four expert layers on the CPU.
 The `hc` test enables the fused normalization kernel in patch 0097.
 The `index` test enables the lightning indexer in patch 0096.
 See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).
@@ -284,3 +289,19 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Basalt | 16,384 | 1 | 3/3 | 3/3 | 39,651.50 | 420.42 | 3.13 | 319.61 | 156.56 |
 | Basalt | 512 | 4 | 12/12 | 3/3 | 8,278.10 | 257.92 | 4.63 | 215.89 | 606.20 |
 | Basalt | 512 | 8 | 24/24 | 3/3 | 8,325.20 | 507.25 | 5.86 | 170.79 | 819.71 |
+
+<a name="thor-balanced-ple-q8-0-off-native"></a>
+
+## Thor · Balanced+PLE-Q8_0 · off · native
+
+![Prefill and decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native.svg)
+
+![Throughput and per-stream decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Strata | 512 | 1 | 3/3 | 3/3 | 828.61 | 619.34 | 23.66 | 42.27 | 35.32 |
+| Strata | 4,096 | 1 | 3/3 | 3/3 | 905.17 | 4,529.43 | 24.03 | 41.62 | 16.88 |
+| Strata | 16,384 | 1 | 3/3 | 3/3 | 895.67 | 18,306.86 | 23.99 | 41.68 | 6.00 |
+| Strata | 512 | 4 | 12/12 | 3/3 | 246.35 | 2,080.56 | 57.16 | 17.49 | 54.89 |
+| Strata | 512 | 8 | 24/24 | 3/3 | 125.56 | 4,081.93 | 108.48 | 9.22 | 57.39 |

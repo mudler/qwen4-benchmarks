@@ -109,3 +109,20 @@ For Basalt, BADM flag 2 means the engine admitted the request without a token. T
 The checker flags 32 consecutive identical tokens or characters. It also checks for a pattern of two to 16 tokens that repeats across at least 48 tokens. These checks detect simple loops. They cannot establish answer quality.
 
 For Basalt on the RTX 5090, the second measured 4,096-token prompt produced a run of 115 zeros. The request completed with 128 output tokens. The data retains the measured times and marks the response as degenerate. The summary omits rates for this scenario.
+
+## Timing and build checks
+
+The prefill column reports tokens per second for one request. Engines can overlap several prompt reads or admit requests one at a time. Strata's batch timer measures elapsed time for each prompt while other prompts can run. Basalt can read a prompt during admission before it emits a token for that slot. Per-request prefill rates cannot establish aggregate prompt throughput across these schedules.
+
+Use a local filesystem for timing logs. We excluded the first Thor PolyStrata run because the client's stream intervals exceeded the engine's decode time while it logged to network storage. The Thor Strata run used local logs. Its single-stream first-to-last intervals and server decode times differed by less than 0.44 ms.
+
+These hashes identify the executable files. Source builds can produce different binaries with different toolchains or build paths.
+
+| GPU | Engine | SHA-256 |
+| --- | --- | --- |
+| RTX 5090 | PolyStrata | `3bc25b6d7da2d36bbbdc94a8c2c0d00a1ec402be7bffe8c105469f236fce67e6` |
+| RTX 5090 | Basalt | `f68650d11dade472a1214d088317205b3f1526a61160388fab43bdf06055e5ce` |
+| RTX 5090 | Strata | `f775db46daf5587df75670b70dc6c0cf528092e7de33c7f2ff3f36bef647659f` |
+| Thor | PolyStrata | `64f96e3a999951ef40c30b52572767b5e959fe7878b56dd8582aee1e13c06b8d` |
+| Thor | Strata | `4ad5dfd62b7878e8bb33c1d4eb082413238dc8b0b823389ed15b7f9098cc12bb` |
+| GB10 | PolyStrata | `859ea29abc5d193a4d9b400698bc93c595ffb7b86f611de16d21579ea19af182` |
