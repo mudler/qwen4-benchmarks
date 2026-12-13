@@ -98,3 +98,18 @@ The report uses a new process that completed both the 512-token and 4,096-token 
 We restarted Ollama separately for the 16,384-token case and for each concurrent series.
 All 60 primary requests reported zero cache hits and 128 generated tokens.
 The engine logs confirm 42 of 42 layers on the GPU, a batch and microbatch of 2,048 and a separate 32,768-token cache per slot.
+
+## Mixed NVFP4 GGUF
+
+The [WhiskyAKM model](../../../harness/extended/rtx5090/nvfp4/README.md) contains 33,913,089,888 bytes.
+Its SHA-256 is `d909d4900f9a7e3539be6cd0ecf0de3d40dfd1c96373c15b0f5cdee43b74ae50`.
+Use the same settings as for APEX and point each server at this GGUF.
+
+Stock llama.cpp ran first. Both servers confirmed one, four and eight slots with unified KV.
+LocalAI reported 41 GPU layers and zero expert layers on the CPU for every slot count.
+The backend logs confirmed the full prompt counts and 128 generated tokens for all 60 requests, including warmups.
+The output hashes matched on all nine single-stream prompts, zero of 12 prompts at four streams and two of 24 at eight.
+
+Ollama offloaded 41 of 41 layers. Its model buffers used 20,829.69 MiB on CUDA and 10,986.57 MiB on the CPU.
+All four processes confirmed flash attention, a batch and microbatch of 2,048 and separate 32,768-token KV caches.
+The 16,384-token case used a fresh process. All 60 requests reported zero cache hits and 128 generated tokens.

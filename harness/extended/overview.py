@@ -118,6 +118,9 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
                     lines += ["Stock llama.cpp and LocalAI run nine expert layers on the CPU and read the PLE on demand.",
                               "CPU contention differed across runs. Ollama read from storage. PolyStrata cached some experts on the GPU.",
                               f"See the [placement tests]({report}#rtx-5090-memory-placement-with-q8_0) before comparing speeds.", ""]
+            if device == "gb10" and weights == NV:
+                article = report.replace("extended.md", "basalt.md") or "basalt.md"
+                lines += [f"[How the Basalt comparison changes on GB10]({article}#how-much-changes-on-gb10)", ""]
             if device == "gb10" and weights == APEX:
                 lines += ["PolyStrata expanded its expert cache from 75 to 5,497 entries during the one-stream series.",
                           "The prompt lengths therefore reflect different cache conditions. Both concurrent runs held all 10,240 experts.", ""]

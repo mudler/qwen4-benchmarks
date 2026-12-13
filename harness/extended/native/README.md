@@ -169,3 +169,11 @@ The second measured 4,096-token prompt produced the same output hash as the RTX 
 PolyStrata's GB10 Q8_0 runs used different expert cache sizes. The one-slot process started with 3,143 slots for 10,240 experts. The engine kept resizing that cache and reported 5,765 slots before the last 16,384-token request. The measured 16,384-token prefill rates ranged from 1,367 to 2,022 tokens/s. Treat the single-stream numbers as changing cache conditions. Both the four-slot and eight-slot processes started with all 10,240 experts resident.
 
 The GB10 APEX single-stream run started with just 75 expert slots and reached 5,497 before the last 16,384-token request. Across the measured requests, decode rose from 32.82 tokens/s at the first 512-token input to 49.70 at the last 16,384-token input. The changing cache makes these numbers unsuitable for isolating the effect of prompt length. The four-slot and eight-slot APEX processes each started with all 10,240 experts resident. On Thor, all three APEX processes started with all 10,240 experts resident.
+
+For [NVFP4-GGUF](../rtx5090/nvfp4/README.md), use the same verified file as on the RTX 5090. Set DEVICE to the GPU model and use the PolyStrata binary from the ARM build instructions.
+
+```sh
+WEIGHTS=NVFP4-GGUF GGUF=qwen4-35b-a3b-iq4_nl-nvfp4.gguf bash launch.sh polystrata
+```
+
+All three GB10 processes with this mixed GGUF started with all 10,240 routed experts resident. The P1 decode medians of 66.41, 65.18 and 64.74 tokens/s correspond to 512, 4,096 and 16,384 input tokens. The different expert residency prevents attributing the gap from APEX and Q8_0 to quantization alone.

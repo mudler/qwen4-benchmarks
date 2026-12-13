@@ -26,13 +26,19 @@ Each request had 512 input tokens and generated 128 tokens. Throughput includes 
 | Basalt NVFP4 pack | 283.73 | 819.71 | 2.89× | 507 | 5.86 |
 | LocalAI mixed NVFP4 GGUF | 189.65 | 591.16 | 3.12× | 410 | 10.10 |
 
-Basalt already led at one stream. LocalAI gained slightly more in proportion as concurrency rose. With APEX I-Balanced v2, LocalAI reached 598.43 output tokens/s at eight streams. On GB10 the gap was smaller, with 153.50 for Basalt and 139.27 for LocalAI APEX.
+Basalt already led at one stream. LocalAI gained slightly more in proportion as concurrency rose. With APEX I-Balanced v2, LocalAI reached 598.43 output tokens/s at eight streams.
 
 For each burst, divide **1,024 output tokens by elapsed seconds**. The three Basalt bursts took 1.217, 1.249 and 1.281 seconds. LocalAI took 1.737, 1.732 and 1.707 seconds with the mixed GGUF. Basalt saved enough time after the first token to finish the burst sooner despite the higher median TTFT.
 
 The reported prompt rates of 8,325 and 1,477 tokens/s are per request. Basalt admitted prompts in sequence, spending about 62 ms per prompt. In the first burst one request got a token at 68 ms and seven waited about 525 ms. LocalAI processed overlapping prompts and returned first tokens between 373 and 446 ms. Multiplying either prompt rate by eight would misstate total prefill throughput.
 
 Basalt documents [batched decode windows](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/docs/architecture/continuous.md) and [16-bit activations for GPU experts in decode](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/docs/precision/qwen4-35b-a3b.md#activations). The runs do not separate the contributions of batching, GPU scheduling, CUDA graphs or the interface.
+
+## How much changes on GB10?
+
+On GB10, eight-stream throughput differed by **5.8%**, compared with **38.7%** on the RTX 5090. Basalt reached 153.50 output tokens/s and [LocalAI with the mixed GGUF](../data/extended/gb10/nv/localai/requests.jsonl) reached 145.03. LocalAI APEX reached 139.27. With one 512-token prompt the two NVFP4 runs delivered almost the same end-to-end rate, 52.48 and 52.70 output tokens/s respectively.
+
+The long-prompt result persisted. At 16,384 tokens, Basalt processed 7,272 prompt tokens/s and returned the first token in 2.31 seconds. LocalAI processed 2,574 prompt tokens/s and took 6.43 seconds. Both then decoded at 56.60 tokens/s.
 
 ## Evidence and limits
 

@@ -114,14 +114,18 @@ All three prompt lengths include this startup period. The P4 and P8 servers held
 This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
 Where available, the Basalt row repeats the separate native pack from the first table.
 
+[How the Basalt comparison changes on GB10](reports/basalt.md#how-much-changes-on-gb10)
+
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](reports/extended.md#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,932.33<br>57.30<br>267.74 | 2,597.62<br>55.89<br>1,582.48 | 2,599.26<br>54.92<br>6,361.55 | 110.80 | 143.66 |
+| [LocalAI](reports/extended.md#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,922.93<br>59.06<br>270.88 | 2,597.53<br>58.10<br>1,586.09 | 2,574.34<br>56.60<br>6,429.68 | 110.55 | 145.03 |
+| [Ollama](reports/extended.md#gb10-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,878.66<br>55.08<br>279.83 | 2,550.54<br>53.88<br>1,620.72 | 2,547.84<br>52.97<br>6,472.67 | 116.53 | 147.18 |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#gb10-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,178.72<br>66.41<br>258.26 | 2,892.86<br>65.18<br>1,435.97 | 2,877.87<br>64.74<br>5,713.40 | 119.99 | 154.63 |
 | [Basalt](reports/extended.md#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
+
+[GB10 NVFP4-GGUF · 512-token chart](charts/extended/gb10-nvfp4-gguf-overview.svg)
 
 ## Thor
 
@@ -146,9 +150,9 @@ PolyStrata filled its expert cache during the 512-token test. TTFT includes that
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](reports/extended.md#thor-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 935.69<br>42.99<br>548.91 | 1,261.33<br>42.62<br>3,253.33 | 1,223.04<br>40.93<br>13,441.61 | 73.14 | 92.36 |
+| [LocalAI](reports/extended.md#thor-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 942.28<br>44.79<br>547.87 | 1,266.36<br>44.21<br>3,244.19 | 1,224.34<br>42.83<br>13,431.25 | 75.00 | 93.20 |
+| [Ollama](reports/extended.md#thor-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 932.06<br>42.58<br>555.49 | 1,331.49<br>42.41<br>3,088.18 | 1,301.64<br>41.11<br>12,630.66 | 76.02 | 94.63 |
 | Strata | — | — | — | — | — | — | — |
 | [PolyStrata](reports/extended.md#thor-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 311.64<br>45.65<br>16,663.21 | 1,444.08<br>47.67<br>2,860.93 | 1,457.82<br>47.72<br>11,286.79 | 85.27 | 109.27 |
 | Basalt | — | — | — | — | — | — | — |

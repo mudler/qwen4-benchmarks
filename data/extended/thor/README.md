@@ -51,3 +51,15 @@ The same prompt caused a loop on GB10, although the full text hashes differ.
 Ollama on both devices reported 128 generated tokens for the response and each stream contained 128 nonempty pieces.
 Retokenizing the complete text returned 127 tokens in both cases.
 The report excludes rates for that scenario.
+
+## Q8_0
+
+We used [the same two shards as GB10](../gb10/README.md#q8_0).
+A separate single-slot stock launch before the measurements confirmed 42 of 42 layers on the GPU, a CUDA model buffer of 35,063.03 MiB, flash attention and a microbatch of 2,048.
+
+LocalAI ran first. Its logs reported 41 GPU layers and zero expert layers on the CPU for every slot count.
+Both servers shared a 32,768-token KV pool across slots. The LocalAI backend confirmed full prompt counts and 128 generated tokens for every request.
+The response hashes matched on one of nine single-stream prompts, two of 12 at four streams and two of 24 at eight.
+
+Ollama offloaded 42 of 42 layers. It used a batch and microbatch of 2,048 and separate 32,768-token KV caches.
+All 60 requests reported zero cache hits and 128 generated tokens. The 16,384-token case used a fresh process.

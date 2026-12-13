@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="352" viewBox="0 0 1000 352" role="img">
+<title>Thor · Q8_0 · off · completions. Median tokens per second with minimum and maximum.</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#16293a" font-size="15">
+<text x="18" y="30" font-size="17" font-weight="bold">Thor · Q8_0 · off · completions</text>
+<text x="18" y="54" >512 input tokens · tokens/s · higher is faster · bars show medians, lines show the full range</text>
+<text x="18" y="86" >Engine</text>
+<text x="238" y="86" text-anchor="end">Streams</text>
+<text x="18" y="116" >LocalAI</text>
+<text x="238" y="116" text-anchor="end">1</text>
+<text x="18" y="155" >llama.cpp</text>
+<text x="238" y="155" text-anchor="end">1</text>
+<text x="18" y="194" >LocalAI</text>
+<text x="238" y="194" text-anchor="end">4</text>
+<text x="18" y="233" >llama.cpp</text>
+<text x="238" y="233" text-anchor="end">4</text>
+<text x="18" y="272" >LocalAI</text>
+<text x="238" y="272" text-anchor="end">8</text>
+<text x="18" y="311" >llama.cpp</text>
+<text x="238" y="311" text-anchor="end">8</text>
+<text x="266" y="86" font-weight="bold">Total throughput</text>
+<text x="605" y="116" text-anchor="end">37.83</text>
+<rect x="266" y="102" width="82.96" height="18" fill="#18559b"/>
+<path d="M348.88 111H349.06 M348.88 106v10 M349.06 106v10" stroke="white" stroke-width="4"/>
+<path d="M348.88 111H349.06 M348.88 106v10 M349.06 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="155" text-anchor="end">36.53</text>
+<rect x="266" y="141" width="80.12" height="18" fill="#864812"/>
+<path d="M345.82 150H346.46 M345.82 145v10 M346.46 145v10" stroke="white" stroke-width="4"/>
+<path d="M345.82 150H346.46 M345.82 145v10 M346.46 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="194" text-anchor="end">75.00</text>
+<rect x="266" y="180" width="164.46" height="18" fill="#18559b"/>
+<path d="M426.17 189H431.12 M426.17 184v10 M431.12 184v10" stroke="white" stroke-width="4"/>
+<path d="M426.17 189H431.12 M426.17 184v10 M431.12 184v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="233" text-anchor="end">73.14</text>
+<rect x="266" y="219" width="160.38" height="18" fill="#864812"/>
+<path d="M424.62 228H443.34 M424.62 223v10 M443.34 223v10" stroke="white" stroke-width="4"/>
+<path d="M424.62 228H443.34 M424.62 223v10 M443.34 223v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="272" text-anchor="end">93.20</text>
+<rect x="266" y="258" width="204.38" height="18" fill="#18559b"/>
+<path d="M469.63 267H493.00 M469.63 262v10 M493.00 262v10" stroke="white" stroke-width="4"/>
+<path d="M469.63 267H493.00 M469.63 262v10 M493.00 262v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="311" text-anchor="end">92.36</text>
+<rect x="266" y="297" width="202.54" height="18" fill="#864812"/>
+<path d="M463.28 306H481.87 M463.28 301v10 M481.87 301v10" stroke="white" stroke-width="4"/>
+<path d="M463.28 306H481.87 M463.28 301v10 M481.87 301v10" stroke="#142a3b" stroke-width="2"/>
+<text x="635" y="86" font-weight="bold">Decode per stream</text>
+<text x="974" y="116" text-anchor="end">44.79</text>
+<rect x="635" y="102" width="226.12" height="18" fill="#18559b"/>
+<path d="M860.58 111H862.00 M860.58 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
+<path d="M860.58 111H862.00 M860.58 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="155" text-anchor="end">42.99</text>
+<rect x="635" y="141" width="217.02" height="18" fill="#864812"/>
+<path d="M851.34 150H852.23 M851.34 145v10 M852.23 145v10" stroke="white" stroke-width="4"/>
+<path d="M851.34 150H852.23 M851.34 145v10 M852.23 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="194" text-anchor="end">24.36</text>
+<rect x="635" y="180" width="122.96" height="18" fill="#18559b"/>
+<path d="M757.51 189H762.74 M757.51 184v10 M762.74 184v10" stroke="white" stroke-width="4"/>
+<path d="M757.51 189H762.74 M757.51 184v10 M762.74 184v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="233" text-anchor="end">24.58</text>
+<rect x="635" y="219" width="124.09" height="18" fill="#864812"/>
+<path d="M757.57 228H772.64 M757.57 223v10 M772.64 223v10" stroke="white" stroke-width="4"/>
+<path d="M757.57 228H772.64 M757.57 223v10 M772.64 223v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="272" text-anchor="end">16.97</text>
+<rect x="635" y="258" width="85.66" height="18" fill="#18559b"/>
+<path d="M720.18 267H736.25 M720.18 262v10 M736.25 262v10" stroke="white" stroke-width="4"/>
+<path d="M720.18 267H736.25 M720.18 262v10 M736.25 262v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="311" text-anchor="end">16.41</text>
+<rect x="635" y="297" width="82.84" height="18" fill="#864812"/>
+<path d="M717.69 306H728.18 M717.69 301v10 M728.18 301v10" stroke="white" stroke-width="4"/>
+<path d="M717.69 306H728.18 M717.69 301v10 M728.18 301v10" stroke="#142a3b" stroke-width="2"/>
+</g></svg>

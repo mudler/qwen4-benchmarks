@@ -114,14 +114,18 @@ All three prompt lengths include this startup period. The P4 and P8 servers held
 This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
 Where available, the Basalt row repeats the separate native pack from the first table.
 
+[How the Basalt comparison changes on GB10](basalt.md#how-much-changes-on-gb10)
+
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,932.33<br>57.30<br>267.74 | 2,597.62<br>55.89<br>1,582.48 | 2,599.26<br>54.92<br>6,361.55 | 110.80 | 143.66 |
+| [LocalAI](#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,922.93<br>59.06<br>270.88 | 2,597.53<br>58.10<br>1,586.09 | 2,574.34<br>56.60<br>6,429.68 | 110.55 | 145.03 |
+| [Ollama](#gb10-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,878.66<br>55.08<br>279.83 | 2,550.54<br>53.88<br>1,620.72 | 2,547.84<br>52.97<br>6,472.67 | 116.53 | 147.18 |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](#gb10-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,178.72<br>66.41<br>258.26 | 2,892.86<br>65.18<br>1,435.97 | 2,877.87<br>64.74<br>5,713.40 | 119.99 | 154.63 |
 | [Basalt](#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
+
+[GB10 NVFP4-GGUF · 512-token chart](../charts/extended/gb10-nvfp4-gguf-overview.svg)
 
 ## Thor
 
@@ -146,9 +150,9 @@ PolyStrata filled its expert cache during the 512-token test. TTFT includes that
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](#thor-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 935.69<br>42.99<br>548.91 | 1,261.33<br>42.62<br>3,253.33 | 1,223.04<br>40.93<br>13,441.61 | 73.14 | 92.36 |
+| [LocalAI](#thor-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 942.28<br>44.79<br>547.87 | 1,266.36<br>44.21<br>3,244.19 | 1,224.34<br>42.83<br>13,431.25 | 75.00 | 93.20 |
+| [Ollama](#thor-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 932.06<br>42.58<br>555.49 | 1,331.49<br>42.41<br>3,088.18 | 1,301.64<br>41.11<br>12,630.66 | 76.02 | 94.63 |
 | Strata | — | — | — | — | — | — | — |
 | [PolyStrata](#thor-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 311.64<br>45.65<br>16,663.21 | 1,444.08<br>47.67<br>2,860.93 | 1,457.82<br>47.72<br>11,286.79 | 85.27 | 109.27 |
 | Basalt | — | — | — | — | — | — | — |
@@ -296,11 +300,13 @@ Equal token counts allow timing comparisons. These checks do not measure answer 
 | Device | Weights | Mode | 512 · P1 | 4,096 · P1 | 16,384 · P1 | 512 · P4 | 512 · P8 |
 |---|---|---|---:|---:|---:|---:|---:|
 | GB10 | APEX-I-Balanced-v2 | off | 3/3 | 3/3 | 3/3 | 0/12 | 3/24 |
+| GB10 | NVFP4-GGUF | off | 3/3 | 3/3 | 3/3 | 0/12 | 2/24 |
 | GB10 | Q8_0 | off | 3/3 | 3/3 | 3/3 | 1/12 | 4/24 |
 | RTX 5090 | APEX-I-Balanced-v2 | ple-ram | 3/3 | 3/3 | 3/3 | 3/12 | 3/24 |
 | RTX 5090 | NVFP4-GGUF | ple-ram | 3/3 | 3/3 | 3/3 | 0/12 | 2/24 |
 | RTX 5090 | Q8_0 | experts-ram | 3/3 | 3/3 | 3/3 | — | — |
 | Thor | APEX-I-Balanced-v2 | off | 1/3 | 0/3 | 0/3 | 0/12 | 2/24 |
+| Thor | Q8_0 | off | 1/3 | 0/3 | 0/3 | 2/12 | 2/24 |
 
 **RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.
 The [concurrent LocalAI API tests](../harness/extended/rtx5090/frontend/README.md) ran separately with no other GPU client observed.
@@ -339,6 +345,10 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | GB10 | [PolyStrata](#gb10-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | GB10 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | GB10 | [Basalt](#gb10-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
+| GB10 | [LocalAI](#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF | off | completions | 5/5 |
+| GB10 | [llama.cpp](#gb10-nvfp4-gguf-off-completions) | NVFP4-GGUF | off | completions | 5/5 |
+| GB10 | [Ollama](#gb10-nvfp4-gguf-off-generate) | NVFP4-GGUF | off | generate | 5/5 |
+| GB10 | [PolyStrata](#gb10-nvfp4-gguf-off-native) | NVFP4-GGUF | off | native | 5/5 |
 | GB10 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [llama.cpp](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
@@ -373,6 +383,9 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | Thor | [Ollama](#thor-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
 | Thor | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
+| Thor | [LocalAI](#thor-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
+| Thor | [llama.cpp](#thor-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
+| Thor | [Ollama](#thor-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
 | Thor | [PolyStrata](#thor-q8-0-off-native) | Q8_0 | off | native | 5/5 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
@@ -484,6 +497,59 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for GB10 · NVFP4 · off · native](../charts/extended/gb10-nvfp4-off-native.svg)
 
 [Throughput and per-stream decode rates for GB10 · NVFP4 · off · native](../charts/extended/gb10-nvfp4-off-native-streams.svg)
+
+<a name="gb10-nvfp4-gguf-off-completions"></a>
+
+## GB10 · NVFP4-GGUF · off · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 1,922.93 | 270.88 | 16.93 | 59.06 | 52.70 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 1,932.33 | 267.74 | 17.45 | 57.30 | 51.52 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 2,597.53 | 1,586.09 | 17.21 | 58.10 | 33.91 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 2,597.62 | 1,582.48 | 17.89 | 55.89 | 33.20 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 2,574.34 | 6,429.68 | 17.67 | 56.60 | 14.76 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 2,599.26 | 6,361.55 | 18.21 | 54.92 | 14.76 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 724.86 | 959.28 | 29.04 | 34.44 | 110.55 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 650.44 | 939.96 | 29.08 | 34.40 | 110.80 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 329.94 | 1,804.27 | 41.04 | 24.37 | 145.03 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 326.65 | 1,818.12 | 41.44 | 24.13 | 143.66 |
+
+[Prefill and decode rates for GB10 · NVFP4-GGUF · off · completions](../charts/extended/gb10-nvfp4-gguf-off-completions.svg)
+
+[Throughput and per-stream decode rates for GB10 · NVFP4-GGUF · off · completions](../charts/extended/gb10-nvfp4-gguf-off-completions-streams.svg)
+
+<a name="gb10-nvfp4-gguf-off-generate"></a>
+
+## GB10 · NVFP4-GGUF · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 1,878.66 | 279.83 | 18.16 | 55.08 | 49.51 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 2,550.54 | 1,620.72 | 18.56 | 53.88 | 32.17 |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 2,547.84 | 6,472.67 | 18.88 | 52.97 | 14.41 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 594.90 | 872.79 | 27.71 | 36.09 | 116.53 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 300.90 | 1,815.66 | 40.14 | 24.92 | 147.18 |
+
+[Prefill and decode rates for GB10 · NVFP4-GGUF · off · generate](../charts/extended/gb10-nvfp4-gguf-off-generate.svg)
+
+[Throughput and per-stream decode rates for GB10 · NVFP4-GGUF · off · generate](../charts/extended/gb10-nvfp4-gguf-off-generate-streams.svg)
+
+<a name="gb10-nvfp4-gguf-off-native"></a>
+
+## GB10 · NVFP4-GGUF · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 2,178.72 | 258.26 | 15.06 | 66.41 | 58.99 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 2,892.86 | 1,435.97 | 15.34 | 65.18 | 37.81 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 2,877.87 | 5,713.40 | 15.45 | 64.74 | 16.68 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 2,209.28 | 615.17 | 28.75 | 34.82 | 119.99 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 2,176.87 | 1,137.54 | 43.19 | 23.17 | 154.63 |
+
+[Prefill and decode rates for GB10 · NVFP4-GGUF · off · native](../charts/extended/gb10-nvfp4-gguf-off-native.svg)
+
+[Throughput and per-stream decode rates for GB10 · NVFP4-GGUF · off · native](../charts/extended/gb10-nvfp4-gguf-off-native-streams.svg)
 
 <a name="gb10-q8-0-off-completions"></a>
 
@@ -881,6 +947,43 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native.svg)
 
 [Throughput and per-stream decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native-streams.svg)
+
+<a name="thor-q8-0-off-completions"></a>
+
+## Thor · Q8_0 · off · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 942.28 | 547.87 | 22.32 | 44.79 | 37.83 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 935.69 | 548.91 | 23.26 | 42.99 | 36.53 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 1,266.36 | 3,244.19 | 22.62 | 44.21 | 20.94 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,261.33 | 3,253.33 | 23.46 | 42.62 | 20.53 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 1,224.34 | 13,431.25 | 23.35 | 42.83 | 7.80 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 1,223.04 | 13,441.61 | 24.43 | 40.93 | 7.74 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 407.38 | 1,754.16 | 41.05 | 24.36 | 75.00 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 331.43 | 1,812.29 | 40.68 | 24.58 | 73.14 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 195.56 | 3,459.90 | 58.93 | 16.97 | 93.20 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 193.56 | 3,485.51 | 60.94 | 16.41 | 92.36 |
+
+[Prefill and decode rates for Thor · Q8_0 · off · completions](../charts/extended/thor-q8-0-off-completions.svg)
+
+[Throughput and per-stream decode rates for Thor · Q8_0 · off · completions](../charts/extended/thor-q8-0-off-completions-streams.svg)
+
+<a name="thor-q8-0-off-generate"></a>
+
+## Thor · Q8_0 · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 932.06 | 555.49 | 23.49 | 42.58 | 36.14 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 1,331.49 | 3,088.18 | 23.58 | 42.41 | 21.01 |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 1,301.64 | 12,630.66 | 24.33 | 41.11 | 8.14 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 322.72 | 1,598.44 | 40.48 | 24.71 | 76.02 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 160.55 | 3,323.94 | 59.09 | 16.93 | 94.63 |
+
+[Prefill and decode rates for Thor · Q8_0 · off · generate](../charts/extended/thor-q8-0-off-generate.svg)
+
+[Throughput and per-stream decode rates for Thor · Q8_0 · off · generate](../charts/extended/thor-q8-0-off-generate-streams.svg)
 
 <a name="thor-q8-0-off-native"></a>
 

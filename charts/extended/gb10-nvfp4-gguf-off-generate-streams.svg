@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="235" viewBox="0 0 1000 235" role="img">
+<title>GB10 · NVFP4-GGUF · off · generate. Median tokens per second with minimum and maximum.</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#16293a" font-size="15">
+<text x="18" y="30" font-size="17" font-weight="bold">GB10 · NVFP4-GGUF · off · generate</text>
+<text x="18" y="54" >512 input tokens · tokens/s · higher is faster · bars show medians, lines show the full range</text>
+<text x="18" y="86" >Engine</text>
+<text x="238" y="86" text-anchor="end">Streams</text>
+<text x="18" y="116" >Ollama</text>
+<text x="238" y="116" text-anchor="end">1</text>
+<text x="18" y="155" >Ollama</text>
+<text x="238" y="155" text-anchor="end">4</text>
+<text x="18" y="194" >Ollama</text>
+<text x="238" y="194" text-anchor="end">8</text>
+<text x="266" y="86" font-weight="bold">Total throughput</text>
+<text x="605" y="116" text-anchor="end">49.51</text>
+<rect x="266" y="102" width="73.66" height="18" fill="#764bb4"/>
+<path d="M339.61 111H339.74 M339.61 106v10 M339.74 106v10" stroke="white" stroke-width="4"/>
+<path d="M339.61 111H339.74 M339.61 106v10 M339.74 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="155" text-anchor="end">116.53</text>
+<rect x="266" y="141" width="173.39" height="18" fill="#764bb4"/>
+<path d="M436.56 150H442.86 M436.56 145v10 M442.86 145v10" stroke="white" stroke-width="4"/>
+<path d="M436.56 150H442.86 M436.56 145v10 M442.86 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="194" text-anchor="end">147.18</text>
+<rect x="266" y="180" width="218.99" height="18" fill="#764bb4"/>
+<path d="M482.68 189H493.00 M482.68 184v10 M493.00 184v10" stroke="white" stroke-width="4"/>
+<path d="M482.68 189H493.00 M482.68 184v10 M493.00 184v10" stroke="#142a3b" stroke-width="2"/>
+<text x="635" y="86" font-weight="bold">Decode per stream</text>
+<text x="974" y="116" text-anchor="end">55.08</text>
+<rect x="635" y="102" width="225.93" height="18" fill="#764bb4"/>
+<path d="M860.78 111H862.00 M860.78 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
+<path d="M860.78 111H862.00 M860.78 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="155" text-anchor="end">36.09</text>
+<rect x="635" y="141" width="148.05" height="18" fill="#764bb4"/>
+<path d="M780.55 150H786.26 M780.55 145v10 M786.26 145v10" stroke="white" stroke-width="4"/>
+<path d="M780.55 150H786.26 M780.55 145v10 M786.26 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="194" text-anchor="end">24.92</text>
+<rect x="635" y="180" width="102.21" height="18" fill="#764bb4"/>
+<path d="M735.34 189H741.85 M735.34 184v10 M741.85 184v10" stroke="white" stroke-width="4"/>
+<path d="M735.34 189H741.85 M735.34 184v10 M741.85 184v10" stroke="#142a3b" stroke-width="2"/>
+</g></svg>
