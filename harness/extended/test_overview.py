@@ -49,6 +49,9 @@ class OverviewTest(unittest.TestCase):
         self.assertNotIn("40.00", "".join(lines))
         rendered = "\n".join(overview(self.groups, name, fmt, "reports/extended.md", paged=True))
         self.assertIn("(reports/paged.md)", rendered)
+        self.assertIn("(reports/basalt.md)", rendered)
+        detailed = "\n".join(overview(self.groups, name, fmt))
+        self.assertIn("(basalt.md)", detailed)
         self.assertIn("### Thor NVFP4-GGUF", rendered)
         self.assertNotIn("memory-placement-with-nvfp4", rendered)
 

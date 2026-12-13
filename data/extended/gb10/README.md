@@ -95,3 +95,6 @@ The concurrent measurements compare request rates for the same prompts and outpu
 The first Q8_0 Ollama process stopped at the job time limit during the 4,096-token case.
 The [six completed requests](q8/ollama/interrupted.jsonl) remain available for diagnosis.
 The report uses a new process that completed both the 512-token and 4,096-token series with one stream.
+We restarted Ollama separately for the 16,384-token case and for each concurrent series.
+All 60 primary requests reported zero cache hits and 128 generated tokens.
+The engine logs confirm 42 of 42 layers on the GPU, a batch and microbatch of 2,048 and a separate 32,768-token cache per slot.

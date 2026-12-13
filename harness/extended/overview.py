@@ -73,6 +73,7 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
     lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
                         for device in DEVICES.values())
              + (f" · [**35-cell paged serving**]({report.replace('extended.md', 'paged.md') or 'paged.md'})" if paged else "")
+             + f" · [**Where Basalt gained time**]({report.replace('extended.md', 'basalt.md') or 'basalt.md'})"
              + f" · [**CUDA patch decisions**]({report}#cuda-patch-decisions)"
              + f" · [Comparison limits]({report}#limits-on-comparisons)"
              + f" · [Technical appendix]({report}#technical-appendix)", "",
@@ -102,7 +103,8 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
                           "Where available, the Basalt row repeats the separate native pack from the first table.", ""]
                 if device == "rtx5090":
                     prefix = "../" if not report else ""
-                    lines += ["Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.",
+                    lines += [f"[Why Basalt and LocalAI differ on long prompts and at eight streams]({prefix}reports/basalt.md)", "",
+                              "Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.",
                               "PolyStrata prefill ranged from 2,144 to 7,805 tokens/s at 512 tokens with one stream.",
                               "Stock and patched llama.cpp both selected FP4 matrix multiplication during prefill. "
                               "After the first token, the single-stream traces showed matrix-vector kernels with Q8_1 activations.",

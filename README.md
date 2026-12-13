@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B serving benchmarks
 
-[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**35-cell paged serving**](reports/paged.md) · [**CUDA patch decisions**](reports/extended.md#cuda-patch-decisions) · [Comparison limits](reports/extended.md#limits-on-comparisons) · [Technical appendix](reports/extended.md#technical-appendix)
+[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**35-cell paged serving**](reports/paged.md) · [**Where Basalt gained time**](reports/basalt.md) · [**CUDA patch decisions**](reports/extended.md#cuda-patch-decisions) · [Comparison limits](reports/extended.md#limits-on-comparisons) · [Technical appendix](reports/extended.md#technical-appendix)
 
 Each stream requests 128 output tokens. The tables show medians across three bursts after warmup.
 Compare runs with the same weights, interface and memory placement. Native engines receive token IDs directly.
@@ -55,6 +55,8 @@ See the [placement tests](reports/extended.md#rtx-5090-memory-placement-with-q8_
 This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
 Where available, the Basalt row repeats the separate native pack from the first table.
 
+[Why Basalt and LocalAI differ on long prompts and at eight streams](reports/basalt.md)
+
 Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.
 PolyStrata prefill ranged from 2,144 to 7,805 tokens/s at 512 tokens with one stream.
 Stock and patched llama.cpp both selected FP4 matrix multiplication during prefill. After the first token, the single-stream traces showed matrix-vector kernels with Q8_1 activations.
@@ -100,7 +102,7 @@ All three prompt lengths include this startup period. The P4 and P8 servers held
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,468.22<br>51.58<br>351.07 | 2,248.97<br>51.25<br>1,826.64 | 2,255.33<br>50.11<br>7,326.35 | 94.86 | 124.06 |
 | [LocalAI](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
-| [Ollama](reports/extended.md#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | — | — | — |
+| [Ollama](reports/extended.md#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | 2,211.04<br>49.82<br>7,446.30 | 93.44 | 121.36 |
 | Strata | — | — | — | — | — | — | — |
 | [PolyStrata](reports/extended.md#gb10-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,133.50<br>41.94<br>468.09 | 1,609.11<br>43.24<br>2,668.49 | 1,441.80<br>43.21<br>12,395.91 | 92.51 | 119.70 |
 | Basalt | — | — | — | — | — | — | — |
