@@ -1,0 +1,7 @@
+arm,phase,nvfp4_mmq_q4,nvfp4_mmq_q8,nvfp4_mmvq,nvfp4_mmvq_moe
+stock,startup,0,0,284,78
+stock,through_first_token,178,0,142,39
+stock,after_first_token,0,0,284,0
+patched,startup,178,0,287,78
+patched,through_first_token,178,0,142,39
+patched,after_first_token,0,0,284,0

@@ -50,11 +50,35 @@ See the [placement tests](reports/extended.md#rtx-5090-memory-placement-with-q8_
 
 [RTX 5090 Q8_0 · 512-token chart](charts/extended/rtx5090-q8-0-overview.svg) · [Patched standalone llama.cpp and other placements](reports/extended.md#rtx-5090-memory-placement-with-q8_0)
 
+### RTX 5090 NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.
+PolyStrata prefill ranged from 2,144 to 7,805 tokens/s at 512 tokens with one stream.
+Stock and patched llama.cpp both selected FP4 matrix multiplication during prefill. After the first token, the single-stream traces showed matrix-vector kernels with Q8_1 activations.
+See the [model layout and launch commands](harness/extended/rtx5090/nvfp4/README.md).
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](reports/extended.md#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,752.88<br>199.98<br>83.73 | 14,062.22<br>195.24<br>327.78 | 15,430.90<br>189.88<br>1,170.16 | 406.39 | 501.95 |
+| [LocalAI](reports/extended.md#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,946.61<br>217.76<br>82.14 | 14,180.37<br>209.26<br>326.41 | 15,561.72<br>207.78<br>1,160.28 | 436.66 | 591.16 |
+| [Ollama](reports/extended.md#rtx5090-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,406.39<br>164.70<br>370.48 | 1,867.16<br>157.45<br>2,206.26 | 2,291.43<br>155.25<br>7,183.51 | 185.53 | 383.13 |
+| Strata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#rtx5090-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,664.67<br>232.69<br>69.93 | 14,654.74<br>228.23<br>282.67 | 14,631.18<br>227.68<br>1,121.36 | 407.74 | 606.13 |
+| [Basalt](reports/extended.md#rtx5090-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 8,037.68<br>332.38<br>68.32 | excluded | 39,651.50<br>319.61<br>420.42 | 606.20 | 819.71 |
+
+[RTX 5090 NVFP4-GGUF · 512-token chart](charts/extended/rtx5090-nvfp4-gguf-overview.svg)
+
 ## GB10
 
 The CPU and GPU share 128 GB of memory.
 
 ### GB10 APEX and native packs
+
+PolyStrata expanded its expert cache from 75 to 5,497 entries during the one-stream series.
+The prompt lengths therefore reflect different cache conditions. Both concurrent runs held all 10,240 experts.
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -62,12 +86,15 @@ The CPU and GPU share 128 GB of memory.
 | [LocalAI](reports/extended.md#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,653.69<br>62.22<br>315.51 | 2,311.83<br>61.17<br>1,781.18 | 2,304.31<br>59.76<br>7,169.76 | 108.87 | 139.27 |
 | [Ollama](reports/extended.md#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | 2,257.14<br>54.98<br>7,297.36 | 111.35 | 136.49 |
 | [Strata](reports/extended.md#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#gb10-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,111.59<br>35.51<br>502.01 | 1,737.43<br>40.41<br>2,513.91 | 1,731.63<br>45.81<br>10,387.93 | 101.37 | 139.58 |
 | [Basalt](reports/extended.md#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 [GB10 APEX and native packs · 512-token chart](charts/extended/gb10-apex-i-balanced-v2-overview.svg)
 
 ### GB10 Q8_0
+
+PolyStrata expanded its expert cache from 3,143 to 5,765 entries during the one-stream series.
+All three prompt lengths include this startup period. The P4 and P8 servers held all 10,240 experts.
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -75,10 +102,24 @@ The CPU and GPU share 128 GB of memory.
 | [LocalAI](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
 | [Ollama](reports/extended.md#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | — | — | — |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#gb10-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,133.50<br>41.94<br>468.09 | 1,609.11<br>43.24<br>2,668.49 | 1,441.80<br>43.21<br>12,395.91 | 92.51 | 119.70 |
 | Basalt | — | — | — | — | — | — | — |
 
 [GB10 Q8_0 · 512-token chart](charts/extended/gb10-q8-0-overview.svg)
+
+### GB10 NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| PolyStrata | — | — | — | — | — | — | — |
+| [Basalt](reports/extended.md#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 ## Thor
 
@@ -90,7 +131,7 @@ Strata reads its embedding table from disk. The Basalt release does not support 
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](reports/extended.md#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.48<br>49.30<br>567.43 | 1,168.96<br>48.59<br>3,510.69 | 1,136.27<br>47.03<br>14,458.31 | 82.31 | 96.35 |
 | [LocalAI](reports/extended.md#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.79<br>51.99<br>568.45 | 1,176.03<br>51.14<br>3,492.28 | 1,135.91<br>49.12<br>14,471.37 | 80.02 | 95.19 |
-| Ollama | — | — | — | — | — | — | — |
+| [Ollama](reports/extended.md#thor-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 902.66<br>49.47<br>573.73 | excluded | 1,205.03<br>46.62<br>13,641.36 | 85.03 | 101.95 |
 | [Strata](reports/extended.md#thor-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 828.61<br>42.27<br>619.34 | 905.17<br>41.62<br>4,529.43 | 895.67<br>41.68<br>18,306.86 | 54.89 | 57.39 |
 | [PolyStrata](reports/extended.md#thor-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,033.72<br>53.28<br>522.57 | 1,237.39<br>52.45<br>3,335.05 | 1,213.08<br>52.64<br>13,529.12 | 84.19 | 104.12 |
 | Basalt | — | — | — | — | — | — | — |
@@ -111,6 +152,20 @@ PolyStrata filled its expert cache during the 512-token test. TTFT includes that
 | Basalt | — | — | — | — | — | — | — |
 
 [Thor Q8_0 · 512-token chart](charts/extended/thor-q8-0-overview.svg)
+
+### Thor NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| PolyStrata | — | — | — | — | — | — | — |
+| Basalt | — | — | — | — | — | — | — |
 
 [Full report](reports/extended.md) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
 

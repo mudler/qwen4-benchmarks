@@ -128,7 +128,7 @@ def exclusions(requests, name):
             note = "115 consecutive zero digits"
             if row["device"] == "rtx5090":
                 note += ", also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl)"
-        if row["engine"] == "ollama" and row["device"] == "gb10" and row["weights"] == APEX and row["prompt_tokens"] == 4096:
+        if row["engine"] == "ollama" and row["device"] in ("gb10", "thor") and row["weights"] == APEX and row["prompt_tokens"] == 4096:
             note = "Repeated numeric pattern in a filename"
         lines.append(f'| {name(row["device"])} | {name(row["engine"])} | {row["weights"]} | {row["mode"]} | '
                      f'{row["prompt_tokens"]:,} | {row["concurrency"]} | {row["rep"]} | {row["request"]} | {note} |')

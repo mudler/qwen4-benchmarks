@@ -1,0 +1,10 @@
+{"name": "nv-localai-p1", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "nv-localai-p4", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "nv-localai-p8", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "nv-patched-p1", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}
+{"name": "nv-patched-p4", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}
+{"name": "nv-patched-p8", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.482}
+{"name": "nv-poly", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "nv-stock-p1", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}
+{"name": "nv-stock-p4", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}
+{"name": "nv-stock-p8", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}

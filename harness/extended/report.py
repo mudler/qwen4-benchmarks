@@ -8,7 +8,7 @@ from pathlib import Path
 
 from findings import APEX, exclusions, highlights, parity, patch_decisions, slug
 from summary import summarize
-from overview import DEVICES, Q8, baseline, detail_anchor, families, overview
+from overview import DEVICES, NV, baseline, detail_anchor, families, overview
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
          "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
@@ -49,7 +49,8 @@ def chart(title, rows, scaling=False, comparison=False):
         label(18, y, name(row["engine"]))
         value = row["concurrency"] if scaling else f'{row["prompt_tokens"]:,}'
         if comparison:
-            value = row["weights"].split("-")[0].split("+")[0]
+            value = {APEX: "APEX", NV: "NVFP4 GGUF", "NVFP4": "NVFP4 pack"}.get(
+                row["weights"], row["weights"].split("+")[0])
         label(238, y, value, 'text-anchor="end"')
     columns = [("prefill_tps", 266, "Prefill"), ("decode_tps", 635, "Decode")]
     if scaling:
@@ -102,7 +103,7 @@ def generate(files, root):
         for weights in families(groups):
             sample = [cells[512, 1] for _, _, cells in baseline(groups, device, weights)
                       if cells.get((512, 1), {}).get("decode_tps")]
-            if sample:
+            if sample and (weights != NV or any(r["weights"] == NV for r in sample)):
                 path = charts / f"{slug(device, weights)}-overview.svg"
                 path.write_text(chart(f"{title} · 512 tokens · HTTP and native interfaces differ",
                                       sample, comparison=True))

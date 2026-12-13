@@ -100,6 +100,13 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
             if weights == NV:
                 lines += ["This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.",
                           "Where available, the Basalt row repeats the separate native pack from the first table.", ""]
+                if device == "rtx5090":
+                    prefix = "../" if not report else ""
+                    lines += ["Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.",
+                              "PolyStrata prefill ranged from 2,144 to 7,805 tokens/s at 512 tokens with one stream.",
+                              "Stock and patched llama.cpp both selected FP4 matrix multiplication during prefill. "
+                              "After the first token, the single-stream traces showed matrix-vector kernels with Q8_1 activations.",
+                              f"See the [model layout and launch commands]({prefix}harness/extended/rtx5090/nvfp4/README.md).", ""]
             elif device == "rtx5090":
                 if weights == APEX:
                     lines += ["Stock llama.cpp and LocalAI keep the per-layer embedding table (PLE) in host RAM and all experts on the GPU.",
@@ -109,12 +116,19 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
                     lines += ["Stock llama.cpp and LocalAI run nine expert layers on the CPU and read the PLE on demand.",
                               "CPU contention differed across runs. Ollama read from storage. PolyStrata cached some experts on the GPU.",
                               f"See the [placement tests]({report}#rtx-5090-memory-placement-with-q8_0) before comparing speeds.", ""]
+            if device == "gb10" and weights == APEX:
+                lines += ["PolyStrata expanded its expert cache from 75 to 5,497 entries during the one-stream series.",
+                          "The prompt lengths therefore reflect different cache conditions. Both concurrent runs held all 10,240 experts.", ""]
+            if device == "gb10" and weights == Q8:
+                lines += ["PolyStrata expanded its expert cache from 3,143 to 5,765 entries during the one-stream series.",
+                          "All three prompt lengths include this startup period. The P4 and P8 servers held all 10,240 experts.", ""]
             if device == "thor" and weights == Q8:
                 lines += ["PolyStrata filled its expert cache during the 512-token test. TTFT includes that work.", ""]
             series = list(baseline(groups, device, weights))
             lines += table(series, name, fmt, report, invalid)
             links = []
-            if any(cells.get((512, 1), {}).get("decode_tps") for _, _, cells in series):
+            if any(cells.get((512, 1), {}).get("decode_tps") for _, key, cells in series
+                   if weights != NV or key[1] == NV):
                 prefix = "../" if not report else ""
                 links.append(f"[{title} {family} · 512-token chart]({prefix}charts/extended/{slug(device, weights)}-overview.svg)")
             if device == "rtx5090" and weights != NV:

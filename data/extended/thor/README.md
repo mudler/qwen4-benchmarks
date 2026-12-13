@@ -39,3 +39,15 @@ The API omitted cache counts. The model configuration disabled prompt reuse.
 The default stock logs omit the effective microbatch size.
 Only one of nine single-stream outputs matched across the two servers.
 None of 12 matched at four streams, and two of 24 matched at eight.
+
+A separate verbose stock launch at one slot reported 42 of 42 layers on the GPU, a CUDA model buffer of 24,042.35 MiB, flash attention and a microbatch of 2,048.
+The diagnostic ran after the measurements.
+
+Ollama 0.40.21 used the [GB10 Arm64 binary](../gb10/README.md#ollama).
+It reported 42 of 42 layers on the GPU, separate KV caches with 32,768 tokens per stream and a batch and microbatch of 2,048.
+All prompts reported zero cache hits. The 16,384-token requests used a fresh process.
+At 4,096 tokens, the second measured response repeated a numeric filename pattern.
+The same prompt caused a loop on GB10, although the full text hashes differ.
+Ollama on both devices reported 128 generated tokens for the response and each stream contained 128 nonempty pieces.
+Retokenizing the complete text returned 127 tokens in both cases.
+The report excludes rates for that scenario.

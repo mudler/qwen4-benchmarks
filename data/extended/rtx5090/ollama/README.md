@@ -35,3 +35,19 @@ The [Linux counters](q8/counters.csv) cover the server and its runner.
 Each measured burst read between 31.6 and 476.8 MiB from storage.
 The last column reports the total swap allocation in KiB at the end of each burst.
 It does not measure swap traffic. The counters cannot distinguish embedding reads from other storage activity.
+
+## Mixed NVFP4 GGUF
+
+Ollama imported the [same file](../../../../harness/extended/rtx5090/nvfp4/README.md) as the other GGUF runs.
+The runner reported 41 of 41 layers on the GPU and a CUDA model buffer of 20,829.69 MiB.
+It read the 10,986 MiB embedding table on demand.
+The [storage counters](nv/counters.csv) show reads during every measured burst.
+The 16,384-token single-stream process and the four-stream process also had swap allocations.
+The time to first token was higher with four streams than with eight in these separate processes.
+The measurements cannot isolate the effect of concurrency from memory and storage conditions.
+
+The [contention log](nv/contention.jsonl) covers two launcher invocations.
+After the one-stream 512 and 4,096 tests finished, the launcher waited for 85 GiB of free host memory between servers.
+The host had 24 GiB. We stopped the idle launcher (exit 143), set that threshold to 17 GiB and resumed with the three remaining processes.
+The second invocation exited successfully. Neither monitor saw a competing GPU client.
+No measured request crossed the restart. All 60 requests, including warmups, reported zero cached tokens and returned 128 tokens.

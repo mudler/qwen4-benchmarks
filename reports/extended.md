@@ -50,11 +50,35 @@ See the [placement tests](#rtx-5090-memory-placement-with-q8_0) before comparing
 
 [RTX 5090 Q8_0 · 512-token chart](../charts/extended/rtx5090-q8-0-overview.svg) · [Patched standalone llama.cpp and other placements](#rtx-5090-memory-placement-with-q8_0)
 
+### RTX 5090 NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+Stock llama.cpp and LocalAI keep the embedding table in host memory. Ollama reads it on demand.
+PolyStrata prefill ranged from 2,144 to 7,805 tokens/s at 512 tokens with one stream.
+Stock and patched llama.cpp both selected FP4 matrix multiplication during prefill. After the first token, the single-stream traces showed matrix-vector kernels with Q8_1 activations.
+See the [model layout and launch commands](../harness/extended/rtx5090/nvfp4/README.md).
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,752.88<br>199.98<br>83.73 | 14,062.22<br>195.24<br>327.78 | 15,430.90<br>189.88<br>1,170.16 | 406.39 | 501.95 |
+| [LocalAI](#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,946.61<br>217.76<br>82.14 | 14,180.37<br>209.26<br>326.41 | 15,561.72<br>207.78<br>1,160.28 | 436.66 | 591.16 |
+| [Ollama](#rtx5090-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,406.39<br>164.70<br>370.48 | 1,867.16<br>157.45<br>2,206.26 | 2,291.43<br>155.25<br>7,183.51 | 185.53 | 383.13 |
+| Strata | — | — | — | — | — | — | — |
+| [PolyStrata](#rtx5090-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,664.67<br>232.69<br>69.93 | 14,654.74<br>228.23<br>282.67 | 14,631.18<br>227.68<br>1,121.36 | 407.74 | 606.13 |
+| [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 8,037.68<br>332.38<br>68.32 | excluded | 39,651.50<br>319.61<br>420.42 | 606.20 | 819.71 |
+
+[RTX 5090 NVFP4-GGUF · 512-token chart](../charts/extended/rtx5090-nvfp4-gguf-overview.svg)
+
 ## GB10
 
 The CPU and GPU share 128 GB of memory.
 
 ### GB10 APEX and native packs
+
+PolyStrata expanded its expert cache from 75 to 5,497 entries during the one-stream series.
+The prompt lengths therefore reflect different cache conditions. Both concurrent runs held all 10,240 experts.
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -62,12 +86,15 @@ The CPU and GPU share 128 GB of memory.
 | [LocalAI](#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,653.69<br>62.22<br>315.51 | 2,311.83<br>61.17<br>1,781.18 | 2,304.31<br>59.76<br>7,169.76 | 108.87 | 139.27 |
 | [Ollama](#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | 2,257.14<br>54.98<br>7,297.36 | 111.35 | 136.49 |
 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](#gb10-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,111.59<br>35.51<br>502.01 | 1,737.43<br>40.41<br>2,513.91 | 1,731.63<br>45.81<br>10,387.93 | 101.37 | 139.58 |
 | [Basalt](#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 [GB10 APEX and native packs · 512-token chart](../charts/extended/gb10-apex-i-balanced-v2-overview.svg)
 
 ### GB10 Q8_0
+
+PolyStrata expanded its expert cache from 3,143 to 5,765 entries during the one-stream series.
+All three prompt lengths include this startup period. The P4 and P8 servers held all 10,240 experts.
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -75,10 +102,24 @@ The CPU and GPU share 128 GB of memory.
 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
 | [Ollama](#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | — | — | — |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](#gb10-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,133.50<br>41.94<br>468.09 | 1,609.11<br>43.24<br>2,668.49 | 1,441.80<br>43.21<br>12,395.91 | 92.51 | 119.70 |
 | Basalt | — | — | — | — | — | — | — |
 
 [GB10 Q8_0 · 512-token chart](../charts/extended/gb10-q8-0-overview.svg)
+
+### GB10 NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| PolyStrata | — | — | — | — | — | — | — |
+| [Basalt](#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 ## Thor
 
@@ -90,7 +131,7 @@ Strata reads its embedding table from disk. The Basalt release does not support 
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.48<br>49.30<br>567.43 | 1,168.96<br>48.59<br>3,510.69 | 1,136.27<br>47.03<br>14,458.31 | 82.31 | 96.35 |
 | [LocalAI](#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.79<br>51.99<br>568.45 | 1,176.03<br>51.14<br>3,492.28 | 1,135.91<br>49.12<br>14,471.37 | 80.02 | 95.19 |
-| Ollama | — | — | — | — | — | — | — |
+| [Ollama](#thor-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 902.66<br>49.47<br>573.73 | excluded | 1,205.03<br>46.62<br>13,641.36 | 85.03 | 101.95 |
 | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 828.61<br>42.27<br>619.34 | 905.17<br>41.62<br>4,529.43 | 895.67<br>41.68<br>18,306.86 | 54.89 | 57.39 |
 | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,033.72<br>53.28<br>522.57 | 1,237.39<br>52.45<br>3,335.05 | 1,213.08<br>52.64<br>13,529.12 | 84.19 | 104.12 |
 | Basalt | — | — | — | — | — | — | — |
@@ -111,6 +152,20 @@ PolyStrata filled its expert cache during the 512-token test. TTFT includes that
 | Basalt | — | — | — | — | — | — | — |
 
 [Thor Q8_0 · 512-token chart](../charts/extended/thor-q8-0-overview.svg)
+
+### Thor NVFP4-GGUF
+
+This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.
+Where available, the Basalt row repeats the separate native pack from the first table.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| PolyStrata | — | — | — | — | — | — | — |
+| Basalt | — | — | — | — | — | — | — |
 
 ## CUDA patch decisions
 
@@ -230,6 +285,7 @@ Request indices start at zero.
 | RTX 5090 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl) |
 | RTX 5090 | PolyStrata | Q8_0 | off | 512 | 8 | 3 | 5 | A 16-token pattern repeats across 48 tokens |
 | GB10 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits |
+| Thor | Ollama | APEX-I-Balanced-v2 | off | 4,096 | 1 | 2 | 0 | Repeated numeric pattern in a filename |
 
 **Output text can differ even with one stream.** Each entry counts identical SHA-256 hashes of the response text from stock llama.cpp and the LocalAI HTTP API.
 We pair the same prompts by burst and request index. A dash means the two servers lack a complete, valid pair of runs.
@@ -240,6 +296,7 @@ Equal token counts allow timing comparisons. These checks do not measure answer 
 | GB10 | APEX-I-Balanced-v2 | off | 3/3 | 3/3 | 3/3 | 0/12 | 3/24 |
 | GB10 | Q8_0 | off | 3/3 | 3/3 | 3/3 | 1/12 | 4/24 |
 | RTX 5090 | APEX-I-Balanced-v2 | ple-ram | 3/3 | 3/3 | 3/3 | 3/12 | 3/24 |
+| RTX 5090 | NVFP4-GGUF | ple-ram | 3/3 | 3/3 | 3/3 | 0/12 | 2/24 |
 | RTX 5090 | Q8_0 | experts-ram | 3/3 | 3/3 | 3/3 | — | — |
 | Thor | APEX-I-Balanced-v2 | off | 1/3 | 0/3 | 0/3 | 0/12 | 2/24 |
 
@@ -277,11 +334,13 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | GB10 | [LocalAI](#gb10-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | GB10 | [llama.cpp](#gb10-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
+| GB10 | [PolyStrata](#gb10-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | GB10 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | GB10 | [Basalt](#gb10-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
 | GB10 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [llama.cpp](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-q8-0-off-generate) | Q8_0 | off | generate | 2/2 |
+| GB10 | [PolyStrata](#gb10-q8-0-off-native) | Q8_0 | off | native | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-hc-completions) | APEX-I-Balanced-v2 | hc | completions | 3/3 |
@@ -295,6 +354,11 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream20-completions) | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
 | RTX 5090 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | RTX 5090 | [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
+| RTX 5090 | [Ollama](#rtx5090-nvfp4-gguf-off-generate) | NVFP4-GGUF | off | generate | 5/5 |
+| RTX 5090 | [PolyStrata](#rtx5090-nvfp4-gguf-off-native) | NVFP4-GGUF | off | native | 5/5 |
+| RTX 5090 | [LocalAI](#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF | ple-ram | completions | 5/5 |
+| RTX 5090 | [Patched llama.cpp](#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF | ple-ram | completions | 5/5 |
+| RTX 5090 | [llama.cpp](#rtx5090-nvfp4-gguf-ple-ram-completions) | NVFP4-GGUF | ple-ram | completions | 5/5 |
 | RTX 5090 | [LocalAI](#rtx5090-q8-0-experts-ram-completions-details) | Q8_0 | experts-ram | completions | 3/3 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-experts-ram-completions-details) | Q8_0 | experts-ram | completions | 5/5 |
 | RTX 5090 | [llama.cpp](#rtx5090-q8-0-experts-ram-completions-details) | Q8_0 | experts-ram | completions | 5/5 |
@@ -304,6 +368,7 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-stream24-completions) | Q8_0 | stream24 | completions | 1/1 |
 | Thor | [LocalAI](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | Thor | [llama.cpp](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
+| Thor | [Ollama](#thor-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
 | Thor | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | Thor | [PolyStrata](#thor-q8-0-off-native) | Q8_0 | off | native | 5/5 |
@@ -370,6 +435,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 [Throughput and per-stream decode rates for GB10 · APEX-I-Balanced-v2 · off · generate](../charts/extended/gb10-apex-i-balanced-v2-off-generate-streams.svg)
 
+<a name="gb10-apex-i-balanced-v2-off-native"></a>
+
+## GB10 · APEX-I-Balanced-v2 · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 1,111.59 | 502.01 | 28.16 | 35.51 | 31.30 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 1,737.43 | 2,513.91 | 24.74 | 40.41 | 22.63 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 1,731.63 | 10,387.93 | 21.83 | 45.81 | 9.70 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 1,893.63 | 714.31 | 34.24 | 29.24 | 101.37 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 1,967.34 | 1,257.04 | 47.87 | 20.90 | 139.58 |
+
+[Prefill and decode rates for GB10 · APEX-I-Balanced-v2 · off · native](../charts/extended/gb10-apex-i-balanced-v2-off-native.svg)
+
+[Throughput and per-stream decode rates for GB10 · APEX-I-Balanced-v2 · off · native](../charts/extended/gb10-apex-i-balanced-v2-off-native-streams.svg)
+
 <a name="gb10-balanced-ple-q8-0-off-native"></a>
 
 ## GB10 · Balanced+PLE-Q8_0 · off · native
@@ -433,6 +514,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Ollama | 4,096 | 1 | 3/3 | 3/3 | 2,198.81 | 1,875.52 | 19.71 | 50.73 | 29.22 |
 
 [Prefill and decode rates for GB10 · Q8_0 · off · generate](../charts/extended/gb10-q8-0-off-generate.svg)
+
+<a name="gb10-q8-0-off-native"></a>
+
+## GB10 · Q8_0 · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 1,133.50 | 468.09 | 23.85 | 41.94 | 36.71 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 1,609.11 | 2,668.49 | 23.13 | 43.24 | 22.81 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 1,441.80 | 12,395.91 | 23.14 | 43.21 | 8.45 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 1,735.30 | 796.58 | 37.29 | 26.85 | 92.51 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 1,759.76 | 1,398.52 | 56.49 | 17.71 | 119.70 |
+
+[Prefill and decode rates for GB10 · Q8_0 · off · native](../charts/extended/gb10-q8-0-off-native.svg)
+
+[Throughput and per-stream decode rates for GB10 · Q8_0 · off · native](../charts/extended/gb10-q8-0-off-native-streams.svg)
 
 <a name="rtx5090-apex-i-balanced-v2-experts-ram-completions"></a>
 
@@ -575,6 +672,64 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 [Throughput and per-stream decode rates for RTX 5090 · NVFP4 · off · native](../charts/extended/rtx5090-nvfp4-off-native-streams.svg)
 
+<a name="rtx5090-nvfp4-gguf-off-generate"></a>
+
+## RTX 5090 · NVFP4-GGUF · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 1,406.39 | 370.48 | 6.07 | 164.70 | 113.97 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 1,867.16 | 2,206.26 | 6.35 | 157.45 | 42.30 |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 2,291.43 | 7,183.51 | 6.44 | 155.25 | 15.99 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 482.72 | 1,518.67 | 11.09 | 90.15 | 185.53 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 765.03 | 723.10 | 15.06 | 66.43 | 383.13 |
+
+[Prefill and decode rates for RTX 5090 · NVFP4-GGUF · off · generate](../charts/extended/rtx5090-nvfp4-gguf-off-generate.svg)
+
+[Throughput and per-stream decode rates for RTX 5090 · NVFP4-GGUF · off · generate](../charts/extended/rtx5090-nvfp4-gguf-off-generate-streams.svg)
+
+<a name="rtx5090-nvfp4-gguf-off-native"></a>
+
+## RTX 5090 · NVFP4-GGUF · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 7,664.67 | 69.93 | 4.30 | 232.69 | 207.88 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 14,654.74 | 282.67 | 4.38 | 228.23 | 152.47 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 14,631.18 | 1,121.36 | 4.39 | 227.68 | 76.23 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 8,812.81 | 265.59 | 7.80 | 128.41 | 407.74 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 9,061.95 | 301.00 | 10.93 | 91.54 | 606.13 |
+
+[Prefill and decode rates for RTX 5090 · NVFP4-GGUF · off · native](../charts/extended/rtx5090-nvfp4-gguf-off-native.svg)
+
+[Throughput and per-stream decode rates for RTX 5090 · NVFP4-GGUF · off · native](../charts/extended/rtx5090-nvfp4-gguf-off-native-streams.svg)
+
+<a name="rtx5090-nvfp4-gguf-ple-ram-completions"></a>
+
+## RTX 5090 · NVFP4-GGUF · ple-ram · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 7,946.61 | 82.14 | 4.59 | 217.76 | 189.65 |
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 7,106.87 | 88.47 | 4.64 | 215.65 | 190.38 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 7,752.88 | 83.73 | 5.00 | 199.98 | 177.88 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 14,180.37 | 326.41 | 4.78 | 209.26 | 137.14 |
+| Patched llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 13,467.08 | 338.41 | 4.71 | 212.11 | 136.25 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 14,062.22 | 327.78 | 5.12 | 195.24 | 130.69 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 15,561.72 | 1,160.28 | 4.81 | 207.78 | 72.23 |
+| Patched llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 15,577.68 | 1,161.54 | 4.90 | 204.04 | 71.83 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 15,430.90 | 1,170.16 | 5.27 | 189.88 | 69.51 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 2,669.31 | 195.80 | 7.52 | 132.93 | 436.66 |
+| Patched llama.cpp | 512 | 4 | 12/12 | 3/3 | 2,866.30 | 245.30 | 7.26 | 137.82 | 437.20 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 2,876.40 | 254.72 | 7.91 | 126.47 | 406.39 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 1,477.25 | 409.51 | 10.10 | 99.02 | 591.16 |
+| Patched llama.cpp | 512 | 8 | 24/24 | 3/3 | 1,541.88 | 496.97 | 9.64 | 103.84 | 587.35 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 1,528.79 | 502.61 | 12.00 | 83.42 | 501.95 |
+
+[Prefill and decode rates for RTX 5090 · NVFP4-GGUF · ple-ram · completions](../charts/extended/rtx5090-nvfp4-gguf-ple-ram-completions.svg)
+
+[Throughput and per-stream decode rates for RTX 5090 · NVFP4-GGUF · ple-ram · completions](../charts/extended/rtx5090-nvfp4-gguf-ple-ram-completions-streams.svg)
+
 <a name="rtx5090-q8-0-experts-ram-completions-details"></a>
 
 ## RTX 5090 · Q8_0 · experts-ram · completions
@@ -671,6 +826,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for Thor · APEX-I-Balanced-v2 · off · completions](../charts/extended/thor-apex-i-balanced-v2-off-completions.svg)
 
 [Throughput and per-stream decode rates for Thor · APEX-I-Balanced-v2 · off · completions](../charts/extended/thor-apex-i-balanced-v2-off-completions-streams.svg)
+
+<a name="thor-apex-i-balanced-v2-off-generate"></a>
+
+## Thor · APEX-I-Balanced-v2 · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 902.66 | 573.73 | 20.22 | 49.47 | 40.76 |
+| Ollama | 4,096 | 1 | 3/3 | 2/3 | — | — | — | — | — |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 1,205.03 | 13,641.36 | 21.45 | 46.62 | 7.83 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 313.48 | 1,643.91 | 34.48 | 29.00 | 85.03 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 153.31 | 3,435.91 | 51.84 | 19.29 | 101.95 |
+
+[Prefill and decode rates for Thor · APEX-I-Balanced-v2 · off · generate](../charts/extended/thor-apex-i-balanced-v2-off-generate.svg)
+
+[Throughput and per-stream decode rates for Thor · APEX-I-Balanced-v2 · off · generate](../charts/extended/thor-apex-i-balanced-v2-off-generate-streams.svg)
 
 <a name="thor-apex-i-balanced-v2-off-native"></a>
 
