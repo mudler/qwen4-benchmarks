@@ -63,7 +63,7 @@ The CPU and GPU share 128 GB of memory.
 | [Ollama](#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | 2,257.14<br>54.98<br>7,297.36 | 111.35 | 136.49 |
 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
 | PolyStrata | — | — | — | — | — | — | — |
-| Basalt | — | — | — | — | — | — | — |
+| [Basalt](#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 [GB10 APEX and native packs · 512-token chart](../charts/extended/gb10-apex-i-balanced-v2-overview.svg)
 
@@ -88,8 +88,8 @@ Strata reads its embedding table from disk. The Basalt release does not support 
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
+| [Stock llama.cpp](#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.48<br>49.30<br>567.43 | 1,168.96<br>48.59<br>3,510.69 | 1,136.27<br>47.03<br>14,458.31 | 82.31 | 96.35 |
+| [LocalAI](#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.79<br>51.99<br>568.45 | 1,176.03<br>51.14<br>3,492.28 | 1,135.91<br>49.12<br>14,471.37 | 80.02 | 95.19 |
 | Ollama | — | — | — | — | — | — | — |
 | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 828.61<br>42.27<br>619.34 | 905.17<br>41.62<br>4,529.43 | 895.67<br>41.68<br>18,306.86 | 54.89 | 57.39 |
 | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,033.72<br>53.28<br>522.57 | 1,237.39<br>52.45<br>3,335.05 | 1,213.08<br>52.64<br>13,529.12 | 84.19 | 104.12 |
@@ -226,10 +226,19 @@ Request indices start at zero.
 | GB10 | Ollama | APEX-I-Balanced-v2 | off | 4,096 | 1 | 2 | 0 | Repeated numeric pattern in a filename |
 | RTX 5090 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl) |
 | RTX 5090 | PolyStrata | Q8_0 | off | 512 | 8 | 3 | 5 | A 16-token pattern repeats across 48 tokens |
+| GB10 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits |
 
-**Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.
-With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.
-The tests hold token counts fixed. They do not measure answer quality.
+**Output text can differ even with one stream.** Each entry counts identical SHA-256 hashes of the response text from stock llama.cpp and the LocalAI HTTP API.
+We pair the same prompts by burst and request index. A dash means the two servers lack a complete, valid pair of runs.
+Equal token counts allow timing comparisons. These checks do not measure answer quality.
+
+| Device | Weights | Mode | 512 · P1 | 4,096 · P1 | 16,384 · P1 | 512 · P4 | 512 · P8 |
+|---|---|---|---:|---:|---:|---:|---:|
+| GB10 | APEX-I-Balanced-v2 | off | 3/3 | 3/3 | 3/3 | 0/12 | 3/24 |
+| GB10 | Q8_0 | off | 3/3 | 3/3 | 3/3 | 1/12 | 4/24 |
+| RTX 5090 | APEX-I-Balanced-v2 | ple-ram | 3/3 | 3/3 | 3/3 | — | — |
+| RTX 5090 | Q8_0 | experts-ram | 3/3 | 3/3 | 3/3 | — | — |
+| Thor | APEX-I-Balanced-v2 | off | 1/3 | 0/3 | 0/3 | 0/12 | 2/24 |
 
 **RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.
 The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.
@@ -248,6 +257,8 @@ The [startup record](../harness/extended/native/README.md#thor-q8_0-startup) exp
 **Ollama Q8_0 on RTX 5090.** The server and runner read 31.6 to 476.8 MiB from storage per measured burst.
 The [process counters](../data/extended/rtx5090/ollama/q8/counters.csv) also show swap allocations.
 
+The [Thor HTTP builds](../data/extended/thor/README.md) target SM 110. Their CUDA code differs from the GB10 builds.
+
 **Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.
 The tables exclude those runs. [Ollama on RTX 5090](../data/extended/rtx5090/ollama/README.md) reads embeddings on demand.
 Ollama allocates 32,768 tokens per stream. The llama.cpp servers share a 32,768-token pool.
@@ -263,6 +274,7 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | GB10 | [llama.cpp](#gb10-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
 | GB10 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
+| GB10 | [Basalt](#gb10-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
 | GB10 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [llama.cpp](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [Ollama](#gb10-q8-0-off-generate) | Q8_0 | off | generate | 2/2 |
@@ -286,6 +298,8 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Ollama](#rtx5090-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
 | RTX 5090 | [PolyStrata](#rtx5090-q8-0-off-native) | Q8_0 | off | native | 4/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-stream24-completions) | Q8_0 | stream24 | completions | 1/1 |
+| Thor | [LocalAI](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
+| Thor | [llama.cpp](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | Thor | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | Thor | [PolyStrata](#thor-q8-0-off-native) | Q8_0 | off | native | 5/5 |
@@ -367,6 +381,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for GB10 · Balanced+PLE-Q8_0 · off · native](../charts/extended/gb10-balanced-ple-q8-0-off-native.svg)
 
 [Throughput and per-stream decode rates for GB10 · Balanced+PLE-Q8_0 · off · native](../charts/extended/gb10-balanced-ple-q8-0-off-native-streams.svg)
+
+<a name="gb10-nvfp4-off-native"></a>
+
+## GB10 · NVFP4 · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Basalt | 512 | 1 | 3/3 | 3/3 | 2,281.64 | 246.38 | 17.26 | 57.94 | 52.48 |
+| Basalt | 4,096 | 1 | 3/3 | 2/3 | — | — | — | — | — |
+| Basalt | 16,384 | 1 | 3/3 | 3/3 | 7,272.40 | 2,305.09 | 17.67 | 56.60 | 28.14 |
+| Basalt | 512 | 4 | 12/12 | 3/3 | 2,312.58 | 958.78 | 28.42 | 35.18 | 112.02 |
+| Basalt | 512 | 8 | 24/24 | 3/3 | 2,305.28 | 1,897.85 | 37.50 | 26.67 | 153.50 |
+
+[Prefill and decode rates for GB10 · NVFP4 · off · native](../charts/extended/gb10-nvfp4-off-native.svg)
+
+[Throughput and per-stream decode rates for GB10 · NVFP4 · off · native](../charts/extended/gb10-nvfp4-off-native-streams.svg)
 
 <a name="gb10-q8-0-off-completions"></a>
 
@@ -614,6 +644,27 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 114.70 | 4,480.94 | 18.73 | 53.40 | 18.66 |
 
 [Prefill and decode rates for RTX 5090 · Q8_0 · stream24 · completions](../charts/extended/rtx5090-q8-0-stream24-completions.svg)
+
+<a name="thor-apex-i-balanced-v2-off-completions"></a>
+
+## Thor · APEX-I-Balanced-v2 · off · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 906.79 | 568.45 | 19.23 | 51.99 | 42.54 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 906.48 | 567.43 | 20.28 | 49.30 | 40.82 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 1,176.03 | 3,492.28 | 19.55 | 51.14 | 21.40 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,168.96 | 3,510.69 | 20.58 | 48.59 | 20.89 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 1,135.91 | 14,471.37 | 20.36 | 49.12 | 7.51 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 1,136.27 | 14,458.31 | 21.27 | 47.03 | 7.46 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 364.10 | 1,941.23 | 35.08 | 28.51 | 80.02 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 298.73 | 1,719.67 | 34.58 | 28.91 | 82.31 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 161.18 | 3,708.26 | 55.09 | 18.15 | 95.19 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 179.93 | 3,789.08 | 52.94 | 18.89 | 96.35 |
+
+[Prefill and decode rates for Thor · APEX-I-Balanced-v2 · off · completions](../charts/extended/thor-apex-i-balanced-v2-off-completions.svg)
+
+[Throughput and per-stream decode rates for Thor · APEX-I-Balanced-v2 · off · completions](../charts/extended/thor-apex-i-balanced-v2-off-completions-streams.svg)
 
 <a name="thor-apex-i-balanced-v2-off-native"></a>
 

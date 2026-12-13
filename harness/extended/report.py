@@ -6,7 +6,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-from findings import APEX, exclusions, highlights, patch_decisions, slug
+from findings import APEX, exclusions, highlights, parity, patch_decisions, slug
 from summary import summarize
 from overview import DEVICES, Q8, baseline, detail_anchor, families, overview
 
@@ -140,10 +140,7 @@ def generate(files, root):
     ]
     lines += ["## Limits on comparisons", ""]
     lines += exclusions(requests, name)
-    if any(row["device"] == "gb10" and row["engine"] == "localai" for row in rows):
-        lines += ["**Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.",
-                  "With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.",
-                  "The tests hold token counts fixed. They do not measure answer quality.", ""]
+    lines += parity(requests, name)
     if any(row["device"] == "rtx5090" and row["engine"] == "localai-patched-llama.cpp" and row["concurrency"] == 8 for row in rows):
         lines += ["**RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.",
                   "The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.",
@@ -161,6 +158,8 @@ def generate(files, root):
     if any(r["engine"] == "ollama" and r["device"] == "rtx5090" and r["weights"] == "Q8_0" for r in rows):
         lines += ["**Ollama Q8_0 on RTX 5090.** The server and runner read 31.6 to 476.8 MiB from storage per measured burst.",
                   "The [process counters](../data/extended/rtx5090/ollama/q8/counters.csv) also show swap allocations.", ""]
+    if any(r["device"] == "thor" and r["interface"] == "completions" for r in rows):
+        lines += ["The [Thor HTTP builds](../data/extended/thor/README.md) target SM 110. Their CUDA code differs from the GB10 builds.", ""]
     if any(row["engine"] == "ollama" for row in rows):
         lines += ["**Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.",
                   "The tables exclude those runs. [Ollama on RTX 5090](../data/extended/rtx5090/ollama/README.md) reads embeddings on demand.",

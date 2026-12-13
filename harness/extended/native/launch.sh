@@ -17,7 +17,9 @@ case "$ENGINE" in
     ;;
   basalt)
     export WEIGHTS=NVFP4
-    args=(basalt/basalt-v0.7.3-linux-x64/bin/basalt --model Qwen4-35B-A3B-NVFP4.basalt --spec 0 --suffix-draft 0 --prompt-cache 0 --ple-io ram)
+    arch=x64
+    if [[ $(uname -m) == aarch64 ]]; then arch=arm64; fi
+    args=(basalt/basalt-v0.7.3-linux-"$arch"/bin/basalt --model Qwen4-35B-A3B-NVFP4.basalt --spec 0 --suffix-draft 0 --prompt-cache 0 --ple-io ram)
     ;;
   *) exit 2 ;;
 esac

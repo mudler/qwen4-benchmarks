@@ -63,7 +63,7 @@ The CPU and GPU share 128 GB of memory.
 | [Ollama](reports/extended.md#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | 2,257.14<br>54.98<br>7,297.36 | 111.35 | 136.49 |
 | [Strata](reports/extended.md#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
 | PolyStrata | — | — | — | — | — | — | — |
-| Basalt | — | — | — | — | — | — | — |
+| [Basalt](reports/extended.md#gb10-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,281.64<br>57.94<br>246.38 | excluded | 7,272.40<br>56.60<br>2,305.09 | 112.02 | 153.50 |
 
 [GB10 APEX and native packs · 512-token chart](charts/extended/gb10-apex-i-balanced-v2-overview.svg)
 
@@ -88,8 +88,8 @@ Strata reads its embedding table from disk. The Basalt release does not support 
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
+| [Stock llama.cpp](reports/extended.md#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.48<br>49.30<br>567.43 | 1,168.96<br>48.59<br>3,510.69 | 1,136.27<br>47.03<br>14,458.31 | 82.31 | 96.35 |
+| [LocalAI](reports/extended.md#thor-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 906.79<br>51.99<br>568.45 | 1,176.03<br>51.14<br>3,492.28 | 1,135.91<br>49.12<br>14,471.37 | 80.02 | 95.19 |
 | Ollama | — | — | — | — | — | — | — |
 | [Strata](reports/extended.md#thor-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 828.61<br>42.27<br>619.34 | 905.17<br>41.62<br>4,529.43 | 895.67<br>41.68<br>18,306.86 | 54.89 | 57.39 |
 | [PolyStrata](reports/extended.md#thor-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,033.72<br>53.28<br>522.57 | 1,237.39<br>52.45<br>3,335.05 | 1,213.08<br>52.64<br>13,529.12 | 84.19 | 104.12 |

@@ -122,9 +122,50 @@ def exclusions(requests, name):
     for row in flagged:
         note = row.get("anomaly") or "Repetition detected"
         if row["engine"] == "basalt" and note == "115 consecutive occurrences of token 15":
-            note = "115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl)"
+            note = "115 consecutive zero digits"
+            if row["device"] == "rtx5090":
+                note += ", also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl)"
         if row["engine"] == "ollama" and row["device"] == "gb10" and row["weights"] == APEX and row["prompt_tokens"] == 4096:
             note = "Repeated numeric pattern in a filename"
         lines.append(f'| {name(row["device"])} | {name(row["engine"])} | {row["weights"]} | {row["mode"]} | '
                      f'{row["prompt_tokens"]:,} | {row["concurrency"]} | {row["rep"]} | {row["request"]} | {note} |')
     return lines + [""]
+
+
+def parity(requests, name):
+    """Match the LocalAI API to stock completions for each full three-burst series."""
+    groups = {}
+    for row in requests:
+        engine = row["engine"]
+        if row["interface"] != "completions" or engine not in ("stock", "localai"):
+            continue
+        if not row["rep"] or row["status"] != "ok" or not row.get("output_sha256"):
+            continue
+        key = row["device"], row["weights"], row["mode"]
+        cell = row["prompt_tokens"], row["concurrency"]
+        case = groups.setdefault(key, {}).setdefault(cell, {})
+        pair = row["rep"], row["request"]
+        case.setdefault(engine, {})[pair] = row["output_sha256"]
+    lines = []
+    for (device, weights, mode), cells in sorted(groups.items()):
+        results = []
+        for n, p in ((512, 1), (4096, 1), (16384, 1), (512, 4), (512, 8)):
+            case = cells.get((n, p), {})
+            a, b = case.get("stock", {}), case.get("localai", {})
+            required = {(r, i) for r in (1, 2, 3) for i in range(p)}
+            if a.keys() == b.keys() == required:
+                results.append(f"{sum(a[k] == b[k] for k in a)}/{len(a)}")
+            else:
+                results.append("—")
+        if results != ["—"] * len(results):
+            lines.append(f"| {name(device)} | {weights} | {mode} | " + " | ".join(results) + " |")
+    if not lines:
+        return []
+    return [
+        "**Output text can differ even with one stream.** Each entry counts identical SHA-256 hashes of the response text from stock llama.cpp and the LocalAI HTTP API.",
+        "We pair the same prompts by burst and request index. A dash means the two servers lack a complete, valid pair of runs.",
+        "Equal token counts allow timing comparisons. These checks do not measure answer quality.", "",
+        "| Device | Weights | Mode | 512 · P1 | 4,096 · P1 | 16,384 · P1 | 512 · P4 | 512 · P8 |",
+        "|---|---|---|---:|---:|---:|---:|---:|",
+        *lines, "",
+    ]

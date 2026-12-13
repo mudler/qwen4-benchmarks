@@ -58,6 +58,25 @@ class TestSummary(unittest.TestCase):
         table = "\n".join(exclusions(self.rows, str))
         self.assertEqual(table.count("loop in response"), 2)
 
+    def test_basalt_repeat_is_rtx_only(self):
+        from findings import exclusions
+        cases = [dict(self.rows[-1], engine="basalt", device=device,
+                      status="degenerate", anomaly="115 consecutive occurrences of token 15")
+                 for device in ("rtx5090", "gb10")]
+        table = "\n".join(exclusions(cases, str))
+        self.assertEqual(table.count("115 consecutive zero digits"), 2)
+        self.assertEqual(table.count("rtx5090-basalt-repeat.jsonl"), 1)
+
+    def test_output_hash_matching(self):
+        from findings import parity
+        rows = [dict(r, concurrency=1, output_sha256=str(r["rep"])) for r in self.rows if r["request"] == 0]
+        self.assertFalse(parity(rows, str))
+        rows += [dict(r, engine="localai") for r in rows]
+        rows[-1]["output_sha256"] = "different"
+        self.assertIn("2/3", "\n".join(parity(rows, str)))
+        rows[-1]["mode"] = "stream"
+        self.assertFalse(parity(rows, str))
+
     def test_duplicate(self):
         self.rows.append(self.rows[-1])
         with self.assertRaises(ValueError):

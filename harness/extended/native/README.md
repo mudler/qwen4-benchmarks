@@ -55,6 +55,16 @@ The event checker matches each first token and DONE line to the slot in the foll
 
 ## ARM builds and Q8 weights
 
+For Basalt on GB10, extract the Arm64 release and use the same NVFP4 pack as on the RTX 5090. The [supported architectures](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/CONTRIBUTING.md) are SM 120 and SM 121. Thor uses SM 110, so we skipped Basalt there.
+
+```sh
+curl -fsSL https://github.com/jesdga95/basalt/releases/download/v0.7.3/basalt-v0.7.3-linux-arm64.tar.gz -o basalt.tar.gz
+echo '1a325d51989301e7b1d88ceb0cd96084d939b0511259c461e49722657210b20a  basalt.tar.gz' | sha256sum -c -
+mkdir -p basalt
+tar -C basalt -xzf basalt.tar.gz
+DEVICE=gb10 bash launch.sh basalt
+```
+
 PolyStrata builds directly from its release source. In a checkout of commit `88dcc0ab182b7d8c4f74eea74d8712d57bbb4d9d`, use CUDA 13.0 and set ARCH to 110 for Thor or 121 for GB10.
 
 ```sh
@@ -149,3 +159,9 @@ The PolyStrata Q8_0 run also had a degenerate response. At eight streams, reques
 PolyStrata started the single-stream Q8_0 process with 6,393 of 10,240 routed experts in VRAM. It reported cache sizes of 6,723, 7,715, 9,062 and 10,240 after the first four requests. The three measured 512-token requests had TTFTs between 6.85 and 33.31 seconds. The client timer includes the wait for the engine between requests. The server's prefill timer covers only the prompt read. These short-prompt results describe an unstable startup period.
 
 The 4,096-token warmup followed the last large cache resize. The measured 4,096- and 16,384-token requests reported all expert lookups as hits. The four-stream and eight-stream processes started with all 10,240 experts resident.
+
+## GB10 placement and outputs
+
+Basalt v0.7.3 used its Linux Arm64 executable with SHA-256 `7ca6de8ec07e56d043a2d5e2aaf00fc4add6be4b487806440c87ebe76982e904`. It placed all 10,240 routed experts in the device cache for each slot count. The 10.73 GiB lookup table used system RAM. The server reported a one-token window, zero MTP draft capacity and lookup disabled. No request offered a draft.
+
+The second measured 4,096-token prompt produced the same output hash as the RTX 5090 run, including 115 zeros. The summary omits rates at that length on both devices. Basalt's generation timer covers 128 tokens. Our decode interval starts when the first token arrives and covers 127 more tokens.

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="352" viewBox="0 0 1000 352" role="img">
+<title>Thor · APEX-I-Balanced-v2 · off · completions. Median tokens per second with minimum and maximum.</title>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#16293a" font-size="15">
+<text x="18" y="30" font-size="17" font-weight="bold">Thor · APEX-I-Balanced-v2 · off · completions</text>
+<text x="18" y="54" >One stream · tokens/s · higher is faster · bars show medians, lines show the full range</text>
+<text x="18" y="86" >Engine</text>
+<text x="238" y="86" text-anchor="end">Prompt</text>
+<text x="18" y="116" >LocalAI</text>
+<text x="238" y="116" text-anchor="end">512</text>
+<text x="18" y="155" >llama.cpp</text>
+<text x="238" y="155" text-anchor="end">512</text>
+<text x="18" y="194" >LocalAI</text>
+<text x="238" y="194" text-anchor="end">4,096</text>
+<text x="18" y="233" >llama.cpp</text>
+<text x="238" y="233" text-anchor="end">4,096</text>
+<text x="18" y="272" >LocalAI</text>
+<text x="238" y="272" text-anchor="end">16,384</text>
+<text x="18" y="311" >llama.cpp</text>
+<text x="238" y="311" text-anchor="end">16,384</text>
+<text x="266" y="86" font-weight="bold">Prefill</text>
+<text x="605" y="116" text-anchor="end">906.79</text>
+<rect x="266" y="102" width="174.91" height="18" fill="#18559b"/>
+<path d="M436.35 111H444.39 M436.35 106v10 M444.39 106v10" stroke="white" stroke-width="4"/>
+<path d="M436.35 111H444.39 M436.35 106v10 M444.39 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="155" text-anchor="end">906.48</text>
+<rect x="266" y="141" width="174.85" height="18" fill="#864812"/>
+<path d="M438.68 150H443.08 M438.68 145v10 M443.08 145v10" stroke="white" stroke-width="4"/>
+<path d="M438.68 150H443.08 M438.68 145v10 M443.08 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="194" text-anchor="end">1,176.03</text>
+<rect x="266" y="180" width="226.85" height="18" fill="#18559b"/>
+<path d="M491.81 189H493.00 M491.81 184v10 M493.00 184v10" stroke="white" stroke-width="4"/>
+<path d="M491.81 189H493.00 M491.81 184v10 M493.00 184v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="233" text-anchor="end">1,168.96</text>
+<rect x="266" y="219" width="225.48" height="18" fill="#864812"/>
+<path d="M490.75 228H491.70 M490.75 223v10 M491.70 223v10" stroke="white" stroke-width="4"/>
+<path d="M490.75 228H491.70 M490.75 223v10 M491.70 223v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="272" text-anchor="end">1,135.91</text>
+<rect x="266" y="258" width="219.11" height="18" fill="#18559b"/>
+<path d="M484.49 267H486.37 M484.49 262v10 M486.37 262v10" stroke="white" stroke-width="4"/>
+<path d="M484.49 267H486.37 M484.49 262v10 M486.37 262v10" stroke="#142a3b" stroke-width="2"/>
+<text x="605" y="311" text-anchor="end">1,136.27</text>
+<rect x="266" y="297" width="219.18" height="18" fill="#864812"/>
+<path d="M485.14 306H485.33 M485.14 301v10 M485.33 301v10" stroke="white" stroke-width="4"/>
+<path d="M485.14 306H485.33 M485.14 301v10 M485.33 301v10" stroke="#142a3b" stroke-width="2"/>
+<text x="635" y="86" font-weight="bold">Decode</text>
+<text x="974" y="116" text-anchor="end">51.99</text>
+<rect x="635" y="102" width="224.86" height="18" fill="#18559b"/>
+<path d="M859.49 111H862.00 M859.49 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
+<path d="M859.49 111H862.00 M859.49 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="155" text-anchor="end">49.30</text>
+<rect x="635" y="141" width="213.23" height="18" fill="#864812"/>
+<path d="M847.07 150H850.76 M847.07 145v10 M850.76 145v10" stroke="white" stroke-width="4"/>
+<path d="M847.07 150H850.76 M847.07 145v10 M850.76 145v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="194" text-anchor="end">51.14</text>
+<rect x="635" y="180" width="221.19" height="18" fill="#18559b"/>
+<path d="M855.36 189H856.84 M855.36 184v10 M856.84 184v10" stroke="white" stroke-width="4"/>
+<path d="M855.36 189H856.84 M855.36 184v10 M856.84 184v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="233" text-anchor="end">48.59</text>
+<rect x="635" y="219" width="210.13" height="18" fill="#864812"/>
+<path d="M844.61 228H845.79 M844.61 223v10 M845.79 223v10" stroke="white" stroke-width="4"/>
+<path d="M844.61 228H845.79 M844.61 223v10 M845.79 223v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="272" text-anchor="end">49.12</text>
+<rect x="635" y="258" width="212.45" height="18" fill="#18559b"/>
+<path d="M846.95 267H848.94 M846.95 262v10 M848.94 262v10" stroke="white" stroke-width="4"/>
+<path d="M846.95 267H848.94 M846.95 262v10 M848.94 262v10" stroke="#142a3b" stroke-width="2"/>
+<text x="974" y="311" text-anchor="end">47.03</text>
+<rect x="635" y="297" width="203.38" height="18" fill="#864812"/>
+<path d="M836.77 306H839.47 M836.77 301v10 M839.47 301v10" stroke="white" stroke-width="4"/>
+<path d="M836.77 306H839.47 M836.77 301v10 M839.47 301v10" stroke="#142a3b" stroke-width="2"/>
+</g></svg>
