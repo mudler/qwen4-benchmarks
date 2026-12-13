@@ -73,7 +73,7 @@ The CPU and GPU share 128 GB of memory.
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,468.22<br>51.58<br>351.07 | 2,248.97<br>51.25<br>1,826.64 | 2,255.33<br>50.11<br>7,326.35 | 94.86 | 124.06 |
 | [LocalAI](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
-| Ollama | — | — | — | — | — | — | — |
+| [Ollama](reports/extended.md#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | — | — | — |
 | Strata | — | — | — | — | — | — | — |
 | PolyStrata | — | — | — | — | — | — | — |
 | Basalt | — | — | — | — | — | — | — |

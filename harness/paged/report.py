@@ -18,20 +18,28 @@ def tables(path, draft):
     matched = [name for name, arms in by_cell.items()
                if all(arms[a]["label"] == "matched" for a in ARMS)]
     yield f'{len(matched)} of {len(by_cell)} cases passed all checks across the three configurations.\n'
-    yield '| Case | Engine | Output tok/s | TTFT ms | TPOT ms | Latency ms |'
-    yield '|---|---|---:|---:|---:|---:|'
+    yield '| Case | Engine | Prefill tok/s | Output tok/s | TTFT ms | TPOT ms | Latency ms | Gap p99 ms |'
+    yield '|---|---|---:|---:|---:|---:|---:|---:|'
     labels = ["Stock", "LocalAI on", "LocalAI off"]
     for name in sorted(matched):
         for i, arm in enumerate(ARMS):
             r = by_cell[name][arm]
             values = [f'{float(r[k]):,.2f}' for k in ("tok_s", "ttft_ms", "tpot_ms", "latency_ms")]
+            values.insert(0, f'{float(r["prefill_tok_s"]):,.1f}' if r["prefill_tok_s"] else "—")
+            values.append(f'{float(r["gap_p99_ms"]):,.2f}' if int(r["gaps"]) >= 1000 else "—")
             yield f'| {name if not i else ""} | {labels[i]} | ' + " | ".join(values) + " |"
-    yield '\n**Capacity cases** show requests at the exact output cap divided by requests sent.\n'
-    yield '| Case | Stock | LocalAI on | LocalAI off |'
-    yield '|---|---:|---:|---:|'
-    for name in sorted(CAPACITY):
+    yield '\n**Coverage** shows how many requests reached the exact cap in each case.\n'
+    yield '| Case | Stock | LocalAI on | LocalAI off | Checks across all three |'
+    yield '|---|---:|---:|---:|---|'
+    for name in sorted(by_cell):
         values = [by_cell[name][a] for a in ARMS]
-        yield f'| {name} | ' + " | ".join(f'{r["at_cap"]}/{r["expected"]}' for r in values) + " |"
+        reasons = {s for r in values for s in r["reason"].split(" / ")}
+        reasons.discard("other arm excluded")
+        reasons.discard("")
+        reason = ", ".join(sorted(reasons)) or "matched"
+        if name in CAPACITY:
+            reason = "capacity only" + (", repetition" if "repetition" in reasons else "")
+        yield f'| {name} | ' + " | ".join(f'{r["at_cap"]}/{r["expected"]}' for r in values) + f" | {reason} |"
 
 
 def main():

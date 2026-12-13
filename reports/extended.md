@@ -73,7 +73,7 @@ The CPU and GPU share 128 GB of memory.
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,468.22<br>51.58<br>351.07 | 2,248.97<br>51.25<br>1,826.64 | 2,255.33<br>50.11<br>7,326.35 | 94.86 | 124.06 |
 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
-| Ollama | — | — | — | — | — | — | — |
+| [Ollama](#gb10-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,447.17<br>51.21<br>361.01 | 2,198.81<br>50.73<br>1,875.52 | — | — | — |
 | Strata | — | — | — | — | — | — | — |
 | PolyStrata | — | — | — | — | — | — | — |
 | Basalt | — | — | — | — | — | — | — |
@@ -265,6 +265,7 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | GB10 | [Strata](#gb10-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | GB10 | [LocalAI](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | GB10 | [llama.cpp](#gb10-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
+| GB10 | [Ollama](#gb10-q8-0-off-generate) | Q8_0 | off | generate | 2/2 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [llama.cpp](#rtx5090-apex-i-balanced-v2-experts-ram-completions) | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-hc-completions) | APEX-I-Balanced-v2 | hc | completions | 3/3 |
@@ -387,6 +388,17 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for GB10 · Q8_0 · off · completions](../charts/extended/gb10-q8-0-off-completions.svg)
 
 [Throughput and per-stream decode rates for GB10 · Q8_0 · off · completions](../charts/extended/gb10-q8-0-off-completions-streams.svg)
+
+<a name="gb10-q8-0-off-generate"></a>
+
+## GB10 · Q8_0 · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 1,447.17 | 361.01 | 19.53 | 51.21 | 45.11 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 2,198.81 | 1,875.52 | 19.71 | 50.73 | 29.22 |
+
+[Prefill and decode rates for GB10 · Q8_0 · off · generate](../charts/extended/gb10-q8-0-off-generate.svg)
 
 <a name="rtx5090-apex-i-balanced-v2-experts-ram-completions"></a>
 

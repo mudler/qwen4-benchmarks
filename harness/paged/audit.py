@@ -136,7 +136,15 @@ def audit(path, workload, counts):
     if cell.endswith("-warm"):
         issues.append("cache reuse unverified")
     row["reason"] = " / ".join(dict.fromkeys(issues))
-    return row, {} if issues else timing(trace, summary["phases"]["trace"]["wall_s"])
+    if issues:
+        return row, {}
+    metrics = timing(trace, summary["phases"]["trace"]["wall_s"])
+    metrics["prefill_tok_s"] = ""
+    if not aux and prefill[:1] == [1] and Counter(prefill[1:]) == Counter(lengths):
+        speeds = [p["tokens"] * 1000 / p["ms"] for p in result["server_prefill"][1:] if p["ms"] > 0]
+        if len(speeds) == len(trace):
+            metrics["prefill_tok_s"] = median(speeds)
+    return row, metrics
 
 
 def gate(records):

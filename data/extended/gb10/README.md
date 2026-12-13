@@ -91,3 +91,7 @@ Each slot count had a separate process with a shared KV pool of 32,768 tokens.
 For Q8_0, the SHA-256 digests of the LocalAI and stock llama.cpp responses match on all nine measured single-stream requests.
 One of 12 outputs matches at four streams and four of 24 match at eight streams.
 The concurrent measurements compare request rates for the same prompts and output lengths. The generated text differs.
+
+The first Q8_0 Ollama process stopped at the job time limit during the 4,096-token case.
+The [six completed requests](q8/ollama/interrupted.jsonl) remain available for diagnosis.
+The report uses a new process that completed both the 512-token and 4,096-token series with one stream.
