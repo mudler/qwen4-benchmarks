@@ -78,7 +78,8 @@ python3 harness/extended/replay.py strata tokenizer.json prompts raw/strata-p1 -
 - TTFT runs from request dispatch to the first nonempty text or native token. TPOT divides the time from first to last output by the number of token intervals.
 - The client counts output tokens with the reference tokenizer or native token IDs. It checks engine counts when available.
 - Prefill uses llama.cpp prompt timings, LocalAI log entries, Ollama prompt evaluation duration, or Strata's native prefill time.
-  At several slots, LocalAI log order cannot identify the matching request. Its prefill rate stays blank.
+  With several slots, the LocalAI log gives the prompt times in completion order.
+  Request zero stores the complete list in `burst_prompt_ms`. The table uses the median of those rates.
   Strata's batch protocol supplies input IDs but omits per-request prefill times.
 - The summary excludes a configuration from speed tables if any measured burst fails the work checks.
   Each burst must finish every request at the cap with the expected prompt length and no reported cache hits.

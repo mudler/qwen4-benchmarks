@@ -42,6 +42,10 @@ def summarize(rows):
             out["valid_reps"] += 1
             for metric in METRICS[:-1]:
                 sample = [r.get(metric) for r in rows]
+                if metric == "prefill_tps" and "burst_prompt_ms" in burst[0]:
+                    times = burst[0]["burst_prompt_ms"]
+                    if len(times) == p and all(ms > 0 and math.isfinite(ms) for ms in times):
+                        sample = [n * 1000 / ms for ms in times]
                 if all(v is not None and math.isfinite(v) and v > 0 for v in sample):
                     values[metric].append(statistics.median(sample))
             wall = {r.get("wall_s") for r in rows}

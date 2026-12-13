@@ -17,8 +17,9 @@ def extract(result, record, n, p):
     native = record.get("native") or {}
     timing = record.get("timings") or {}
     details = usage.get("prompt_tokens_details") or {}
-    cache = max(timing.get("cache_n") or 0, details.get("cached_tokens") or 0,
-                native.get("prompt_eval_cached_count") or 0)
+    counters = [timing.get("cache_n"), details.get("cached_tokens"),
+                native.get("prompt_eval_cached_count")]
+    cache = max((x for x in counters if x is not None), default=None)
     count = (timing.get("prompt_n") or native.get("prompt_eval_count")
              or native.get("n_prompt") or usage.get("prompt_tokens") or None)
     generated = (usage.get("completion_tokens") or native.get("eval_count")
@@ -52,7 +53,7 @@ def extract(result, record, n, p):
         status = "ok"
     return dict(status=status, input_tokens=count, input_source=source,
                 output_tokens=generated, retokenized_tokens=record.get("output_tokens"),
-                cached_tokens=cache if source and source != "sent-ids" else None,
+                cached_tokens=cache,
                 ttft_ms=ttft * 1000 if ttft is not None else None,
                 tpot_ms=tpot, decode_tps=1000 / tpot if tpot else None,
                 prefill_tps=prefill)
@@ -73,11 +74,16 @@ def ingest(root, device, weights, mode):
         phase = folder if engine == "strata" else folder / "phase"
         for index in range(p):
             record = read(phase / "trace" / str(index) / "record.json")
+            info = extract(result, record, n, p)
+            if engine == "localai" and p > 1 and index == 0:
+                times = [s["ms"] for s in result.get("server_prefill", []) if s["tokens"] == n]
+                if len(times) == p:
+                    info["burst_prompt_ms"] = times
             yield dict(device=device, engine=engine,
                        weights="Balanced+PLE-Q8_0" if engine == "strata" else weights,
                        mode=mode, interface=interface, prompt_tokens=n, concurrency=p,
                        rep=rep, request=index, wall_s=wall,
-                       **extract(result, record, n, p))
+                       **info)
 
 
 if __name__ == "__main__":

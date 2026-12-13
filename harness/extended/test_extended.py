@@ -96,3 +96,13 @@ class TestReplay(unittest.TestCase):
                 data[key + suffix] = None
         image = ElementTree.fromstring(chart("a & b", [data]))
         self.assertTrue(image.tag.endswith("svg"))
+
+    def test_prefill_completion_order(self):
+        rows = [dict(device="device", engine="localai", weights="test", mode="off",
+                     interface="completions", prompt_tokens=512, concurrency=2, rep=r,
+                     request=i, status="ok", input_tokens=512, output_tokens=128)
+                for r in (1, 2, 3) for i in (0, 1)]
+        for row in rows:
+            if row["request"] == 0:
+                row["burst_prompt_ms"] = [512, 1024]
+        self.assertEqual(list(summarize(rows))[0]["prefill_tps"], 750)

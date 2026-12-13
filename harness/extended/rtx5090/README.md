@@ -1,0 +1,67 @@
+# RTX 5090 tests
+
+Both builds use llama-server at [87fc32a](https://github.com/ggml-org/llama.cpp/commit/87fc32a540247fdf74e0f34ed534b6790ed2501b).
+The patched build adds the [LocalAI patch series](https://github.com/mudler/LocalAI/tree/077f2948f49dbb8d9f506fdbba3e684d7332f082/backend/cpp/llama-cpp/patches).
+It measures the backend directly. The LocalAI API and gRPC layers do not run in this test.
+
+The test machine has an RTX 5090 (32 GiB), 14 virtual CPUs and 23 GiB of host RAM.
+The build uses CUDA 13.2, SM 120, CMake 4.5.1 and Ninja 1.13.2.
+The driver version is 620.70.06.
+
+Copy this directory into an empty working directory. Generate the workload there with [workload.py](../workload.py).
+Check the prompt files against [workload.sha256](../workload.sha256). Use Linux with Python 3.11 or later, GNU patch and a CUDA compiler.
+
+```sh
+bash reproduce.sh
+bash check-kernels.sh
+python evidence.py .
+```
+
+## Kernel checks
+
+[checks.jsonl](../../../data/extended/rtx5090/checks.jsonl) records the test totals and selected CUDA launches.
+The trace library observes separate correctness runs. The timing runs omit it.
+
+- Patch 0097 fuses normalization for hyper-connection layers. The test compares seven cases with CPU results and checks three cases for exact agreement.
+- Patch 0096 changes the lightning indexer for two to seven tokens. The test adds 18 cases to the standard suite. Three more launches verify the selected kernel with 2, 4 and 6 tokens.
+- [kernels.csv](../../../data/extended/rtx5090/kernels.csv) contains microseconds per operation from test-backend-ops. The input has four heads of 128 components and F32 keys. Each of six repetitions runs off then on. A final off run brackets the last on run. The one-token case is the control.
+
+## Server measurements
+
+Use one GPU job at a time. Each configuration starts a new server. Each prompt size gets one warmup burst and three measured bursts.
+The server uses a unified pool of 32,768 tokens, F16 KV, flash attention and batches of 2,048 tokens.
+Each request disables prompt reuse and sets temperature to zero, seed to one and the output limit to 128 tokens.
+The client measures time to first text and time per output token from the first to last nonempty chunk.
+The server reports prompt speed separately. The client includes prompt time in total throughput.
+
+The resident configurations use `-lm none -lzm off` with the per-layer embedding table (PLE) on the CPU.
+The table occupies 10,986.57 MiB. Both servers report 24,042.35 MiB of CUDA model weights and 333.44 MiB in CUDA host buffers.
+All 42 layers use the GPU. The pilot runs permit lazy reads of the PLE table.
+The patched pilot uses automatic loading. The stock pilot disables ordinary memory mapping but still maps the PLE table.
+The pilot measures the cost of lazy reads. The two pilot configurations differ and cannot establish the effect of the patches.
+
+```sh
+python bench.py patched --pilot auto
+python bench.py stock --pilot none
+python bench.py patched --name resident-patched
+python bench.py stock --name resident-stock
+python bench.py stream --lengths 512
+python bench.py hc
+for arm in stock patched; do
+    python bench.py "$arm" --slots 4 --lengths 512
+done
+python export.py runs/stock-p1 runs/patched-p1 >pilot.jsonl
+python memory.py runs/stock-p1 runs/patched-p1 >pilot-memory.csv
+python export.py runs/resident-* runs/stream-p1 runs/hc-p1 runs/*-p4 >requests.jsonl
+python memory.py runs/resident-* runs/stream-p1 runs/hc-p1 runs/*-p4 >memory.csv
+```
+
+Use [summary.py](../summary.py) on requests.jsonl. In memory.csv, GPU peak covers the whole server lifetime.
+Other peaks cover the burst. Linux reports process RSS and anonymous, file, swap, pinned and locked pages separately.
+The CUDA host allocation may not appear in VmPin or VmLck. Read MiB counts process storage reads during the burst.
+Model downloads ran in the background. Disk contention and the state of the page cache can affect tests that read weights during requests.
+
+The stream configuration forces expert streaming with a 16 GiB device cache and a 4 GiB host cache.
+The model fits with all experts on the GPU when the PLE table stays on the CPU.
+This experiment measures the cost of deliberately reducing the expert memory budget.
+The hc configuration enables patch 0097. All other switches keep their defaults.

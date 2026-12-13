@@ -17,3 +17,8 @@ Both llama.cpp builds target CUDA 13.0 and architecture 121a.
 The launch settings request a unified pool of 32,768 tokens, a batch and microbatch of 2,048, and no drafting.
 The stock log confirms slot counts and unified KV. It omits the effective microbatch size at the default verbosity.
 Check the [replay instructions](../../../harness/extended/README.md) for request settings and counts.
+
+Stock runs first, followed by LocalAI. Both report one, four, and eight slots with unified KV.
+Stock requests flash attention explicitly. LocalAI selects it automatically.
+LocalAI logs confirm a batch of 2,048 and prompt caching disabled.
+The LocalAI API returns zero usage counters in this build. The client checks input counts against backend logs and retokenizes the output.
