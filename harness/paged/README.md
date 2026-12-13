@@ -74,12 +74,33 @@ PY
 python3 -B "$ROOT/harness/paged/run.py" traces raw pins.json
 python3 -B "$ROOT/harness/paged/audit.py" raw traces audit.csv --requests requests.csv
 python3 -B "$ROOT/harness/paged/verify.py" audit.csv requests.csv
+python3 -B "$ROOT/harness/paged/startups.py" raw startups.csv
 ```
 
 The runner groups cases by slot count and pool size. It starts a fresh server for each prefix, pressure and recovery test.
 It rotates the engine order across groups. Each server handles a load probe and each case includes a warmup.
-The RTX 5090 configurations disable drafting. Both LocalAI configurations set the prefill budget to zero.
+The RTX 5090 configurations disable drafting. All use a logical batch of 2,048 tokens.
+At 16 or 32 slots the physical microbatch is 256 tokens for all engines. At fewer slots it is 2,048.
+The initial 16-slot stock launch ran out of GPU memory before sending requests. The published runner applies the smaller microbatch from the start. Both LocalAI configurations set the prefill budget to zero.
+The 139,264-token pool in `4k-fit-P32` needs more memory. Only that case places the experts of five layers in host RAM.
+The startup CSV shows requested compute memory on allocation failures and the actual allocation on successful starts.
 The on configuration enables paging with preemption. The off configuration disables paging.
 Both use the same [base model configuration](../extended/rtx5090/qwen4.yaml).
 The runner checks the actual slot count, unified KV pool, batch sizes, offload and LocalAI paging mode before measurement.
 Use `--cells short-P1` for one complete triplet. Use a new output directory for each additional repetition and increment `--rep`.
+
+## Repeat selected cases
+
+The targeted RTX 5090 series uses the first sweep plus two additional runs.
+The single-slot cases run in the same order each time. The runner rotates the order of the three engine configurations. In the 16-slot group the second and third runs skip the busy cases between the short burst and the idle case.
+Read the idle results with that change in mind. Run the following in the same working directory after the full sweep.
+
+```sh
+for r in 1 2; do
+    python3 -B "$ROOT/harness/paged/run.py" traces "r$r" pins.json --rep "$r" \
+      --cells short-P1 long-16384 long-32768 long-4096 long-65536 short-P16 idle-P16-N16
+    python3 -B "$ROOT/harness/paged/audit.py" "r$r" traces "r$r.csv" --requests "r$r-requests.csv"
+    python3 -B "$ROOT/harness/paged/verify.py" "r$r.csv" "r$r-requests.csv"
+done
+python3 -B "$ROOT/harness/paged/startups.py" --repeats . repeat-startups.csv
+```

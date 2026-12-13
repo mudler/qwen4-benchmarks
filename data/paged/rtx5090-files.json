@@ -1,0 +1,11 @@
+{
+  "v2.gguf": "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0",
+  "tokenizer.json": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+  "native/bin/llama-server": "9e373df83447529b4bb7ab60361bc5d331019a8c29603f5baa8c30e1951d0994",
+  "gen/grpc-server": "57e56c11f3c1a675fa8c7251aadee27956720e910d96bccc489d5e785bf3352f",
+  "local-ai": "645de8b76d58095fe75f5965d29fd383738c0f0e79dcde008404fe7846e8068b",
+  "build/bin/libllama.so": "d755a8236d3edd6b163f08ac07e37014bc76f6d8459bdbb17481ce7fe3159ccb",
+  "native/bin/libllama.so": "9da70ad83050d48248e4c0c0d1c108bbd3e68623e8a105d2aed00d5b63fd498f",
+  "build/bin/libggml-cuda.so": "0eeebcd9f7089b229c17274bf17f9b5adb7fbd65580847efa5bc4e74bff01881",
+  "native/bin/libggml-cuda.so": "43eb6a70a9e120dc6c489c8b6259b3ccda3e32f39bd9b0d9606fbf45b2adc02d"
+}

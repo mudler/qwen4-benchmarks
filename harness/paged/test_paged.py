@@ -38,7 +38,7 @@ class TestReplay(unittest.TestCase):
         from run import gate
         log = """offloaded 42/42 layers to GPU
 n_batch = 2048
-n_ubatch = 2048
+n_ubatch = 256
 paged serving: on, prefill budget=0 (-1 = adaptive, 0 = off)
 initializing, n_slots = 16, n_ctx_slot = 100096, kv_unified = 'true'
 """

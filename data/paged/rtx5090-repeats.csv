@@ -1,0 +1,43 @@
+rep,draft,arm,cell,slots,pool,status,expected,completed,at_cap,loops,input_check,auxiliary_check,probe_ok,probe_ms,label,reason,tok_s,ttft_ms,tpot_ms,latency_ms,p99_latency_ms,gap_p50_ms,gap_p99_ms,gap_max_ms,gaps,gaps_over_100ms,gaps_over_150ms,gaps_over_200ms,gaps_over_400ms,prefill_tok_s
+1,none,localai-off,idle-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+1,none,localai-on,idle-P16-N16,16,100000,ok,16,16,15,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+1,none,stock,idle-P16-N16,16,100000,ok,16,16,16,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+1,none,localai-off,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,110.6677,1146.7181,4.5737,2313.2007,2313.2007,4.5341,5.9889,7.6799,255,0,0,0,0,14400.4781
+1,none,localai-on,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,103.9744,1166.1546,5.0795,2462.1098,2462.1098,4.5506,9.6812,76.4314,255,0,0,0,0,14151.5871
+1,none,stock,long-16384,1,100000,ok,1,1,1,0,usage,pass,,,matched,,108.7464,1138.2229,4.7668,2354.0759,2354.0759,4.7761,5.1658,7.1119,255,0,0,0,0,14467.2359
+1,none,localai-off,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+1,none,localai-on,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+1,none,stock,long-32768,1,100000,ok,1,1,0,0,usage,pass,,,counts,output cap,,,,,,,,,,,,,,
+1,none,localai-off,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,177.0705,314.221,4.4365,1445.7222,1445.7222,4.4138,5.0167,7.053,255,0,0,0,0,13204.3843
+1,none,localai-on,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,164.8819,331.6028,4.7875,1552.5894,1552.5894,4.4593,6.9958,51.9366,255,0,0,0,0,12503.0525
+1,none,stock,long-4096,1,100000,ok,1,1,1,0,usage,pass,,,matched,,168.7846,341.5063,4.6075,1516.6327,1516.6327,4.5752,5.2589,6.9618,255,0,0,0,0,12209.7356
+1,none,localai-off,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,42.7022,4774.9488,4.7811,5994.9563,5994.9563,4.7415,5.6907,8.176,255,0,0,0,0,13938.1656
+1,none,localai-on,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,42.0403,4812.6435,5.0043,6089.3663,6089.3663,4.8245,7.7241,21.8615,255,0,0,0,0,13869.4658
+1,none,stock,long-65536,1,100000,ok,1,1,1,0,usage,pass,,,matched,,42.3119,4790.5133,4.9375,6050.2717,6050.2717,4.9141,6.1915,7.2369,255,0,0,0,0,13892.899
+1,none,localai-off,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,203.9176,91.0427,4.2241,627.6747,627.6747,4.2054,4.5542,4.6035,127,0,0,0,0,1716.0477
+1,none,localai-on,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,165.4879,165.8149,4.7468,773.4004,773.4004,4.6954,6.2174,7.2042,127,0,0,0,0,1037.5294
+1,none,stock,short-P1,1,100000,ok,1,1,1,0,usage,pass,,,matched,,112.9109,571.3299,4.424,1133.5227,1133.5227,4.3554,4.9425,7.2044,127,0,0,0,0,230.2075
+1,none,localai-off,short-P16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+1,none,localai-on,short-P16,16,100000,ok,16,16,15,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+1,none,stock,short-P16,16,100000,ok,16,16,16,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+2,none,localai-off,idle-P16-N16,16,100000,ok,16,16,15,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+2,none,localai-on,idle-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+2,none,stock,idle-P16-N16,16,100000,ok,16,16,16,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+2,none,localai-off,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,103.0835,1247.3778,4.8458,2483.3882,2483.3882,4.5982,6.8162,8.4848,255,0,0,0,0,13773.044
+2,none,localai-on,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,110.9232,1141.799,4.5721,2307.8732,2307.8732,4.5429,5.0109,7.6384,255,0,0,0,0,14434.9879
+2,none,stock,long-16384,1,100000,ok,1,1,1,0,usage,pass,,,matched,,107.8712,1164.5636,4.7378,2373.088,2373.088,4.7163,4.9851,7.2314,255,0,0,0,0,14187.861
+2,none,localai-off,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+2,none,localai-on,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+2,none,stock,long-32768,1,100000,ok,1,1,0,0,usage,pass,,,counts,output cap,,,,,,,,,,,,,,
+2,none,localai-off,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,160.3075,333.6397,4.9536,1596.902,1596.902,4.6734,6.9352,9.7594,255,0,0,0,0,12444.5525
+2,none,localai-on,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,176.6961,313.2152,4.4525,1448.7828,1448.7828,4.4192,6.162,7.3725,255,0,0,0,0,13227.4107
+2,none,stock,long-4096,1,100000,ok,1,1,1,0,usage,pass,,,matched,,171.3134,313.8043,4.6279,1494.0254,1494.0254,4.6168,4.9418,6.7277,255,0,0,0,0,13189.0778
+2,none,localai-off,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,41.6516,4799.7547,5.2783,6146.1686,6146.1686,4.8379,7.7897,11.916,255,0,0,0,0,13904.2176
+2,none,localai-on,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,42.6787,4767.4663,4.8239,5998.2834,5998.2834,4.7966,5.2198,7.8363,255,0,0,0,0,13943.2661
+2,none,stock,long-65536,1,100000,ok,1,1,1,0,usage,pass,,,matched,,42.3334,4797.6732,4.8975,6046.9689,6046.9689,4.8806,5.3589,7.1606,255,0,0,0,0,13904.5126
+2,none,localai-off,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,165.5482,122.6877,5.091,773.1456,773.1456,5.0575,9.4222,10.1272,127,0,0,0,0,1288.2448
+2,none,localai-on,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,205.1184,88.7945,4.2135,623.9907,623.9907,4.2058,4.6327,4.7932,127,0,0,0,0,1778.2717
+2,none,stock,short-P1,1,100000,ok,1,1,1,0,usage,pass,,,matched,,118.2968,522.316,4.4053,1081.8734,1081.8734,4.3587,4.8458,7.0844,127,0,0,0,0,252.5053
+2,none,localai-off,short-P16,16,100000,ok,16,16,15,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+2,none,localai-on,short-P16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+2,none,stock,short-P16,16,100000,ok,16,16,16,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,

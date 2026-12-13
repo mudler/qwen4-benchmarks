@@ -1,0 +1,106 @@
+rep,draft,arm,cell,slots,pool,status,expected,completed,at_cap,loops,input_check,auxiliary_check,probe_ok,probe_ms,label,reason,tok_s,ttft_ms,tpot_ms,latency_ms,p99_latency_ms,gap_p50_ms,gap_p99_ms,gap_max_ms,gaps,gaps_over_100ms,gaps_over_150ms,gaps_over_200ms,gaps_over_400ms,prefill_tok_s
+0,none,localai-off,4k-fit-P1,1,4352,ok,1,1,1,0,prefill log,pass,,,matched,,168.4982,363.4441,4.5322,1519.2684,1519.2684,4.4867,5.4729,7.1657,255,0,0,0,0,11867.3041
+0,none,localai-on,4k-fit-P1,1,4352,ok,1,1,1,0,prefill log,pass,,,matched,,172.1554,350.9207,4.4548,1486.99,1486.99,4.4245,4.8681,7.1492,255,0,0,0,0,12326.9532
+0,none,stock,4k-fit-P1,1,4352,ok,1,1,1,0,usage,pass,,,matched,,131.4116,783.5779,4.5654,1948.0244,1948.0244,4.5358,4.8015,7.2427,255,0,0,0,0,5323.4904
+0,none,localai-off,4k-fit-P16,16,69632,ok,16,16,12,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-on,4k-fit-P16,16,69632,ok,16,16,11,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,4k-fit-P16,16,69632,ok,16,16,12,3,usage,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-off,4k-fit-P32,32,139264,ok,32,32,25,5,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-on,4k-fit-P32,32,139264,ok,32,32,23,4,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,4k-fit-P32,32,139264,ok,32,32,22,4,usage,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-off,4k-pressure-P32,32,100000,ok,32,25,0,1,unknown,pass,,,counts,capacity / repetition / incomplete / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-on,4k-pressure-P32,32,100000,ok,32,32,26,2,prefill log,pass,,,counts,capacity / repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,4k-pressure-P32,32,100000,ok,32,0,0,0,unknown,pass,,,counts,capacity / incomplete / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-off,busy-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-on,busy-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,stock,busy-P16-N16,16,100000,ok,16,16,15,0,usage,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-off,busy-P16-N32,16,100000,ok,32,32,31,1,prefill log,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-on,busy-P16-N32,16,100000,ok,32,32,31,1,prefill log,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,stock,busy-P16-N32,16,100000,ok,32,32,31,0,usage,output cap,,,counts,output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-off,busy-P16-N64,16,100000,ok,64,64,63,0,prefill log,output cap,,,counts,output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-on,busy-P16-N64,16,100000,ok,64,64,62,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,busy-P16-N64,16,100000,ok,64,64,63,2,usage,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-off,busy-P32-N128,32,100000,ok,128,128,123,3,prefill log,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-on,busy-P32-N128,32,100000,ok,128,128,124,3,prefill log,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,stock,busy-P32-N128,32,100000,ok,128,128,126,2,usage,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-off,busy-P32-N32,32,100000,ok,32,32,31,0,prefill log,output cap,,,counts,output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-on,busy-P32-N32,32,100000,ok,32,32,32,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,stock,busy-P32-N32,32,100000,ok,32,32,32,0,usage,output cap,,,counts,auxiliary output,,,,,,,,,,,,,,
+0,none,localai-off,busy-P32-N64,32,100000,ok,64,64,58,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-on,busy-P32-N64,32,100000,ok,64,64,63,1,prefill log,output cap,,,counts,repetition / output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,stock,busy-P32-N64,32,100000,ok,64,64,62,0,usage,output cap,,,counts,output cap / auxiliary output,,,,,,,,,,,,,,
+0,none,localai-off,idle-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,708.3588,516.3218,18.6685,2887.2836,2889.8535,18.4204,21.4027,21.6724,2032,0,0,0,0,267.7292
+0,none,localai-on,idle-P16-N16,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,696.7079,517.4579,19.0401,2935.6661,2939.0248,18.7243,21.9622,22.3334,2032,0,0,0,0,262.7071
+0,none,stock,idle-P16-N16,16,100000,ok,16,16,16,0,usage,pass,,,matched,,703.8391,518.4283,18.7838,2904.4304,2909.5855,18.5702,21.4331,21.9303,2032,0,0,0,0,263.0714
+0,none,localai-off,idle-P16-N32,16,100000,ok,32,32,30,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-on,idle-P16-N32,16,100000,ok,32,32,30,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,stock,idle-P16-N32,16,100000,ok,32,32,32,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-off,idle-P16-N64,16,100000,ok,64,64,63,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-on,idle-P16-N64,16,100000,ok,64,64,60,1,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,idle-P16-N64,16,100000,ok,64,64,61,1,usage,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-off,idle-P32-N128,32,100000,ok,128,128,124,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-on,idle-P32-N128,32,100000,ok,128,128,124,2,prefill log,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,stock,idle-P32-N128,32,100000,ok,128,128,126,2,usage,pass,,,counts,repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-off,idle-P32-N32,32,100000,ok,32,32,32,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-on,idle-P32-N32,32,100000,ok,32,32,28,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,stock,idle-P32-N32,32,100000,ok,32,32,32,1,usage,pass,,,counts,repetition,,,,,,,,,,,,,,
+0,none,localai-off,idle-P32-N64,32,100000,ok,64,64,63,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-on,idle-P32-N64,32,100000,ok,64,64,64,1,prefill log,pass,,,counts,repetition,,,,,,,,,,,,,,
+0,none,stock,idle-P32-N64,32,100000,ok,64,64,62,0,usage,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-off,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,111.4818,1141.1008,4.5295,2296.3088,2296.3088,4.4998,4.9817,7.4679,255,0,0,0,0,14459.8304
+0,none,localai-on,long-16384,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,111.0908,1140.9808,4.5606,2304.2525,2304.2525,4.5237,5.2272,7.5107,255,0,0,0,0,14485.5269
+0,none,stock,long-16384,1,100000,ok,1,1,1,0,usage,pass,,,matched,,103.3177,1280.9475,4.6922,2477.5515,2477.5515,4.6442,5.5337,8.7431,255,0,0,0,0,12886.075
+0,none,localai-off,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-on,long-32768,1,100000,ok,1,1,0,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,stock,long-32768,1,100000,ok,1,1,0,0,usage,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,localai-off,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,174.2602,314.6525,4.5257,1469.0162,1469.0162,4.4972,4.9571,7.5752,255,0,0,0,0,13262.9602
+0,none,localai-on,long-4096,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,174.8973,319.5972,4.4853,1463.5042,1463.5042,4.4122,5.1251,8.9094,255,0,0,0,0,13062.0575
+0,none,stock,long-4096,1,100000,ok,1,1,1,0,usage,pass,,,matched,,169.0284,333.8706,4.6283,1514.4306,1514.4306,4.5583,5.346,8.2624,255,0,0,0,0,12504.1976
+0,none,localai-off,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,42.8232,4770.1351,4.7338,5977.9823,5977.9823,4.7055,4.9435,8.0512,255,0,0,0,0,13967.8426
+0,none,localai-on,long-65536,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,42.463,4807.9138,4.7854,6028.6685,6028.6685,4.7581,5.136,8.0513,255,0,0,0,0,13961.0583
+0,none,stock,long-65536,1,100000,ok,1,1,1,0,usage,pass,,,matched,,42.4587,4779.1436,4.9018,6029.3624,6029.3624,4.8624,5.3876,7.5093,255,0,0,0,0,13957.0444
+0,none,localai-off,mixed-32k,16,100000,ok,9,9,8,8,prefill log,pass,,,counts,capacity / repetition / output cap,,,,,,,,,,,,,,
+0,none,localai-on,mixed-32k,16,100000,ok,9,9,9,8,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,mixed-32k,16,100000,ok,9,9,9,8,usage,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-off,mixed-original,16,100000,ok,9,9,9,9,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-on,mixed-original,16,100000,ok,9,9,9,9,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,mixed-original,16,100000,ok,9,9,9,9,usage,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-off,osteady16,16,100000,ok,64,64,64,61,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-on,osteady16,16,100000,ok,64,64,64,62,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,osteady16,16,100000,ok,64,64,64,62,usage,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-off,osteady8,8,100000,ok,32,32,32,31,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-on,osteady8,8,100000,ok,32,32,32,32,prefill log,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,osteady8,8,100000,ok,32,32,32,32,usage,pass,,,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,localai-off,overload-100k,16,100000,ok,32,32,0,32,unknown,pass,1,66.4091,counts,capacity / repetition / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-on,overload-100k,16,100000,ok,32,32,32,32,prefill log,pass,1,1041.7506,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,overload-100k,16,100000,ok,32,0,0,32,unknown,pass,1,52.5015,counts,capacity / repetition / incomplete / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-off,prefix-shared-cold,16,100000,ok,16,16,16,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-on,prefix-shared-cold,16,100000,ok,16,16,16,1,prefill log,pass,,,counts,repetition,,,,,,,,,,,,,,
+0,none,stock,prefix-shared-cold,16,100000,ok,16,16,16,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-off,prefix-shared-warm,16,100000,ok,16,16,16,0,unknown,pass,,,counts,input unverified / cache reuse unverified,,,,,,,,,,,,,,
+0,none,localai-on,prefix-shared-warm,16,100000,ok,16,16,16,0,unknown,pass,,,counts,input unverified / cache reuse unverified,,,,,,,,,,,,,,
+0,none,stock,prefix-shared-warm,16,100000,ok,16,16,16,0,usage,pass,,,counts,cache reuse unverified,,,,,,,,,,,,,,
+0,none,localai-off,prefix-unique-cold,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,476.4968,1665.1053,20.3909,4254.7163,4297.199,18.6471,63.1273,409.0537,2032,15,15,15,7,486.0855
+0,none,localai-on,prefix-unique-cold,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,480.0482,1644.4721,20.2945,4221.606,4265.8635,18.6472,62.4739,412.1321,2032,15,15,15,7,492.0318
+0,none,stock,prefix-unique-cold,16,100000,ok,16,16,16,0,usage,pass,,,matched,,446.7862,2071.7667,19.6294,4565.0324,4582.4516,18.3165,56.5176,397.763,2032,15,15,7,0,381.2862
+0,none,localai-off,prefix-unique-warm,16,100000,ok,16,16,16,1,unknown,pass,,,counts,repetition / input unverified / cache reuse unverified,,,,,,,,,,,,,,
+0,none,localai-on,prefix-unique-warm,16,100000,ok,16,16,16,0,unknown,pass,,,counts,input unverified / cache reuse unverified,,,,,,,,,,,,,,
+0,none,stock,prefix-unique-warm,16,100000,ok,16,16,16,0,usage,pass,,,counts,cache reuse unverified,,,,,,,,,,,,,,
+0,none,localai-off,recovery-16k,16,16384,ok,16,13,5,5,unknown,pass,1,210.4889,counts,capacity / repetition / incomplete / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-on,recovery-16k,16,16384,ok,16,16,16,16,prefill log,pass,1,284.6452,counts,capacity / repetition,,,,,,,,,,,,,,
+0,none,stock,recovery-16k,16,16384,ok,16,0,0,0,unknown,pass,1,61.0903,counts,capacity / incomplete / output cap / input unverified,,,,,,,,,,,,,,
+0,none,localai-off,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,207.4313,82.7306,4.2057,617.0365,617.0365,4.1984,4.6093,4.6863,127,0,0,0,0,1921.9219
+0,none,localai-on,short-P1,1,100000,ok,1,1,1,0,prefill log,pass,,,matched,,205.5026,90.6738,4.1884,622.8153,622.8153,4.1802,4.5252,4.5608,127,0,0,0,0,1719.9678
+0,none,stock,short-P1,1,100000,ok,1,1,1,0,usage,pass,,,matched,,115.9344,537.6479,4.4522,1103.9229,1103.9229,4.3724,5.2671,6.901,127,0,0,0,0,246.4192
+0,none,localai-off,short-P16,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,697.4187,514.7019,19.0376,2932.857,2934.7158,18.6081,21.9545,45.7159,2032,0,0,0,0,257.5664
+0,none,localai-on,short-P16,16,100000,ok,16,16,16,0,prefill log,pass,,,matched,,653.4894,556.1599,20.1506,3115.398,3133.033,18.8318,40.0337,255.5518,2032,10,1,1,0,403.4943
+0,none,stock,short-P16,16,100000,ok,16,16,16,0,usage,pass,,,matched,,595.3092,1022.628,19.0052,3435.8413,3438.0342,18.5436,23.8907,44.4245,2032,0,0,0,0,127.5219
+0,none,localai-off,short-P32,32,100000,ok,32,32,32,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-on,short-P32,32,100000,ok,32,32,31,0,prefill log,pass,,,counts,output cap,,,,,,,,,,,,,,
+0,none,stock,short-P32,32,100000,ok,32,32,32,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-off,short-P4,4,100000,ok,4,4,4,0,prefill log,pass,,,matched,,460.5262,143.707,7.6171,1111.3257,1111.5653,7.3619,12.3731,28.1787,508,0,0,0,0,1018.2413
+0,none,localai-on,short-P4,4,100000,ok,4,4,4,0,prefill log,pass,,,matched,,451.7685,148.1727,7.7515,1132.7966,1133.0219,7.4532,11.8496,29.3823,508,0,0,0,0,985.3582
+0,none,stock,short-P4,4,100000,ok,4,4,4,0,usage,pass,,,matched,,341.1486,547.3035,7.4967,1499.7268,1500.764,7.3799,14.1975,19.7663,508,0,0,0,0,239.9568
+0,none,localai-off,short-P8,8,100000,ok,8,8,8,0,prefill log,pass,,,counts,other arm excluded,,,,,,,,,,,,,,
+0,none,localai-on,short-P8,8,100000,ok,8,8,8,1,prefill log,pass,,,counts,repetition,,,,,,,,,,,,,,
+0,none,stock,short-P8,8,100000,ok,8,8,8,0,usage,pass,,,counts,other arm excluded,,,,,,,,,,,,,,

@@ -1,0 +1,13 @@
+rep,first_case,slots,allocated,arm,n_batch,n_ubatch,layers
+1,short-P1,1,100096,localai-off,2048,2048,42
+1,short-P16,16,100096,localai-off,2048,256,42
+1,short-P1,1,100096,localai-on,2048,2048,42
+1,short-P16,16,100096,localai-on,2048,256,42
+1,short-P1,1,100096,stock,2048,2048,42
+1,short-P16,16,100096,stock,2048,256,42
+2,short-P1,1,100096,localai-off,2048,2048,42
+2,short-P16,16,100096,localai-off,2048,256,42
+2,short-P1,1,100096,localai-on,2048,2048,42
+2,short-P16,16,100096,localai-on,2048,256,42
+2,short-P1,1,100096,stock,2048,2048,42
+2,short-P16,16,100096,stock,2048,256,42

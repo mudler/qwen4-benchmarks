@@ -64,19 +64,27 @@ def environment(local):
     return dict(os.environ, LD_LIBRARY_PATH=f"{deps}:{lib}")
 
 
+def microbatch(spec):
+    # The 16-slot graph needs more GPU memory than the 5090 has at 2,048.
+    return 256 if spec["slots"] >= 16 else 2048
+
+
 def launch(arm, directory, spec, prefix, port):
     local = arm != "stock"
     env = environment(local)
     slots, pool = spec["slots"], spec["pool"]
+    split = pool == 139264
     address = f"localhost:{port}"
     if not local:
         cmd = ["native/bin/llama-server", "-m", "v2.gguf", "--alias", "qwen4",
                "--host", "localhost", "--port", str(port), "--no-ui", "--jinja",
                "-ngl", "99", "-t", "14", "-np", str(slots), "-c", str(pool),
-               "-fa", "on", "-b", "2048", "-ub", "2048", "-kvu", "-ctk", "f16",
+               "-fa", "on", "-b", "2048", "-ub", str(microbatch(spec)), "-kvu", "-ctk", "f16",
                "-ctv", "f16", "--fit", "off", "--repack", "-lm", "none", "-lzm", "off",
                "-ot", "per_layer_token_embd.weight=CPU", "-lv", "4", "-s", "1",
                "--cache-ram", "4096"]
+        if split:
+            cmd += ["-ncmoe", "5"]
     else:
         app = directory / "app"
         for name in ("home", "models", "data", "backends", "gen", "up", "config"):
@@ -86,6 +94,9 @@ def launch(arm, directory, spec, prefix, port):
         config = (RTX / "qwen4.yaml").read_text()
         config = config.replace("context_size: 32768", f"context_size: {pool}")
         config = config.replace("parallel:1", f"parallel:{slots}")
+        config = config.replace("ubatch:2048", f"ubatch:{microbatch(spec)}")
+        if split:
+            config += "  - n_cpu_moe:5\n"
         if prefix:
             config = config.replace("prompt_cache_all: false", "prompt_cache_all: true")
         if arm == "localai-on":
@@ -119,7 +130,8 @@ def gate(log, spec, arm):
     checks = {"slots": int(shape[1]), "allocated": int(shape[2]), "arm": arm}
     for name in ("n_batch", "n_ubatch"):
         values = re.findall(rf"\b{name}\s*=\s*(\d+)", log)
-        if not values or int(values[-1]) != 2048:
+        expected = 2048 if name == "n_batch" else microbatch(spec)
+        if not values or int(values[-1]) != expected:
             raise RuntimeError(f"Unverified {name}")
         checks[name] = int(values[-1])
     layers = re.search(r"offloaded (\d+)/(\d+) layers to GPU", log)
@@ -218,7 +230,8 @@ def measure(args, arm, cell, port, prefix, directory, state):
         status = "interference"
     result = dict(arm=arm, cell=cell, rep=args.rep, run="off", status=status,
                   slots=spec["slots"], pool_tokens=spec["pool"],
-                  server_prefill=prefill, peak_other_cores=peak)
+                  server_prefill=prefill, peak_other_cores=peak,
+                  cpu_expert_layers=5 if spec["pool"] == 139264 else 0)
     dump(out / "result.json", result)
     print(time.strftime("%T"), arm, cell, status, summary["phases"]["trace"]["outcomes"], flush=True)
 
