@@ -71,11 +71,13 @@ Control A used up to 825 MiB of swap. Small differences from this control need a
 | 0025 · Inclusive gate threshold | Both trials decoded more slowly than control B at all three lengths. The threshold made 165 of 330 traced gate launches eligible for 0024. | Leave the override off. |
 | 0024 · Split gate | With 0025 enabled, split improved decode against both inclusive trials at all three lengths. It still trailed control B at every length. | Keep the default gate path. |
 | 0096 · Lightning indexer | With four streams, the repeat measured 146.45 tokens/s per stream with the override off and 145.26 with it on. The isolated kernel result did not carry over. | Leave the override off. |
-| 0097 · Fused normalization | Prefill at 4,096 tokens reached 12,937 tokens/s against 11,675 and 12,653. At 16,384 tokens it fell below both controls. | No consistent improvement across lengths. |
+| 0097 · Fused normalization | Across [three pairs](../data/extended/rtx5090/hc-pairs.csv) without observed swap, prefill changed by +1.87%, +1.48% and −0.67% at 4,096 tokens. At 16,384 it fell by 0.32% to 0.33% each time. | Leave the override off. |
 
 The [dispatch traces](../data/extended/rtx5090/launch-counts.csv) include graph capture and exclude graph replay.
 On Q8_0, all 84 traced fused gates kept the long-row path. The short-row split in 0024 did not activate.
 On APEX, the 0014 diagnostic changed all 3,229 observed matrix-vector launches from staged to unstaged.
+In the [0097 repeats](../harness/extended/rtx5090/README.md#patch-0097-repeats-on-apex), the first control used up to 1,280 MiB of swap during measurement.
+We kept pair 1 as a diagnostic. In pairs 2 to 4, all 18 response hashes matched and the server recorded no storage reads during measured requests.
 The 0097 diagnostic recorded 316 normalization quantization launches and 316 matching pre-kernel launches.
 Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),
 [ranges](../data/extended/rtx5090/switch-summary.csv), [four-stream repeats](../harness/extended/rtx5090/README.md#repeats)

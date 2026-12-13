@@ -327,3 +327,33 @@ The initial series, repeats and repack diagnostic with nine CPU layers produced 
 For four slots, stock and patched runs matched on 5 of 12 measured hashes.
 For eight slots they matched on 7 of 24. Throughput rose from 50.34 to 52.96 tokens/s at four slots and from 82.28 to 84.17 at eight slots.
 The [main](../../../data/extended/rtx5090/q8/screen.jsonl) and [diagnostic](../../../data/extended/rtx5090/q8/diagnostics-screen.jsonl) text checks covered all 168 Q8_0 responses, including warmups, with no loop flags.
+
+## Patch 0097 repeats on APEX
+
+Each pair starts two fresh server processes. Pair 1 starts with the switch off. The order reverses in each following pair.
+Each server runs one warmup and three measured prompts at each length. No other benchmark or download ran during the test.
+
+The [memory samples](../../../data/extended/rtx5090/hc-memory.csv) show 1,313 MiB of process swap in warmup and up to 1,280 MiB in measured requests during the first control.
+We retained pair 1 as a diagnostic and added pair 4 to get three pairs without observed swap.
+For pairs 2 to 4, every measured request had zero process storage reads and all 18 paired output hashes matched.
+[Guest CPU steal](../../../data/extended/rtx5090/hc-steal.csv) reached at most 0.11% during those requests.
+
+| Pair | Prefill change at 4,096 | Prefill change at 16,384 | Decode change at 4,096 | Decode change at 16,384 |
+|---|---:|---:|---:|---:|
+| 2 | +1.87% | −0.32% | +2.32% | +1.98% |
+| 3 | +1.48% | −0.33% | −2.47% | +0.97% |
+| 4 | −0.67% | −0.33% | +0.22% | −0.45% |
+
+The [paired medians](../../../data/extended/rtx5090/hc-pairs.csv) show a small, consistent decrease in prefill at 16,384 tokens.
+The 4,096-token prefill and both decode comparisons vary in direction. Leave the switch at its default on this evidence.
+
+```sh
+bash clean-hc.sh
+set -- runs/hc-repeat-*
+python switch-export.py "$@" >hc-repeat.jsonl
+python ../summary.py hc-repeat.jsonl >hc-summary.csv
+python memory.py "$@" >hc-memory.csv
+python hc-repeat.py <hc-repeat.jsonl >hc-pairs.csv
+python screen.py "$@" >hc-screen.jsonl
+python steal.py "$@" >hc-steal.csv
+```
