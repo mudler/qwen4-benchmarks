@@ -35,10 +35,13 @@ for path in map(Path, sys.argv[1:]):
         if line.strip()
     ]
     buffers = re.findall(
-        r"(\S+) model buffer size =\s+([0-9.]+) MiB", (path / "server.log").read_text()
+        r"(\S+) model buffer size =\s+([0-9.]+) MiB",
+        ((path / "server.log").read_text() if (path / "server.log").exists() else ""),
     )
     for line in (path / "results.jsonl").read_text().splitlines():
         r = json.loads(line)
+        if r["before"].get("pid") != r["after"].get("pid"):
+            continue  # The API warmup spans two processes.
         s = [r["before"], r["after"]] + [
             x for x in samples if r["before"]["t"] < x["t"] < r["after"]["t"]
         ]

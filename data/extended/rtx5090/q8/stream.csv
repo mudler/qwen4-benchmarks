@@ -1,0 +1,2 @@
+run,direct_io_files,device_mib,experts_mib,host_mib,ubatch_max,hits,misses,host_hits,host_misses,fallback,disk_reads,disk_mib,large_uploads,large_disk_gib,large_read_seconds
+q8-stream,1,24575.62,32640.00,8191.88,8,163213,3094,51,3043,0,9024,9699.56,585,37.39,34.20

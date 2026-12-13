@@ -36,6 +36,7 @@ def parse():
     )
     p.add_argument("--name")
     p.add_argument("--model", default="v2.gguf")
+    p.add_argument("--repack", action="store_true")
     p.add_argument("--slots", type=int, default=1)
     p.add_argument("--lengths", type=int, nargs="+", default=[512, 4096, 16384])
     p.add_argument("--rounds", type=int, default=3)
@@ -109,7 +110,7 @@ cmd = [
     "f16",
     "--fit",
     "off",
-    "--no-repack",
+    "--repack" if args.repack else "--no-repack",
     "-ot",
     "per_layer_token_embd.weight=CPU",
     "--no-ui",

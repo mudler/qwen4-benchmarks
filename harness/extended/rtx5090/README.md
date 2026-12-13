@@ -221,3 +221,109 @@ python screen.py $(dirname runs/*/results.jsonl) >screen.jsonl
 The [screen](../../../data/extended/rtx5090/screen.jsonl) checks 278 complete responses, including matches by SHA-256 digest.
 Only prefixes of 243 other responses were available, mainly for concurrent runs and expert offload.
 The two 0010 repetitions were the only flags. The check detects simple text loops and cannot assess answer quality.
+
+## Q8_0
+
+Use [q8.sh](q8.sh) to download and verify both shards of [Unsloth Q8_0](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/Q8_0).
+These measurements use the same prompts, sampling settings, token budgets and server builds as APEX.
+Q8_0 needs a different placement. The per-layer embedding table occupies 20,752.42 MiB and the active routed expert weights occupy 32,640 MiB. The files include another 816 MiB of routed experts for an unused prediction layer.
+Neither the GPU nor host RAM can hold all the experts on its own.
+
+The main placement computes the first nine layers of routed experts on the CPU. The standalone servers report 27,719.03 MiB of CUDA model buffers and 7,859.31 MiB of CUDA host model buffers.
+The `-lm none` option disables ordinary memory mapping. With `-lzm auto`, both servers still map the PLE table and load its rows on demand.
+The LocalAI frontend uses `mmap: false`, `lazy_mode:auto` and `n_cpu_moe:9`.
+Expect storage reads during requests. The server does not preload the entire PLE table.
+The seven-layer diagnostic moves another 1,632 MiB of expert weights to the GPU.
+
+```sh
+bash q8.sh
+bash q8runs.sh
+bash q8-extra.sh
+set -- runs/q8-patched runs/q8-stock runs/q8-api runs/q8-stream runs/q8-ram7 \
+       runs/q8-ram-p4 runs/q8-ram-p8 runs/q8-stockram-p4 runs/q8-stockram-p8
+mkdir -p q8
+python export.py "$@" >q8/requests.jsonl
+python ../summary.py q8/requests.jsonl >q8/summary.csv
+python memory.py "$@" >q8/memory.csv
+python screen.py "$@" >q8/screen.jsonl
+python stream.py runs/q8-stream >q8/stream.csv
+python stream.py runs/stream-p1 runs/stream20 >stream.csv
+python launch-counts.py runs/trace-default runs/trace-switches runs/trace-hc-pdl runs/q8-trace >launch-counts.csv
+```
+
+The [stream counters](../../../data/extended/rtx5090/stream.csv) for APEX and [Q8_0](../../../data/extended/rtx5090/q8/stream.csv) include warmup.
+The host hit count covers misses on the device for batches of up to eight tokens.
+The last three columns count large uploads, their storage reads in GiB and time spent reading.
+Process counters in [memory.csv](../../../data/extended/rtx5090/q8/memory.csv) cover the entire request, including PLE reads. Measured bursts exclude the model load.
+
+The 24 GiB GPU and 8 GiB host cache run used direct I/O.
+The host cache served 51 of 3,094 device misses. The three measured bursts read 5,553, 5,182 and 3,890 MiB from storage.
+One of the three measured response hashes matched the nine-layer CPU configuration. No swap appeared in the process samples.
+
+### CPU scheduling and comparisons
+
+All 12 one-slot responses including warmups match across the two standalone servers and the LocalAI API with nine CPU layers.
+The first series has a large decode difference between the API and standalone servers. **Do not infer an API speedup.**
+The guest saw different levels of CPU contention during the separate server runs.
+[Steal time](../../../data/extended/rtx5090/q8/steal.csv) measures the share of aggregate guest CPU time that the hypervisor spent elsewhere.
+The initial stock measurements saw 1.355% to 3.541% steal. The API saw at most 0.023%.
+The earliest patched measurements have no steal samples. Samples for 16,384 tokens show 1.80% to 2.64%.
+The correlation does not isolate a cause.
+
+The guest exposes one NUMA node with 14 virtual cores.
+All three logs report 14 generation threads, 14 batch threads, a unified KV cache and 32,768 tokens for a single slot.
+The gRPC log confirms nine CPU expert layers. It does not print all resolved settings.
+The YAML requests flash attention, F16 keys and values and batches and microbatches of 2,048 tokens.
+The standalone logs confirm these settings. The standalone command disables weight repacking and the gRPC service keeps its default.
+The Q8_0 API memory samples track the gRPC child. The first warmup starts before that process exists and has no memory row.
+
+Record CPU counters during the run, then use [steal.py](steal.py) to match the enclosing intervals to each request burst.
+Sampling began during the first 16,384-token warmup, with one-second intervals. A second sampler started during the API test with 250 ms intervals.
+Rates use the first eight counters of the aggregate `cpu` line. The numerator is the change in the eighth counter.
+
+```sh
+while true; do date +%s.%N; head -1 /proc/stat; sleep 0.25; done > q8-cpu.log &
+sampler=$!
+# Run the Q8 tests here.
+kill "$sampler"
+python steal.py runs/q8-* >q8/steal.csv
+```
+
+### CUDA activation
+
+The [dispatch counts](../../../data/extended/rtx5090/launch-counts.csv) include two more untimed diagnostics.
+The APEX run with patch 0097 enabled and 0014 disabled records 316 normalization quantization launches and 316 corresponding pre kernels.
+All 3,229 observed quantized matrix-vector launches have staging disabled, compared with all 3,229 enabled in the control.
+
+The Q8_0 trace uses one 512-token prompt with the 0010, 0024, 0025 and 0097 switches on.
+It records 120 JIWZ launches out of 988, and 158 launches of each 0097 kernel.
+All 84 fused gates keep the long-row kernel even with 0025 enabled. There is no short-row gate to split with 0024.
+
+### Q8_0 controls
+
+The [repeat series](../../../data/extended/rtx5090/q8/diagnostics-summary.csv) reverses the order of the standalone servers and keeps the original nine CPU expert layers.
+At 512 tokens, stock decode changed from 20.92 to 34.57 tokens/s. Patched decode changed from 20.83 to 17.03.
+The repeated runs saw 0.927% to 4.892% CPU steal across the three prompt sizes.
+The measurements are too variable to support a speedup claim for the patch set.
+
+Moving two expert layers back to the GPU left 1,024 MiB of headroom at the measured peak.
+The seven-layer CPU run decoded at 43.13 tokens/s with a range of 35.33 to 49.49.
+All three measured response hashes differed from the nine-layer run. The text loop screen flagged none of them.
+
+```sh
+bash q8-repack.sh
+set -- runs/q8-repeat-* runs/q8-repack
+python switch-export.py "$@" >q8/diagnostics.jsonl
+python ../summary.py q8/diagnostics.jsonl >q8/diagnostics-summary.csv
+python memory.py "$@" >q8/diagnostics-memory.csv
+python screen.py "$@" >q8/diagnostics-screen.jsonl
+```
+
+The separate `--repack` diagnostic retained the same CUDA host buffers and decoded at 36.22 tokens/s.
+The [Q8_0 repack dispatch](https://github.com/ggml-org/llama.cpp/blob/87fc32a540247fdf74e0f34ed534b6790ed2501b/ggml/src/ggml-cpu/repack.cpp#L5119-L5150) selects Arm or RISC-V kernels.
+Enabling the option does not demonstrate that repacking ran on this x86 host.
+The initial series, repeats and repack diagnostic with nine CPU layers produced identical response text for the same one-slot requests.
+
+For four slots, stock and patched runs matched on 5 of 12 measured hashes.
+For eight slots they matched on 7 of 24. Throughput rose from 50.34 to 52.96 tokens/s at four slots and from 82.28 to 84.17 at eight slots.
+The [main](../../../data/extended/rtx5090/q8/screen.jsonl) and [diagnostic](../../../data/extended/rtx5090/q8/diagnostics-screen.jsonl) text checks covered all 168 Q8_0 responses, including warmups, with no loop flags.

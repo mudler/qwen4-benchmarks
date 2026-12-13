@@ -28,6 +28,34 @@ The [direct I/O counters](../data/extended/rtx5090/stream.csv) cover the entire 
 Large batches read 25.76 GiB and 22.03 GiB respectively for the 16 GiB and 20 GiB GPU caches.
 See the [build and run commands](../harness/extended/rtx5090/README.md) and [memory measurements](../data/extended/rtx5090/memory.csv).
 
+## RTX 5090 memory placement with Q8_0
+
+**The initial Q8_0 runs cannot isolate the effect of the LocalAI API.**
+The VM lost 1.355% to 3.541% of CPU time to other workloads during the stock runs and at most 0.023% during the API runs.
+The first patched run lacks CPU contention samples for the 512-token prompt.
+A [separate repeat](../data/extended/rtx5090/q8/diagnostics-summary.csv) at 512 tokens changed stock decode from 20.92 to 34.57 tokens/s.
+Patched decode changed from 20.83 to 17.03 tokens/s. This placement was sensitive to run conditions.
+The standalone servers disabled weight repacking. The gRPC service used its default.
+The [repack diagnostic](../harness/extended/rtx5090/README.md#q8_0-controls) could not confirm a repack kernel on this x86 host.
+See the [CPU scheduling notes](../harness/extended/rtx5090/README.md#cpu-scheduling-and-comparisons) and [samples](../data/extended/rtx5090/q8/steal.csv).
+
+One stream, 512 prompt tokens, 128 generated tokens. All rates are medians.
+Prefill measures prompt processing. TTFT measures the wait for the first output token.
+
+| Engine | Placement | Prefill tok/s | TTFT ms | Decode tok/s |
+|---|---|---:|---:|---:|
+| Patched llama.cpp | Seven expert layers on CPU, lazy PLE reads | 680.12 | 769.55 | 43.13 |
+| LocalAI | Nine expert layers on CPU, lazy PLE reads | 812.23 | 649.15 | 76.98 |
+| Patched llama.cpp | Nine expert layers on CPU, lazy PLE reads | 679.85 | 769.72 | 20.83 |
+| llama.cpp | Nine expert layers on CPU, lazy PLE reads | 771.85 | 680.44 | 20.92 |
+| Patched llama.cpp | 24 GiB GPU and 8 GiB host cache | 114.70 | 4,480.94 | 53.40 |
+
+LocalAI includes its HTTP and gRPC services. Patched llama.cpp runs the server directly.
+Moving two expert layers back to the GPU changed all three measured output hashes at 512 tokens.
+The 24 GiB GPU cache run used [direct I/O](../data/extended/rtx5090/q8/stream.csv).
+The three measured bursts read 5,553, 5,182 and 3,890 MiB from storage.
+See the [build and run commands](../harness/extended/rtx5090/README.md) and [memory measurements](../data/extended/rtx5090/q8/memory.csv).
+
 ## CUDA patch decisions
 
 **Keep the existing defaults for this APEX model on the RTX 5090.**
@@ -46,7 +74,10 @@ Control A used up to 825 MiB of swap. Small differences from this control need a
 | 0097 · Fused normalization | Prefill at 4,096 tokens reached 12,937 tokens/s against 11,675 and 12,653. At 16,384 tokens it fell below both controls. | No consistent improvement across lengths. |
 
 The [dispatch traces](../data/extended/rtx5090/launch-counts.csv) include graph capture and exclude graph replay.
-They verify which code paths ran. Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),
+On Q8_0, all 84 traced fused gates kept the long-row path. The short-row split in 0024 did not activate.
+On APEX, the 0014 diagnostic changed all 3,229 observed matrix-vector launches from staged to unstaged.
+The 0097 diagnostic recorded 316 normalization quantization launches and 316 matching pre-kernel launches.
+Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),
 [ranges](../data/extended/rtx5090/switch-summary.csv), [four-stream repeats](../harness/extended/rtx5090/README.md#repeats)
 and [reproduction commands](../harness/extended/rtx5090/README.md#cuda-switches-on-apex) to check the timing results.
 Output differences alone cannot establish a kernel error.
@@ -122,7 +153,12 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream20-completions) | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
 | RTX 5090 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | RTX 5090 | [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
+| RTX 5090 | [LocalAI](#rtx5090-q8-0-experts-ram-completions) | Q8_0 | experts-ram | completions | 3/3 |
+| RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-experts-ram-completions) | Q8_0 | experts-ram | completions | 5/5 |
+| RTX 5090 | [llama.cpp](#rtx5090-q8-0-experts-ram-completions) | Q8_0 | experts-ram | completions | 5/5 |
+| RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-experts-ram7-completions) | Q8_0 | experts-ram7 | completions | 1/1 |
 | RTX 5090 | [PolyStrata](#rtx5090-q8-0-off-native) | Q8_0 | off | native | 4/5 |
+| RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-stream24-completions) | Q8_0 | stream24 | completions | 1/1 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
@@ -341,6 +377,40 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Basalt | 512 | 4 | 12/12 | 3/3 | 8,278.10 | 257.92 | 4.63 | 215.89 | 606.20 |
 | Basalt | 512 | 8 | 24/24 | 3/3 | 8,325.20 | 507.25 | 5.86 | 170.79 | 819.71 |
 
+<a name="rtx5090-q8-0-experts-ram-completions"></a>
+
+## RTX 5090 · Q8_0 · experts-ram · completions
+
+![Prefill and decode rates for RTX 5090 · Q8_0 · experts-ram · completions](../charts/extended/rtx5090-q8-0-experts-ram-completions.svg)
+
+![Throughput and per-stream decode rates for RTX 5090 · Q8_0 · experts-ram · completions](../charts/extended/rtx5090-q8-0-experts-ram-completions-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 812.23 | 649.15 | 12.99 | 76.98 | 56.14 |
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 679.85 | 769.72 | 48.01 | 20.83 | 18.72 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 771.85 | 680.44 | 47.79 | 20.92 | 18.96 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 1,115.61 | 3,712.03 | 12.94 | 77.30 | 23.60 |
+| Patched llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 975.97 | 4,235.38 | 29.71 | 33.66 | 17.31 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,132.41 | 3,653.82 | 37.55 | 26.63 | 15.37 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 2,060.00 | 8,072.15 | 13.56 | 73.73 | 13.10 |
+| Patched llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 2,055.37 | 8,117.52 | 33.35 | 29.98 | 10.82 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 2,076.13 | 8,008.33 | 32.85 | 30.44 | 10.51 |
+| Patched llama.cpp | 512 | 4 | 12/12 | 3/3 | 519.34 | 1,082.17 | 67.59 | 14.79 | 52.96 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 548.75 | 1,021.39 | 72.17 | 13.86 | 50.34 |
+| Patched llama.cpp | 512 | 8 | 24/24 | 3/3 | 383.18 | 1,552.39 | 83.36 | 12.00 | 84.17 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 372.73 | 1,626.97 | 84.94 | 11.77 | 82.28 |
+
+<a name="rtx5090-q8-0-experts-ram7-completions"></a>
+
+## RTX 5090 · Q8_0 · experts-ram7 · completions
+
+![Prefill and decode rates for RTX 5090 · Q8_0 · experts-ram7 · completions](../charts/extended/rtx5090-q8-0-experts-ram7-completions.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 680.12 | 769.55 | 23.19 | 43.13 | 34.46 |
+
 <a name="rtx5090-q8-0-off-native"></a>
 
 ## RTX 5090 · Q8_0 · off · native
@@ -356,6 +426,16 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 2,139.94 | 7,733.41 | 8.39 | 119.19 | 14.43 |
 | PolyStrata | 512 | 4 | 12/12 | 3/3 | 5,037.04 | 824.42 | 13.02 | 76.91 | 206.86 |
 | PolyStrata | 512 | 8 | 24/24 | 2/3 | — | — | — | — | — |
+
+<a name="rtx5090-q8-0-stream24-completions"></a>
+
+## RTX 5090 · Q8_0 · stream24 · completions
+
+![Prefill and decode rates for RTX 5090 · Q8_0 · stream24 · completions](../charts/extended/rtx5090-q8-0-stream24-completions.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 114.70 | 4,480.94 | 18.73 | 53.40 | 18.66 |
 
 <a name="thor-balanced-ple-q8-0-off-native"></a>
 

@@ -38,7 +38,7 @@ for path in map(pathlib.Path, sys.argv[1:]):
                             if cfg["device"] == 16384
                             else f"stream{cfg['device'] // 1024}",
                             "stockram": "experts-ram",
-                            "ram": "experts-ram",
+                            "ram": "experts-ram7" if cfg.get("cpu") == 7 else "experts-ram",
                         }.get(cfg["arm"], cfg["arm"]),
                         "interface": "completions",
                         "prompt_tokens": r["pp"],

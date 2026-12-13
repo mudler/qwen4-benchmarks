@@ -9,6 +9,7 @@ PLACEMENTS = {APEX: {
     "stream20": "20 GiB GPU and 3 GiB host cache",
     "stream": "16 GiB GPU and 4 GiB host cache",
 }, "Q8_0": {
+    "experts-ram7": "Seven expert layers on CPU, lazy PLE reads",
     "experts-ram": "Nine expert layers on CPU, lazy PLE reads",
     "stream24": "24 GiB GPU and 8 GiB host cache",
 }}
@@ -40,6 +41,16 @@ def highlights(rows, name, fmt):
                     f"That configuration decoded **{fmt(resident['decode_tps'])} tokens/s** in the patched standalone server.",
                     f"Moving four expert layers to the CPU reduced the median to **{fmt(cpu['decode_tps'])} tokens/s**.",
                     "For this model and memory budget, try moving the PLE table first.", ""]
+        if weights == "Q8_0":
+            result += [
+                "**The initial Q8_0 runs cannot isolate the effect of the LocalAI API.**",
+                "The VM lost 1.355% to 3.541% of CPU time to other workloads during the stock runs and at most 0.023% during the API runs.",
+                "The first patched run lacks CPU contention samples for the 512-token prompt.",
+                "A [separate repeat](../data/extended/rtx5090/q8/diagnostics-summary.csv) at 512 tokens changed stock decode from 20.92 to 34.57 tokens/s.",
+                "Patched decode changed from 20.83 to 17.03 tokens/s. This placement was sensitive to run conditions.",
+                "The standalone servers disabled weight repacking. The gRPC service used its default.",
+                "The [repack diagnostic](../harness/extended/rtx5090/README.md#q8_0-controls) could not confirm a repack kernel on this x86 host.",
+                "See the [CPU scheduling notes](../harness/extended/rtx5090/README.md#cpu-scheduling-and-comparisons) and [samples](../data/extended/rtx5090/q8/steal.csv).", ""]
         result += ["One stream, 512 prompt tokens, 128 generated tokens. All rates are medians.",
                    "Prefill measures prompt processing. TTFT measures the wait for the first output token.", "",
                    "| Engine | Placement | Prefill tok/s | TTFT ms | Decode tok/s |",
@@ -55,6 +66,11 @@ def highlights(rows, name, fmt):
             result += ["The streaming runs read data from storage. The 16 GiB GPU cache run also used swap."]
             result += ["The [direct I/O counters](../data/extended/rtx5090/stream.csv) cover the entire server lifetime, including warmup.",
                        "Large batches read 25.76 GiB and 22.03 GiB respectively for the 16 GiB and 20 GiB GPU caches."]
+        if weights == "Q8_0" and "experts-ram7" in by_mode:
+            result += ["Moving two expert layers back to the GPU changed all three measured output hashes at 512 tokens."]
+        if weights == "Q8_0" and "stream24" in by_mode:
+            result += ["The 24 GiB GPU cache run used [direct I/O](../data/extended/rtx5090/q8/stream.csv).",
+                       "The three measured bursts read 5,553, 5,182 and 3,890 MiB from storage."]
         memory = "q8/memory.csv" if weights == "Q8_0" else "memory.csv"
         result += ["See the [build and run commands](../harness/extended/rtx5090/README.md) and "
                    f"[memory measurements](../data/extended/rtx5090/{memory}).", ""]
@@ -79,7 +95,10 @@ def patch_decisions():
         "| 0096 · Lightning indexer | With four streams, the repeat measured 146.45 tokens/s per stream with the override off and 145.26 with it on. The isolated kernel result did not carry over. | Leave the override off. |",
         "| 0097 · Fused normalization | Prefill at 4,096 tokens reached 12,937 tokens/s against 11,675 and 12,653. At 16,384 tokens it fell below both controls. | No consistent improvement across lengths. |",
         "", "The [dispatch traces](../data/extended/rtx5090/launch-counts.csv) include graph capture and exclude graph replay.",
-        "They verify which code paths ran. Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),",
+        "On Q8_0, all 84 traced fused gates kept the long-row path. The short-row split in 0024 did not activate.",
+        "On APEX, the 0014 diagnostic changed all 3,229 observed matrix-vector launches from staged to unstaged.",
+        "The 0097 diagnostic recorded 316 normalization quantization launches and 316 matching pre-kernel launches.",
+        "Use the [measured comparisons](../data/extended/rtx5090/switch-comparison.csv),",
         "[ranges](../data/extended/rtx5090/switch-summary.csv), [four-stream repeats](../harness/extended/rtx5090/README.md#repeats)",
         "and [reproduction commands](../harness/extended/rtx5090/README.md#cuda-switches-on-apex) to check the timing results.",
         "Output differences alone cannot establish a kernel error.", "",

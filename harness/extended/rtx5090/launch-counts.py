@@ -17,6 +17,10 @@ w.writerow(
         "li_vector",
         "li_tile4",
         "li_tile8",
+        "hc_quantize",
+        "hc_pre",
+        "mmvq_stage",
+        "mmvq_no_stage",
     ]
 )
 for name in sys.argv[1:]:
@@ -34,5 +38,9 @@ for name in sys.argv[1:]:
             log.count("lightning_indexer_kernel_vec"),
             len(re.findall(r"lightning_indexer_kernel_tile.*ELi4EEv", log)),
             len(re.findall(r"lightning_indexer_kernel_tile.*ELi8EEv", log)),
+            log.count("localai_hc_norm_quantize"),
+            log.count("localai_hc_norm_pre"),
+            len(re.findall(r"mul_mat_vec_q<.* stage=[1-9]", log)),
+            len(re.findall(r"mul_mat_vec_q<.* stage=0", log)),
         ]
     )
