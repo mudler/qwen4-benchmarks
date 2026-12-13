@@ -23,7 +23,7 @@ Ollama reads the PLE on demand. Strata reads it from disk. Basalt requests RAM. 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 5,757.60<br>225.50<br>107.48 | 12,236.66<br>217.69<br>376.34 | 13,658.94<br>212.77<br>1,321.84 | 405.03 | 496.43 |
-| [LocalAI](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,143.85<br>244.71<br>91.43 | 12,401.97<br>237.29<br>370.79 | 13,690.87<br>231.12<br>1,326.78 | — | — |
+| [LocalAI](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,143.85<br>244.71<br>91.43 | 12,401.97<br>237.29<br>370.79 | 13,690.87<br>231.12<br>1,326.78 | 463.22 | 598.43 |
 | [Ollama](#rtx5090-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 842.07<br>171.70<br>709.60 | 1,148.43<br>160.47<br>3,849.70 | 1,708.94<br>174.23<br>9,601.49 | 230.14 | 194.30 |
 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 743.54<br>161.98<br>689.44 | 941.05<br>159.79<br>4,355.93 | 2,048.15<br>154.54<br>8,008.08 | 221.22 | 238.29 |
 | [PolyStrata](#rtx5090-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,480.62<br>208.69<br>214.28 | 13,057.06<br>243.50<br>320.15 | 12,390.53<br>234.17<br>1,328.33 | 377.23 | 607.16 |
@@ -124,8 +124,11 @@ Control A used up to 825 MiB of swap. Small differences from this control need a
 | 0010 · Tile order | Only 2 of 18 response hashes matched both controls. Two runs of the same 4,096-token prompt repeated a numeric pattern in a filename. | Leave the override off. Investigate the changed outputs before comparing speed. |
 | 0012 · Padding | The grouped-query ratio is eight. It already fills the tile. | No padding to remove here. |
 | 0014 · Weight staging | Disabling staging reduced median decode speed at all three lengths against controls B and C. At 512 tokens, decode fell to 231.73 tokens/s from 243.79 and 241.24. | Keep staging enabled. |
+| 0015 · Matrix-matrix threshold | The SM 120 path uses the upstream threshold. | No change for this GPU. |
+| 0016 · Group by expert | Grouping reduced total throughput to 397.21 tokens/s at P4 and 493.12 at P8. Both controls exceeded 443 at P4 and 587 at P8. | Leave the override off. |
 | 0025 · Inclusive gate threshold | Both trials decoded more slowly than control B at all three lengths. The threshold made 165 of 330 traced gate launches eligible for 0024. | Leave the override off. |
 | 0024 · Split gate | With 0025 enabled, split improved decode against both inclusive trials at all three lengths. It still trailed control B at every length. | Keep the default gate path. |
+| 0026 · Matrix-vector geometry | At 512 tokens, forcing the layout reduced single-stream decode to 229.08 tokens/s from 239.81 and 242.74. It trailed both controls at 4K and 16K too. | Leave the override off. All 18 output hashes changed. |
 | 0096 · Lightning indexer | With four streams, the repeat measured 146.45 tokens/s per stream with the override off and 145.26 with it on. The isolated kernel result did not carry over. | Leave the override off. |
 | 0097 · Fused normalization | Across [three pairs](../data/extended/rtx5090/hc-pairs.csv) without observed swap, prefill changed by +1.87%, +1.48% and −0.67% at 4,096 tokens. At 16,384 it fell by 0.32% to 0.33% each time. | Leave the override off. |
 
@@ -236,12 +239,13 @@ Equal token counts allow timing comparisons. These checks do not measure answer 
 |---|---|---|---:|---:|---:|---:|---:|
 | GB10 | APEX-I-Balanced-v2 | off | 3/3 | 3/3 | 3/3 | 0/12 | 3/24 |
 | GB10 | Q8_0 | off | 3/3 | 3/3 | 3/3 | 1/12 | 4/24 |
-| RTX 5090 | APEX-I-Balanced-v2 | ple-ram | 3/3 | 3/3 | 3/3 | — | — |
+| RTX 5090 | APEX-I-Balanced-v2 | ple-ram | 3/3 | 3/3 | 3/3 | 3/12 | 3/24 |
 | RTX 5090 | Q8_0 | experts-ram | 3/3 | 3/3 | 3/3 | — | — |
 | Thor | APEX-I-Balanced-v2 | off | 1/3 | 0/3 | 0/3 | 0/12 | 2/24 |
 
 **RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.
-The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.
+The [concurrent LocalAI API tests](../harness/extended/rtx5090/frontend/README.md) ran separately with no other GPU client observed.
+The table retains the standalone sample. Concurrent text hashes also differ between stock and patched runs.
 A [separate repeat without package extraction](../harness/extended/rtx5090/README.md#repeats) gave 509.80 total tokens/s for stock and 575.21 for patched.
 Six of 24 measured output hashes matched.
 
@@ -284,7 +288,7 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-index-completions) | APEX-I-Balanced-v2 | index | completions | 1/1 |
 | RTX 5090 | [Ollama](#rtx5090-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 5/5 |
 | RTX 5090 | [PolyStrata](#rtx5090-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
-| RTX 5090 | [LocalAI](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX-I-Balanced-v2 | ple-ram | completions | 3/3 |
+| RTX 5090 | [LocalAI](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | [llama.cpp](#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream-completions) | APEX-I-Balanced-v2 | stream | completions | 1/1 |
@@ -508,8 +512,10 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | LocalAI | 16,384 | 1 | 3/3 | 3/3 | 13,690.87 | 1,326.78 | 4.33 | 231.12 | 68.12 |
 | Patched llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 13,694.03 | 1,317.70 | 4.32 | 231.24 | 68.55 |
 | llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 13,658.94 | 1,321.84 | 4.70 | 212.77 | 66.68 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 2,475.16 | 209.70 | 6.93 | 144.20 | 463.22 |
 | Patched llama.cpp | 512 | 4 | 12/12 | 3/3 | 2,543.87 | 272.15 | 6.91 | 144.70 | 445.23 |
 | llama.cpp | 512 | 4 | 12/12 | 3/3 | 2,536.30 | 270.79 | 7.83 | 127.68 | 405.03 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 1,522.47 | 444.20 | 9.57 | 104.45 | 598.43 |
 | Patched llama.cpp | 512 | 8 | 24/24 | 3/3 | 1,312.83 | 567.61 | 9.43 | 106.16 | 582.98 |
 | llama.cpp | 512 | 8 | 24/24 | 3/3 | 1,382.25 | 556.93 | 11.78 | 84.92 | 496.43 |
 

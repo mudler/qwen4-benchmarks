@@ -1,0 +1,15 @@
+{"name": "mmvq-timing-p1-off-a", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.503}
+{"name": "mmvq-timing-p1-off-b", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.392}
+{"name": "mmvq-timing-p1-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.467}
+{"name": "mmvq-timing-p4-off-a", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.414}
+{"name": "mmvq-timing-p4-off-b", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.441}
+{"name": "mmvq-timing-p4-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.438}
+{"name": "mmvq-timing-p8-off-a", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.019}
+{"name": "mmvq-timing-p8-off-b", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.425}
+{"name": "mmvq-timing-p8-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.056}
+{"name": "mmvq-trace-p1-off", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.4}
+{"name": "mmvq-trace-p1-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.057}
+{"name": "mmvq-trace-p4-off", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.477}
+{"name": "mmvq-trace-p4-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "mmvq-trace-p8-off", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}
+{"name": "mmvq-trace-p8-on", "exit_status": 0, "peak_other_gpu_processes": 0, "peak_other_cpu_cores": 0.038}

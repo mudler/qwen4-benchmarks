@@ -1,0 +1,3 @@
+device,engine,weights,mode,interface,prompt_tokens,concurrency,reps,completed,expected,valid_reps,ttft_ms,ttft_ms_min,ttft_ms_max,tpot_ms,tpot_ms_min,tpot_ms_max,decode_tps,decode_tps_min,decode_tps_max,prefill_tps,prefill_tps_min,prefill_tps_max,throughput_tps,throughput_tps_min,throughput_tps_max
+rtx5090,localai,APEX-I-Balanced-v2,ple-ram,completions,512,4,3,12,12,3,209.6981,201.4592,216.918,6.9348,6.9322,7.1533,144.1998,139.796,144.2542,2475.1639,2398.7445,2580.2551,463.2237,454.6643,472.802
+rtx5090,localai,APEX-I-Balanced-v2,ple-ram,completions,512,8,3,24,24,3,444.199,441.3839,472.6166,9.5739,9.5718,9.9025,104.4501,100.9849,104.473,1522.4728,1375.5306,1570.3113,598.4334,594.4269,607.0522

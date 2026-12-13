@@ -143,7 +143,8 @@ def generate(files, root):
     lines += parity(requests, name)
     if any(row["device"] == "rtx5090" and row["engine"] == "localai-patched-llama.cpp" and row["concurrency"] == 8 for row in rows):
         lines += ["**RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.",
-                  "The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.",
+                  "The [concurrent LocalAI API tests](../harness/extended/rtx5090/frontend/README.md) ran separately with no other GPU client observed.",
+                  "The table retains the standalone sample. Concurrent text hashes also differ between stock and patched runs.",
                   "A [separate repeat without package extraction](../harness/extended/rtx5090/README.md#repeats) gave 509.80 total tokens/s for stock and 575.21 for patched.",
                   "Six of 24 measured output hashes matched.", ""]
     if any(row["engine"] == "polystrata" for row in rows):

@@ -1,0 +1,13 @@
+name,phase,mmvq,geometry,moe_standard,moe_grouped,mmq
+mmvq-trace-p1-off,startup,841,0,156,0,813
+mmvq-trace-p1-off,burst,1194,0,78,0,1024
+mmvq-trace-p1-on,startup,841,418,156,0,813
+mmvq-trace-p1-on,burst,1194,574,78,0,1024
+mmvq-trace-p4-off,startup,841,0,156,0,813
+mmvq-trace-p4-off,burst,1844,0,480,0,3376
+mmvq-trace-p4-on,startup,841,0,0,156,813
+mmvq-trace-p4-on,burst,1417,0,0,402,2052
+mmvq-trace-p8-off,startup,841,0,156,0,813
+mmvq-trace-p8-off,burst,1776,0,962,0,8665
+mmvq-trace-p8-on,startup,841,0,0,156,813
+mmvq-trace-p8-on,burst,1776,0,0,962,8665
