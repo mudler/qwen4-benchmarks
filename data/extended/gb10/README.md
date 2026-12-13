@@ -1,0 +1,19 @@
+# GB10 run settings
+
+The test uses one NVIDIA GB10 with 128 GB of shared memory. The engines run in sequence.
+Each slot count gets a fresh server. Each server runs one warmup burst and three measured bursts per prompt length.
+These repetitions share a process and use different passages. The exercise measures serving speed, without model load time.
+
+## Files and builds
+
+| Artifact | Revision | SHA-256 |
+|---|---|---|
+| APEX I-Balanced v2 | [Qwen4-35B-A3B-APEX-GGUF](https://huggingface.co/mudler/Qwen4-35B-A3B-APEX-GGUF), 38,006,269,984 bytes | `09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0` |
+| llama-server | [llama.cpp e571a692](https://github.com/ggml-org/llama.cpp/commit/e571a692a21a9588bbd591c1f730f77cb2d8e963) | `099a48f1bf24044a65112fd470e0b8962dc37e0d16370ed684b82c20e9afd75c` |
+| LocalAI | [f68b93e7](https://github.com/mudler/LocalAI/commit/f68b93e738562f4f1066dde478330786b71ad1fb) | `9cf77283a9cfa00a61232c5cd521a1e21ee26eec8884d44c35462103801eff75` |
+| LocalAI backend | Same llama.cpp revision with 44 patches | `72a1cbd88b6b2f16e9986c4cefa948e08a025d7c2e06c82e4b87497a1e7691a9` |
+
+Both llama.cpp builds target CUDA 13.0 and architecture 121a.
+The launch settings request a unified pool of 32,768 tokens, a batch and microbatch of 2,048, and no drafting.
+The stock log confirms slot counts and unified KV. It omits the effective microbatch size at the default verbosity.
+Check the [replay instructions](../../../harness/extended/README.md) for request settings and counts.

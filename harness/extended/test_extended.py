@@ -1,0 +1,98 @@
+import unittest
+
+from ingest import extract
+from summary import summarize
+
+
+class TestSummary(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            dict(device="device", engine="stock", mode="off", interface="completions",
+                 weights="GGUF", prompt_tokens=512, concurrency=2, rep=r, request=i,
+                 status="ok", input_tokens=512, output_tokens=128, ttft_ms=100,
+                 tpot_ms=20, decode_tps=50, prefill_tps=5000, wall_s=r+2)
+            for r in range(4) for i in range(2)
+        ]
+
+    def summary(self):
+        return list(summarize(self.rows))[0]
+
+    def test_burst_wall(self):
+        result = self.summary()
+        self.assertEqual(result["throughput_tps"], 64)
+        self.assertEqual(result["throughput_tps_min"], 51.2)
+        self.assertEqual(result["valid_reps"], 3)
+        self.assertEqual(result["completed"], 6)
+
+    def test_partial_or_missing_bursts(self):
+        self.rows.pop()
+        self.assertIsNone(self.summary()["throughput_tps"])
+        self.rows.pop()
+        self.assertIsNone(self.summary()["throughput_tps"])
+
+    def test_unequal_work(self):
+        for update in (dict(status="failed"), dict(output_tokens=127), dict(input_tokens=511),
+                       dict(cached_tokens=1), dict(status="short")):
+            with self.subTest(update):
+                self.setUp()
+                self.rows[-1].update(update)
+                self.assertIsNone(self.summary()["decode_tps"])
+
+    def test_duplicate(self):
+        self.rows.append(self.rows[-1])
+        with self.assertRaises(ValueError):
+            self.summary()
+
+    def test_missing_prefill(self):
+        self.rows[-1]["prefill_tps"] = None
+        self.assertIsNone(self.summary()["prefill_tps"])
+        self.assertEqual(self.summary()["decode_tps"], 50)
+
+    def test_engine_prefill(self):
+        record = dict(done=True, outcome="ok", output_tokens=128, ttft_s=2,
+                      deltas=[[2, "first"], [3, "last"]])
+        data = extract(dict(engine="localai", server_prefill=[
+            dict(tokens=1, ms=50), dict(tokens=512, ms=500)]), record, 512, 1)
+        self.assertEqual(data["prefill_tps"], 1024)
+        self.assertEqual(data["decode_tps"], 127)
+        record["native"] = dict(prompt_eval_count=512, prompt_eval_duration=250000000,
+                                prompt_eval_cached_count=3)
+        data = extract(dict(engine="ollama"), record, 512, 1)
+        self.assertEqual(data["prefill_tps"], 2048)
+        self.assertEqual(data["status"], "mismatch")
+
+
+class TestReplay(unittest.TestCase):
+    def test_request_modes(self):
+        import json
+        from replay import body
+        for engine in ("localai", "stock", "ollama"):
+            params = json.loads(body(engine, "test", {"prompt": "hello"}))
+            self.assertTrue(params["stream"])
+            self.assertEqual(params["prompt"], "hello")
+            if engine == "ollama":
+                self.assertTrue(params["raw"])
+                self.assertFalse(params["truncate"])
+                self.assertEqual(params["options"]["num_predict"], 128)
+            else:
+                self.assertFalse(params["cache_prompt"])
+                self.assertFalse(params["ignore_eos"])
+                self.assertEqual(params["max_tokens"], 128)
+
+    def test_native_batch(self):
+        data = extract(dict(engine="strata"),
+                       dict(outcome="ok", done=True, expected_input_tokens=512,
+                            output_tokens=128, deltas=[[0, "a"], [2, "b"]]), 512, 8)
+        self.assertEqual(data["input_source"], "sent-ids")
+        self.assertEqual(data["status"], "ok")
+        self.assertIsNone(data["prefill_tps"])
+
+    def test_plot(self):
+        from xml.etree import ElementTree
+        from report import chart
+        data = dict(engine="stock", prompt_tokens=512)
+        for key in ("prefill_tps", "decode_tps"):
+            for suffix in ("", "_min", "_max"):
+                data[key + suffix] = None
+        image = ElementTree.fromstring(chart("a & b", [data]))
+        self.assertTrue(image.tag.endswith("svg"))

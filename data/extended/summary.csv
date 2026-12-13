@@ -1,0 +1,6 @@
+device,engine,weights,mode,interface,prompt_tokens,concurrency,reps,completed,expected,valid_reps,ttft_ms,ttft_ms_min,ttft_ms_max,tpot_ms,tpot_ms_min,tpot_ms_max,decode_tps,decode_tps_min,decode_tps_max,prefill_tps,prefill_tps_min,prefill_tps_max,throughput_tps,throughput_tps_min,throughput_tps_max
+gb10,stock,APEX-I-Balanced-v2,off,completions,512,1,3,3,3,3,314.1907,308.6325,315.209,17.2865,17.1744,17.3351,57.8485,57.6865,58.2262,1643.5542,1635.8141,1671.1274,51.1108,50.8723,51.2695
+gb10,stock,APEX-I-Balanced-v2,off,completions,512,4,3,12,12,3,1055.6566,1053.0349,1083.1165,27.6712,26.6748,29.7251,36.1386,33.6416,37.4932,583.1603,569.3048,660.4808,111.9883,105.3464,114.9044
+gb10,stock,APEX-I-Balanced-v2,off,completions,512,8,3,24,24,3,2013.4136,2013.1386,2068.1243,39.6764,36.2327,42.3372,25.2039,23.6199,27.5994,296.6212,296.3707,326.8941,143.461,137.9192,153.9757
+gb10,stock,APEX-I-Balanced-v2,off,completions,4096,1,3,3,3,3,1785.0531,1776.4296,1787.5574,17.6632,17.4057,17.6859,56.615,56.5421,57.4524,2303.6628,2301.152,2314.8802,31.8388,31.7507,32.0131
+gb10,stock,APEX-I-Balanced-v2,off,completions,16384,1,3,3,3,3,7162.0648,7158.8618,7171.7098,17.9015,17.8665,17.9926,55.8611,55.5783,55.9708,2307.9222,2303.1625,2308.5456,13.5504,13.5479,13.5754

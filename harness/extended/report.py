@@ -1,0 +1,143 @@
+"""Generate Markdown tables and standalone SVG plots from sanitized request rows."""
+import argparse
+import csv
+import json
+from collections import defaultdict
+from html import escape
+from pathlib import Path
+
+from summary import summarize
+
+NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
+         "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
+         "5090": "RTX 5090", "rtx5090": "RTX 5090"}
+COLORS = ("#18559b", "#047568", "#864812", "#764bb4")
+DATA = Path(__file__).resolve().parents[2] / "data" / "extended"
+
+
+def fmt(x):
+    return "—" if x is None else f"{x:,.2f}"
+
+
+def name(x):
+    return NAMES.get(x, x)
+
+
+def chart(title, rows, scaling=False):
+    """Two independent zero-based scales. Whiskers cover the repetition range."""
+    height = 118 + 39 * len(rows)
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" '
+             f'viewBox="0 0 1000 {height}" role="img">',
+             f'<title>{escape(title)}. Median tokens per second with minimum and maximum.</title>',
+             '<rect width="100%" height="100%" fill="#f7fafc"/>',
+             '<g font-family="DejaVu Sans,sans-serif" fill="#16293a" font-size="15">']
+
+    def label(x, y, value, style=""):
+        parts.append(f'<text x="{x}" y="{y}" {style}>{escape(str(value))}</text>')
+
+    label(18, 30, title, 'font-size="17" font-weight="bold"')
+    context = "512 input tokens" if scaling else "One stream"
+    label(18, 54, context + " · tokens/s · higher is faster · bars show medians, lines show the full range")
+    label(18, 86, "Engine")
+    label(238, 86, "Streams" if scaling else "Prompt", 'text-anchor="end"')
+    engines = sorted({row["engine"] for row in rows})
+    for i, row in enumerate(rows):
+        y = 116 + 39 * i
+        label(18, y, name(row["engine"]))
+        label(238, y, row['concurrency'] if scaling else f'{row["prompt_tokens"]:,}', 'text-anchor="end"')
+    columns = [("prefill_tps", 266, "Prefill"), ("decode_tps", 635, "Decode")]
+    if scaling:
+        columns = [("throughput_tps", 266, "Total throughput"), ("decode_tps", 635, "Decode per stream")]
+    for key, x, caption in columns:
+        label(x, 86, caption, 'font-weight="bold"')
+        maximum = max((row[key + "_max"] or 0 for row in rows), default=0) or 1
+        for i, row in enumerate(rows):
+            y = 111 + 39 * i
+            label(x + 339, y + 5, fmt(row[key]), 'text-anchor="end"')
+            if row[key] is None:
+                continue
+            color = COLORS[engines.index(row["engine"]) % len(COLORS)]
+            width, lo, hi = [227 * row[key + suffix] / maximum for suffix in ("", "_min", "_max")]
+            parts.append(f'<rect x="{x}" y="{y-9}" width="{width:.2f}" height="18" fill="{color}"/>')
+            for stroke, size in (("white", 4), ("#142a3b", 2)):
+                parts.append(f'<path d="M{x+lo:.2f} {y}H{x+hi:.2f} M{x+lo:.2f} {y-5}v10 '
+                             f'M{x+hi:.2f} {y-5}v10" stroke="{stroke}" stroke-width="{size}"/>')
+    return "\n".join(parts + ["</g></svg>", ""])
+
+
+def generate(files, root):
+    rows = list(summarize(json.loads(line) for path in files
+                          for line in path.read_text().splitlines() if line.strip()))
+    if not rows:
+        raise ValueError("No measured requests")
+    target = root / "data/extended"
+    reports = root / "reports"
+    charts = root / "charts/extended"
+    for folder in (target, reports, charts):
+        folder.mkdir(exist_ok=True, parents=True)
+    with (target / "summary.csv").open("w") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    groups = defaultdict(list)
+    for row in rows:
+        groups[tuple(row[k] for k in ("device", "weights", "mode", "interface"))].append(row)
+    lines = [
+        "# Qwen4-35B-A3B serving measurements", "",
+        "Each request asks for 128 output tokens. P is the number of simultaneous requests.",
+        "The tables separate devices, weights, modes, and interfaces. Compare rows only within a group at the same prompt length and P.",
+        "Engine settings and memory placement can still differ within a group.", "",
+        "Each cell shows the median across at least three measured bursts. The charts show the full range.",
+        "For P above one, the client first takes the median across requests in each burst.",
+        "Total throughput divides all output tokens by burst time, including prefill.",
+        "The engine reports prefill time. TTFT measures the wait for the first output. TPOT measures the interval between subsequent tokens.",
+        "Lower TTFT and TPOT are better. Higher token rates are better.", "",
+        "A dash marks an unavailable metric or a cell with incomplete or unequal work.",
+        "The completed count includes short responses. The valid count requires every request in a burst to pass the work checks.", "",
+        "[Method and replay instructions](../harness/extended/README.md) · "
+        "[Medians and ranges](../data/extended/summary.csv) · [Request records](../data/extended/)", "",
+    ]
+    lines += ["## Coverage", "",
+              "LocalAI includes the HTTP frontend and gRPC backend. Patched llama.cpp runs the server directly with LocalAI patches.",
+              "The mode `off` disables drafting. The other modes describe memory placement or an engine setting.", "",
+              "| Device | Engine | Weights | Mode | Interface | Valid scenarios |",
+              "|---|---|---|---|---|---:|"]
+    for (device, weights, mode, interface), group in sorted(groups.items()):
+        for engine in sorted({r["engine"] for r in group}):
+            tested = [r for r in group if r["engine"] == engine]
+            valid = sum(r["decode_tps"] is not None for r in tested)
+            lines.append(f"| {name(device)} | {name(engine)} | {weights} | {mode} | {interface} | {valid}/{len(tested)} |")
+    lines += ["", "A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.", ""]
+    for i, ((device, weights, mode, interface), group) in enumerate(sorted(groups.items()), 1):
+        title = f"{name(device)} · {weights} · {mode} · {interface}"
+        lines += [f"## {title}", ""]
+        group.sort(key=lambda r: (r["concurrency"], r["prompt_tokens"], r["engine"]))
+        single = [r for r in group if r["concurrency"] == 1 and (r["decode_tps"] or r["prefill_tps"])]
+        if single:
+            path = charts / f"group-{i:02}.svg"
+            path.write_text(chart(title, single))
+            lines += [f"![Prefill and decode rates for {title}](../charts/extended/{path.name})", ""]
+        scaling = [r for r in group if r["prompt_tokens"] == 512 and r["throughput_tps"]]
+        if len({r["concurrency"] for r in scaling}) > 1:
+            path = charts / f"group-{i:02}-streams.svg"
+            path.write_text(chart(title, scaling, scaling=True))
+            lines += [f"![Throughput and per-stream decode rates for {title}](../charts/extended/{path.name})", ""]
+        lines += [
+            "| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for row in group:
+            rates = [fmt(row[k]) for k in ("prefill_tps", "ttft_ms", "tpot_ms", "decode_tps", "throughput_tps")]
+            lines.append(f'| {name(row["engine"])} | {row["prompt_tokens"]:,} | {row["concurrency"]} | '
+                         f'{row["completed"]}/{row["expected"]} | {row["valid_reps"]}/{row["reps"]} | '
+                         + " | ".join(rates) + " |")
+        lines.append("")
+    (reports / "extended.md").write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--root", type=Path, default=DATA.parents[1])
+    args = parser.parse_args()
+    generate(sorted(args.data.rglob("requests.jsonl")), args.root)

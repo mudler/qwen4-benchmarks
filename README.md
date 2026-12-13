@@ -1,10 +1,16 @@
-# Qwen4-35B-A3B on four serving engines: smoke phase 1 (unmatched settings)
+# Qwen4-35B-A3B serving benchmarks
 
-> **SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). The engines ran with different server shapes (see the settings audit). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.**
->
-> Status: in progress. 128k and 256k are complete for stock llama.cpp, LocalAI, Ollama and Strata. 512k has stock llama.cpp only so far; LocalAI, Ollama and Strata at 512k and the 1M block are pending.
->
-> Last update: 2026-12-10 19:08Z. This repository replaces the results of the first campaign (6 and 7 December 2026). Nothing from that campaign is kept.
+[**Extended measurements**](reports/extended.md) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
+
+The extended tests measure how quickly the engine reads a prompt and how long a user waits for the first token.
+They also measure the speed of the remaining output.
+Each scenario uses three measured prompts after warmup. The client requests 128 output tokens per stream.
+
+## Historical GB10 smoke tests
+
+The tables below cover the first smoke tests from December 2026.
+Each configuration ran once. [Server settings](reports/settings.md) differ across engines, so these results cannot rank them.
+The 512K snapshot includes llama.cpp and LocalAI. Rows marked `pending` were missing from this snapshot.
 
 ## In plain words
 
@@ -17,7 +23,7 @@
 7. "DFlash2" is drafting with a second, small model that guesses the words. The main model checks them.
 8. Every test ran once (n=1). The numbers show that the setup works and how big the values are. They cannot tell which engine is better, and this page does not say so.
 9. The high-load results are in [High load and paged serving](#high-load-and-paged-serving) below, and in the report of each context.
-10. These are results of smoke phase 1: the engines ran with different server shapes (see [settings audit](reports/settings.md)). A rerun with matched settings will follow, and these results stay. Some results are suspect or failed. They are listed in [known issues](reports/known-issues.md). Nothing is hidden or removed.
+10. These are results of smoke phase 1: the engines ran with different server shapes (see [settings audit](reports/settings.md)). Some results are suspect or failed. They are listed in [known issues](reports/known-issues.md). Nothing is hidden or removed.
 
 ## Separate measurement: DFlash2 drafting limits
 
@@ -88,7 +94,7 @@ Both speeds are labelled. Decode-only is the speed of one stream after the first
 | Strata (native), MTP | 57.8 | 54.4 | 68.1 | 39.7 |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
 
-Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
 
 #### Context 256k
 
@@ -106,7 +112,7 @@ Short cells use a list of random words, which is poor for drafting. Decode-only 
 | Strata (native), MTP | 57.6 | 54.3 | 68.0 | 39.6 |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
 
-Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
 
 #### Context 512k
 
@@ -124,7 +130,7 @@ Short cells use a list of random words, which is poor for drafting. Decode-only 
 | Strata (native), MTP | pending | pending | pending | pending |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
 
-Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73. Draftable prompts (code, quoted text) will be added in a later phase.
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
 
 
 
@@ -536,9 +542,9 @@ Full tables and server settings: [reports/512k.md](reports/512k.md).
 
 All other hashes, sizes and version output of each job: [data/preflight.json](data/preflight.json). Every job checked them before it started.
 
-### Progress
+### Historical coverage
 
-Cell rows per context, engine and run. `pending` means the job has not run yet. Job list with exit codes and peak memory: [data/jobs.csv](data/jobs.csv). Servers that were started: [data/servers.csv](data/servers.csv).
+Cell rows per context, engine and run. `pending` marks a missing row in this snapshot. Job list with exit codes and peak memory: [data/jobs.csv](data/jobs.csv). Servers that were started: [data/servers.csv](data/servers.csv).
 
 | context | engine, run | ok | not supported | failed to start | pending |
 |---|---|---:|---:|---:|---:|
@@ -593,10 +599,10 @@ Cell rows per context, engine and run. `pending` means the job has not run yet. 
 
 ```
 python3 harness/make_plan.py --out plan.json
-python3 harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
+bash harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
 python3 harness/aggregate.py --plan data/plan.json --results RESULTS_DIR --out data
 python3 harness/build_report.py --data data --root . --status-file STATUS.json
 python3 harness/charts.py --data data --out charts
 ```
 
-The base trace files are not in this repository yet (see [method](reports/method.md#what-is-not-published-here)).
+The historical base traces are absent (see [method](reports/method.md#what-is-not-published-here)).

@@ -1,0 +1,88 @@
+# Replay the extended Qwen4 measurements
+
+The client sends raw prompts. It requests 128 output tokens with greedy sampling, seed 1, and no drafting.
+It lets the model stop at an end token. Short responses stay in the data.
+
+## Rebuild the tables
+
+Run these commands from the repository root with Python 3.12.
+
+```sh
+python3 -B -m unittest discover -s harness/extended
+python3 -B harness/extended/report.py
+```
+
+The report reads each `requests.jsonl` under `data/extended/`.
+It writes [the tables](../../reports/extended.md), [the charts](../../charts/extended/), and [the summary](../../data/extended/summary.csv).
+Only the prompt generator and replay client need the `tokenizers` package.
+
+## Recreate the prompts
+
+Use CPython 3.12.3. Other versions can include different help text.
+The generator takes passages from Python's built-in help topics and asks for a 500-word explanation.
+It truncates the passages at token boundaries. The manifest checks each input file, including the rounding of the last token.
+
+```sh
+python3 -m pip install tokenizers==0.23.3
+curl -fL -o tokenizer.json https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/tokenizer/tokenizer.json
+echo 'acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  tokenizer.json' | sha256sum -c
+python3 harness/extended/workload.py tokenizer.json prompts
+(cd prompts && sha256sum -c ../harness/extended/workload.sha256)
+```
+
+Each scenario has one warmup burst and three measured bursts. They use different passages.
+At four and eight streams, each request in a burst starts with a different numeric label.
+The 4,096-token and 16,384-token prompts start with the same passage for a given repetition.
+Disable prompt reuse where possible. Check the engine's prompt counts after each replay.
+
+## Replay a server
+
+Start the server with the slot count that matches the test. Use one slot for all three prompt lengths.
+Use four or eight slots for the additional 512-token bursts.
+The baseline uses 32,768 context tokens, FP16 KV for the GGUF engines, and a batch size of 2,048.
+The llama.cpp servers share one KV pool. Ollama allocates context per stream.
+
+For stock llama.cpp, start the server in a separate terminal.
+Set `MODEL` to the GGUF path.
+
+```sh
+llama-server -m "$MODEL" --alias m --port 8080 -ngl 99 -fa on --kv-unified \
+  -b 2048 -ub 2048 -c 32768 -np 1 --jinja --no-webui -s 1
+```
+
+Run the client on the same machine. Use a new output directory for each server and slot count.
+
+```sh
+python3 harness/extended/replay.py stock tokenizer.json prompts raw/stock-p1 --slots 1 --port 8080
+python3 harness/extended/ingest.py raw --device gb10 --weights APEX-I-Balanced-v2 > requests.jsonl
+python3 harness/extended/summary.py requests.jsonl > summary.csv
+```
+
+For LocalAI, use `localai` and pass `--log FILE` for the debug log with the backend timings.
+Set `prompt_cache_all: false` in the YAML. Set `parallel` to the slot count, `ubatch` to 2048,
+`spec_type` to `none`, `paged_preempt` to `true`, and `prompt_cache_disk` to `off`.
+For Ollama, use `ollama`, `--port 11434`, and `--model NAME` with an imported GGUF.
+Set `OLLAMA_NUM_PARALLEL` to the slot count. Enable flash attention and set `OLLAMA_KV_CACHE_TYPE=f16`.
+The original runs preload the model. Ollama also receives two discarded 128-token warmups after startup.
+
+For Strata, pass the full command after `--native`. Add `--batch 4` or `--batch 8` before `--serve` for concurrent streams.
+
+```sh
+python3 harness/extended/replay.py strata tokenizer.json prompts raw/strata-p1 --slots 1 \
+  --native strata-q4-lite --native "$PACK" --ple-gguf "$PLE" --max-context 32768 --serve
+```
+
+## Read the records
+
+- The client excludes repetition zero and the short health checks. The measured repetitions share a server process for each slot count.
+- TTFT runs from request dispatch to the first nonempty text or native token. TPOT divides the time from first to last output by the number of token intervals.
+- The client counts output tokens with the reference tokenizer or native token IDs. It checks engine counts when available.
+- Prefill uses llama.cpp prompt timings, LocalAI log entries, Ollama prompt evaluation duration, or Strata's native prefill time.
+  At several slots, LocalAI log order cannot identify the matching request. Its prefill rate stays blank.
+  Strata's batch protocol supplies input IDs but omits per-request prefill times.
+- The summary excludes a configuration from speed tables if any measured burst fails the work checks.
+  Each burst must finish every request at the cap with the expected prompt length and no reported cache hits.
+  The summary requires at least three consecutive measured repetitions starting at one.
+- The client takes medians across streams and then across bursts. The CSV includes minimum and maximum burst values.
+  These ranges describe prompt variation and timing variation together. They are not confidence intervals.
+- Compare native and HTTP results separately. The native client sends token IDs and bypasses HTTP processing and server tokenization.
