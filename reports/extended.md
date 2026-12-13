@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B serving measurements
 
-[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
+[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**35-cell paged serving**](paged.md) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
 
 Each stream requests 128 output tokens. The tables show medians across three bursts after warmup.
 Compare runs with the same weights, interface and memory placement. Native engines receive token IDs directly.
@@ -27,7 +27,7 @@ Ollama reads the PLE on demand. Strata reads it from disk. Basalt requests RAM. 
 | [Ollama](#rtx5090-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 842.07<br>171.70<br>709.60 | 1,148.43<br>160.47<br>3,849.70 | 1,708.94<br>174.23<br>9,601.49 | 230.14 | 194.30 |
 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 743.54<br>161.98<br>689.44 | 941.05<br>159.79<br>4,355.93 | 2,048.15<br>154.54<br>8,008.08 | 221.22 | 238.29 |
 | [PolyStrata](#rtx5090-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,480.62<br>208.69<br>214.28 | 13,057.06<br>243.50<br>320.15 | 12,390.53<br>234.17<br>1,328.33 | 377.23 | 607.16 |
-| [Basalt](#rtx5090-nvfp4-off-native) | NVFP4<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 8,037.68<br>332.38<br>68.32 | excluded | 39,651.50<br>319.61<br>420.42 | 606.20 | 819.71 |
+| [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 pack<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 8,037.68<br>332.38<br>68.32 | excluded | 39,651.50<br>319.61<br>420.42 | 606.20 | 819.71 |
 
 [RTX 5090 APEX and native packs · 512-token chart](../charts/extended/rtx5090-apex-i-balanced-v2-overview.svg) · [Patched standalone llama.cpp and other placements](#rtx-5090-memory-placement-with-apex-i-balanced-v2)
 

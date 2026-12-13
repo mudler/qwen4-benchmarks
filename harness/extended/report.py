@@ -8,7 +8,7 @@ from pathlib import Path
 
 from findings import APEX, exclusions, highlights, patch_decisions, slug
 from summary import summarize
-from overview import DEVICES, Q8, baseline, detail_anchor, overview
+from overview import DEVICES, Q8, baseline, detail_anchor, families, overview
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
          "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
@@ -99,26 +99,27 @@ def generate(files, root):
     for row in rows:
         groups[tuple(row[k] for k in ("device", "weights", "mode", "interface"))].append(row)
     for device, title in DEVICES.items():
-        for weights in (APEX, Q8):
+        for weights in families(groups):
             sample = [cells[512, 1] for _, _, cells in baseline(groups, device, weights)
                       if cells.get((512, 1), {}).get("decode_tps")]
             if sample:
                 path = charts / f"{slug(device, weights)}-overview.svg"
                 path.write_text(chart(f"{title} · 512 tokens · HTTP and native interfaces differ",
                                       sample, comparison=True))
+    paged = (root / "reports" / "paged.md").is_file()
     readme = root / "README.md"
     if readme.exists():
         marker = "## Historical GB10 smoke tests"
         _, found, history = readme.read_text().partition(marker)
         if found:
             intro = ["# Qwen4-35B-A3B serving benchmarks", "",
-                     *overview(groups, name, fmt, "reports/extended.md", invalid),
+                     *overview(groups, name, fmt, "reports/extended.md", invalid, paged),
                      "[Full report](reports/extended.md) · [Request records](data/extended/) · "
                      "[Replay instructions](harness/extended/README.md)", "", marker]
             readme.write_text("\n".join(intro) + history)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
-        *overview(groups, name, fmt, invalid=invalid),
+        *overview(groups, name, fmt, invalid=invalid, paged=paged),
         *(patch_decisions() if any(r["mode"] == "hc" for r in rows) else []),
         *highlights(rows, name, fmt),
         "## Technical appendix", "",

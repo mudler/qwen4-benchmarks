@@ -6,6 +6,7 @@ INTERFACES = {"stock": "completions", "localai": "completions", "ollama": "gener
               "strata": "native", "polystrata": "native", "basalt": "native"}
 PACKS = {"strata": "Balanced+PLE-Q8_0", "basalt": "NVFP4"}
 Q8 = "Q8_0"
+NV = "NVFP4-GGUF"
 LEGACY = "rtx5090-q8-0-experts-ram-completions"
 PROMPTS = (512, 4096, 16384)
 METRICS = ("prefill_tps", "decode_tps", "ttft_ms")
@@ -16,12 +17,18 @@ def detail_anchor(*key):
     return section + "-details" if section == LEGACY else section
 
 
+def families(groups):
+    return (APEX, Q8, NV) if any(k[1] == NV for k in groups) else (APEX, Q8)
+
+
 def baseline(groups, device, weights):
     for engine, interface in INTERFACES.items():
         pack = PACKS.get(engine, weights) if weights == APEX else weights
+        if weights == NV and engine == "basalt":
+            pack = PACKS["basalt"]
         mode = "off"
         if device == "rtx5090" and interface == "completions":
-            mode = "ple-ram" if weights == APEX else "experts-ram"
+            mode = "experts-ram" if weights == Q8 else "ple-ram"
         key = device, pack, mode, interface
         cells = {(r["prompt_tokens"], r["concurrency"]): r
                  for r in groups.get(key, []) if r["engine"] == engine}
@@ -44,7 +51,7 @@ def table(series, name, fmt, report, invalid):
         if cells:
             section = detail_anchor(*key)
             label = f"[{label}]({report}#{section})"
-        model = {APEX: "APEX", PACKS["strata"]: "Balanced"}.get(key[1], key[1])
+        model = {APEX: "APEX", PACKS["strata"]: "Balanced", PACKS["basalt"]: "NVFP4 pack"}.get(key[1], key[1])
         units = "Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms)"
         fields = [label, f"{model}<br>{key[3]}" if cells else "—", units if cells else "—"]
         for n in PROMPTS:
@@ -62,9 +69,10 @@ def table(series, name, fmt, report, invalid):
     return lines + [""]
 
 
-def overview(groups, name, fmt, report="", invalid=()):
+def overview(groups, name, fmt, report="", invalid=(), paged=False):
     lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
                         for device in DEVICES.values())
+             + (f" · [**35-cell paged serving**]({report.replace('extended.md', 'paged.md') or 'paged.md'})" if paged else "")
              + f" · [**CUDA patch decisions**]({report}#cuda-patch-decisions)"
              + f" · [Comparison limits]({report}#limits-on-comparisons)"
              + f" · [Technical appendix]({report}#technical-appendix)", "",
@@ -84,12 +92,15 @@ def overview(groups, name, fmt, report="", invalid=()):
             lines += ["The CPU and GPU share 128 GB of memory.", ""]
         if device == "thor":
             lines += ["Strata reads its embedding table from disk. The Basalt release does not support Thor.", ""]
-        for weights in (APEX, Q8):
+        for weights in families(groups):
             if device == "rtx5090" and weights == Q8:
                 lines += [f'<a name="{LEGACY}"></a>', ""]
-            family = "APEX and native packs" if weights == APEX else Q8
+            family = "APEX and native packs" if weights == APEX else weights
             lines += [f"### {title} {family}", ""]
-            if device == "rtx5090":
+            if weights == NV:
+                lines += ["This GGUF mixes NVFP4 gate and up tensors with Q5_K down tensors and an IQ4_NL embedding table.",
+                          "Where available, the Basalt row repeats the separate native pack from the first table.", ""]
+            elif device == "rtx5090":
                 if weights == APEX:
                     lines += ["Stock llama.cpp and LocalAI keep the per-layer embedding table (PLE) in host RAM and all experts on the GPU.",
                               "Ollama reads the PLE on demand. Strata reads it from disk. Basalt requests RAM. "
@@ -106,7 +117,7 @@ def overview(groups, name, fmt, report="", invalid=()):
             if any(cells.get((512, 1), {}).get("decode_tps") for _, _, cells in series):
                 prefix = "../" if not report else ""
                 links.append(f"[{title} {family} · 512-token chart]({prefix}charts/extended/{slug(device, weights)}-overview.svg)")
-            if device == "rtx5090":
+            if device == "rtx5090" and weights != NV:
                 links.append(f"[Patched standalone llama.cpp and other placements]({report}#rtx-5090-memory-placement-with-{weights.lower()})")
             if links:
                 lines += [" · ".join(links), ""]

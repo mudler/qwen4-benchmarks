@@ -2,7 +2,7 @@
 import unittest
 
 from findings import APEX, PATCHED
-from overview import LEGACY, Q8, baseline, detail_anchor, overview, table
+from overview import LEGACY, Q8, NV, baseline, detail_anchor, overview, table
 from report import fmt, name
 
 
@@ -37,6 +37,20 @@ class OverviewTest(unittest.TestCase):
         second = list(baseline(self.groups, "rtx5090", Q8))
         self.assertTrue(first[-1][2])
         self.assertFalse(second[-1][2])
+
+    def test_mixed_gguf_and_native_pack(self):
+        self.groups["rtx5090", NV, "ple-ram", "completions"] = [dict(self.row, decode_tps=70)]
+        self.groups["rtx5090", "NVFP4", "off", "native"] = [dict(self.row, engine="basalt", decode_tps=125)]
+        self.groups["thor", NV, "off", "completions"] = [dict(self.row, decode_tps=40)]
+        lines = table(baseline(self.groups, "rtx5090", NV), name, fmt, "", set())
+        self.assertIn("NVFP4-GGUF", lines[2])
+        self.assertIn("70.00", lines[2])
+        self.assertIn("NVFP4 pack", lines[7])
+        self.assertNotIn("40.00", "".join(lines))
+        rendered = "\n".join(overview(self.groups, name, fmt, "reports/extended.md", paged=True))
+        self.assertIn("(reports/paged.md)", rendered)
+        self.assertIn("### Thor NVFP4-GGUF", rendered)
+        self.assertNotIn("memory-placement-with-nvfp4", rendered)
 
     def test_legacy_link(self):
         rendered = "\n".join(overview(self.groups, name, fmt))
