@@ -6,7 +6,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-from findings import highlights, patch_decisions, slug
+from findings import exclusions, highlights, patch_decisions, slug
 from summary import summarize
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
@@ -68,8 +68,9 @@ def chart(title, rows, scaling=False):
 
 
 def generate(files, root):
-    rows = list(summarize(json.loads(line) for path in files
-                          for line in path.read_text().splitlines() if line.strip()))
+    requests = [json.loads(line) for path in files
+                for line in path.read_text().splitlines() if line.strip()]
+    rows = list(summarize(requests))
     if not rows:
         raise ValueError("No measured requests")
     target = root / "data/extended"
@@ -104,11 +105,7 @@ def generate(files, root):
         "[Medians and ranges](../data/extended/summary.csv) · [Request records](../data/extended/)", "",
     ]
     lines += ["## Limits on comparisons", ""]
-    if any(row["engine"] == "basalt" and row["device"] == "rtx5090" for row in rows):
-        lines += ["**Repetitive outputs.** Two 4,096-token requests produced repetitive answers at one stream.",
-                  "Basalt on the RTX 5090 emitted 115 consecutive zero digits. Ollama on GB10 repeated a short numeric pattern in a filename.",
-                  "Both reached 128 output tokens. The tables count these requests as complete and omit rates for both scenarios.",
-                  "The [output checks](../harness/extended/README.md#output-screening) detect some loops. They cannot establish accuracy.", ""]
+    lines += exclusions(requests, name)
     if any(row["device"] == "gb10" and row["engine"] == "localai" for row in rows):
         lines += ["**Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.",
                   "With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.",
@@ -119,7 +116,7 @@ def generate(files, root):
                   "A [separate repeat without package extraction](../harness/extended/rtx5090/README.md#repeats) gave 509.80 total tokens/s for stock and 575.21 for patched.",
                   "Six of 24 measured output hashes matched.", ""]
     if any(row["engine"] == "polystrata" for row in rows):
-        lines += ["**PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.",
+        lines += ["**PolyStrata APEX warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.",
                   "Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.",
                   "A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.",
                   "The [native runs](../harness/extended/native/README.md) send token IDs directly.", ""]
@@ -141,6 +138,8 @@ def generate(files, root):
     lines += ["", "A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.", ""]
     lines += ["The [Thor ARM release of Strata](../harness/extended/native/README.md#arm-builds-and-q8-weights) failed at the first forward pass because it lacked a compatible GPU kernel.",
               "The Thor results use a source build for SM 110. The table omits configurations that never started.", "",
+              "Strata read its lookup table from storage on Thor and the RTX 5090.",
+              "The [native placement notes](../harness/extended/native/README.md#placement-and-response-checks-on-the-rtx-5090) describe expert residency and storage use.", "",
               "Native batch prefill timings depend on how the engine admits requests.",
               "Strata reports overlapping prompt times. Basalt reports prompt times for sequential admissions.",
               "Read these as per-request timings. Use total throughput to evaluate the burst.", ""]

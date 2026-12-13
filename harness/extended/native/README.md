@@ -126,3 +126,20 @@ These hashes identify the executable files. Source builds can produce different 
 | Thor | PolyStrata | `64f96e3a999951ef40c30b52572767b5e959fe7878b56dd8582aee1e13c06b8d` |
 | Thor | Strata | `4ad5dfd62b7878e8bb33c1d4eb082413238dc8b0b823389ed15b7f9098cc12bb` |
 | GB10 | PolyStrata | `859ea29abc5d193a4d9b400698bc93c595ffb7b86f611de16d21579ea19af182` |
+
+## Placement and response checks on the RTX 5090
+
+The graphics card reported 32,607 MiB, driver 620.70.06 and a 575 W limit. The machine had 23 GiB of host RAM. The engine logs showed the following placements.
+
+| Engine and weights | Routed experts in VRAM at 1 / 4 / 8 streams | Lookup table |
+| --- | --- | --- |
+| PolyStrata APEX | 10,240 / 10,240 / 10,240 | Memory-mapped |
+| PolyStrata Q8_0 | 8,759 / 8,594 / 8,436 | Memory-mapped |
+| Strata Balanced | 10,240 / 10,240 / 10,240 | From disk, selected automatically |
+| Basalt NVFP4 | 10,240 / 10,240 / 10,240 | RAM requested with `--ple-io ram` |
+
+For Strata, the 20.3 GiB lookup table also used drive reads on Thor after the engine could not lock the table in RAM. The timings include these reads. File cache state can affect the measurements.
+
+A [fresh Basalt process](../../../data/extended/native/rtx5090-basalt-repeat.jsonl) reproduced the output hashes of all 12 single-stream requests, including the response with 115 zeros. The repeat uses the same arguments and stays outside the primary summary.
+
+The PolyStrata Q8_0 run also had a degenerate response. At eight streams, request 5 (zero-based) of measured burst 3 repeated a 16-token phrase. The summary omits rates for this scenario.

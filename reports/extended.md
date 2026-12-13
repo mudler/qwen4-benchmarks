@@ -70,10 +70,15 @@ The completed count includes short responses. The valid count requires every req
 
 ## Limits on comparisons
 
-**Repetitive outputs.** Two 4,096-token requests produced repetitive answers at one stream.
-Basalt on the RTX 5090 emitted 115 consecutive zero digits. Ollama on GB10 repeated a short numeric pattern in a filename.
-Both reached 128 output tokens. The tables count these requests as complete and omit rates for both scenarios.
+**Repetitive outputs.** These responses count as completed. The speed tables omit the entire affected scenario.
 The [output checks](../harness/extended/README.md#output-screening) detect some loops. They cannot establish accuracy.
+Request indices start at zero.
+
+| Device | Engine | Weights | Mode | Prompt | P | Burst | Request | Observation |
+|---|---|---|---|---:|---:|---:|---:|---|
+| GB10 | Ollama | APEX-I-Balanced-v2 | off | 4,096 | 1 | 2 | 0 | Repeated numeric pattern in a filename |
+| RTX 5090 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl) |
+| RTX 5090 | PolyStrata | Q8_0 | off | 512 | 8 | 3 | 5 | A 16-token pattern repeats across 48 tokens |
 
 **Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.
 With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.
@@ -84,7 +89,7 @@ The table keeps the sample. Concurrent text hashes also differ between stock and
 A [separate repeat without package extraction](../harness/extended/rtx5090/README.md#repeats) gave 509.80 total tokens/s for stock and 575.21 for patched.
 Six of 24 measured output hashes matched.
 
-**PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.
+**PolyStrata APEX warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.
 Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.
 A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.
 The [native runs](../harness/extended/native/README.md) send token IDs directly.
@@ -117,12 +122,16 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Patched llama.cpp](#rtx5090-apex-i-balanced-v2-stream20-completions) | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
 | RTX 5090 | [Strata](#rtx5090-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 | RTX 5090 | [Basalt](#rtx5090-nvfp4-off-native) | NVFP4 | off | native | 4/5 |
+| RTX 5090 | [PolyStrata](#rtx5090-q8-0-off-native) | Q8_0 | off | native | 4/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
 
 The [Thor ARM release of Strata](../harness/extended/native/README.md#arm-builds-and-q8-weights) failed at the first forward pass because it lacked a compatible GPU kernel.
 The Thor results use a source build for SM 110. The table omits configurations that never started.
+
+Strata read its lookup table from storage on Thor and the RTX 5090.
+The [native placement notes](../harness/extended/native/README.md#placement-and-response-checks-on-the-rtx-5090) describe expert residency and storage use.
 
 Native batch prefill timings depend on how the engine admits requests.
 Strata reports overlapping prompt times. Basalt reports prompt times for sequential admissions.
@@ -331,6 +340,22 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Basalt | 16,384 | 1 | 3/3 | 3/3 | 39,651.50 | 420.42 | 3.13 | 319.61 | 156.56 |
 | Basalt | 512 | 4 | 12/12 | 3/3 | 8,278.10 | 257.92 | 4.63 | 215.89 | 606.20 |
 | Basalt | 512 | 8 | 24/24 | 3/3 | 8,325.20 | 507.25 | 5.86 | 170.79 | 819.71 |
+
+<a name="rtx5090-q8-0-off-native"></a>
+
+## RTX 5090 · Q8_0 · off · native
+
+![Prefill and decode rates for RTX 5090 · Q8_0 · off · native](../charts/extended/rtx5090-q8-0-off-native.svg)
+
+![Throughput and per-stream decode rates for RTX 5090 · Q8_0 · off · native](../charts/extended/rtx5090-q8-0-off-native-streams.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 752.72 | 683.81 | 8.63 | 115.92 | 69.60 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 902.18 | 4,548.33 | 6.78 | 147.59 | 23.90 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 2,139.94 | 7,733.41 | 8.39 | 119.19 | 14.43 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 5,037.04 | 824.42 | 13.02 | 76.91 | 206.86 |
+| PolyStrata | 512 | 8 | 24/24 | 2/3 | — | — | — | — | — |
 
 <a name="thor-balanced-ple-q8-0-off-native"></a>
 

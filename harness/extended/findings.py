@@ -84,3 +84,26 @@ def patch_decisions():
         "and [reproduction commands](../harness/extended/rtx5090/README.md#cuda-switches-on-apex) to check the timing results.",
         "Output differences alone cannot establish a kernel error.", "",
     ]
+
+
+def exclusions(requests, name):
+    """Describe every flagged primary response, independent of engine and mode."""
+    flagged = [r for r in requests if r["rep"] and r["status"] == "degenerate"]
+    if not flagged:
+        return []
+    lines = [
+        "**Repetitive outputs.** These responses count as completed. The speed tables omit the entire affected scenario.",
+        "The [output checks](../harness/extended/README.md#output-screening) detect some loops. They cannot establish accuracy.",
+        "Request indices start at zero.", "",
+        "| Device | Engine | Weights | Mode | Prompt | P | Burst | Request | Observation |",
+        "|---|---|---|---|---:|---:|---:|---:|---|",
+    ]
+    for row in flagged:
+        note = row.get("anomaly") or "Repetition detected"
+        if row["engine"] == "basalt" and note == "115 consecutive occurrences of token 15":
+            note = "115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl)"
+        if row["engine"] == "ollama" and row["device"] == "gb10" and row["weights"] == APEX and row["prompt_tokens"] == 4096:
+            note = "Repeated numeric pattern in a filename"
+        lines.append(f'| {name(row["device"])} | {name(row["engine"])} | {row["weights"]} | {row["mode"]} | '
+                     f'{row["prompt_tokens"]:,} | {row["concurrency"]} | {row["rep"]} | {row["request"]} | {note} |')
+    return lines + [""]

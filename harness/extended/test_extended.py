@@ -50,6 +50,14 @@ class TestSummary(unittest.TestCase):
         self.assertEqual(self.summary()["completed"], 6)
         self.assertIsNone(self.summary()["decode_tps"])
 
+    def test_exclusion_table(self):
+        from findings import exclusions
+        self.assertFalse(exclusions(self.rows, str))
+        for row in (self.rows[0], self.rows[2], self.rows[-1]):
+            row.update(status="degenerate", anomaly="loop in response")
+        table = "\n".join(exclusions(self.rows, str))
+        self.assertEqual(table.count("loop in response"), 2)
+
     def test_duplicate(self):
         self.rows.append(self.rows[-1])
         with self.assertRaises(ValueError):
