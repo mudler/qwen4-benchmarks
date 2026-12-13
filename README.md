@@ -11,8 +11,9 @@ With eight streams, total throughput reached 139.27 tokens/s on LocalAI and 143.
 The single-stream response text matched. Most concurrent responses differed.
 
 The RTX 5090 tests separate standalone llama.cpp builds from the LocalAI HTTP service.
-For one 512-token prompt, the standalone build with LocalAI patches decoded 243.54 tokens/s.
-Stock llama.cpp decoded 225.50. Both kept the embedding table in host memory.
+For one 512-token prompt, LocalAI decoded 244.71 tokens/s.
+The standalone build with LocalAI patches decoded 243.54 tokens/s and stock llama.cpp decoded 225.50.
+All three kept the per-layer embedding table in host memory.
 See the [comparison limits](reports/extended.md#limits-on-comparisons) before comparing engines.
 
 ## Historical GB10 smoke tests

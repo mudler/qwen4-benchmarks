@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import threading
@@ -21,6 +22,8 @@ def parse():
         "arm",
         choices=[
             "stock",
+            "localai",
+            "pdl-off",
             "patched",
             "stream",
             "hc",
@@ -42,6 +45,20 @@ def parse():
     p.add_argument("--host", type=int, default=4096)
     p.add_argument("--cpu", type=int, default=8)
     p.add_argument("--trace", action="store_true")
+    p.add_argument(
+        "--switch",
+        action="append",
+        default=[],
+        choices=[
+            "MMQ_STREAM_K_ORDER",
+            "SMALL_K_INCLUSIVE",
+            "SPLIT_GATE",
+            "MMVQ_GEOM",
+            "MOE_GROUP_SMALL",
+            "HC_NORM",
+            "LI_SMALL_TILE",
+        ],
+    )
     p.add_argument("--pilot", choices=["auto", "none"])
     return p.parse_args()
 
@@ -118,6 +135,12 @@ if args.arm == "hc":
     env["LLAMA_LOCALAI_HC_NORM"] = "1"
 if args.arm == "index":
     env["LLAMA_LOCALAI_LI_SMALL_TILE"] = "1"
+if args.arm == "localai":
+    cmd = ["bash", "frontend.sh", str(args.port)]
+if args.arm == "pdl-off":
+    env["LLAMA_LOCALAI_PDL_STAGE"] = "0"
+for switch in args.switch:
+    env["LLAMA_LOCALAI_" + switch] = "1"
 if args.trace:
     env.update(LD_PRELOAD="./trace.so", LLAMA_LOCALAI_MOE_STREAM_LOG="1")
 (out / "config.json").write_text(
@@ -182,6 +205,7 @@ def generate(row, barrier):
     timings = {}
     usage = {}
     barrier.wait()
+    log_offset = (out / "server.log").stat().st_size
     start = time.monotonic()
     with urllib.request.urlopen(req, timeout=600) as resp:
         for line in resp:
@@ -203,6 +227,30 @@ def generate(row, barrier):
                 chunks.append(x["choices"][0]["text"])
     end = time.monotonic()
     n = usage.get("completion_tokens", timings.get("predicted_n", 0))
+    if args.arm == "localai":
+        # The frontend does not always return usage in the final SSE chunk.
+        # This single-slot run obtains the engine counts from the gRPC log.
+        assert args.slots == 1
+        with (out / "server.log").open("rb") as f:
+            f.seek(log_offset)
+            log = b""
+            for _ in range(50):
+                log += f.read()
+                prompt = re.search(
+                    rb"prompt eval time =\s*([0-9.]+) ms /\s*(\d+) tokens", log
+                )
+                gen = re.search(
+                    rb"\|\s*eval time =\s*([0-9.]+) ms /\s*(\d+) tokens", log
+                )
+                if prompt and gen:
+                    break
+                time.sleep(0.01)
+            else:
+                raise RuntimeError("No matching prompt and generation timing record")
+        n = int(gen[2])
+        timings["prompt_n"] = int(prompt[2])
+        timings["prompt_per_second"] = int(prompt[2]) * 1000 / float(prompt[1])
+        usage.update(prompt_tokens=int(prompt[2]), completion_tokens=n)
     assert n > 1 and len(times) > 1, (n, len(times))
     return {
         "start": start,
@@ -225,7 +273,9 @@ def run():
         if server.poll() is not None:
             raise RuntimeError("server exited")
         try:
-            with urllib.request.urlopen(url + "/health", timeout=1) as r:
+            with urllib.request.urlopen(
+                url + ("/readyz" if args.arm == "localai" else "/health"), timeout=1
+            ) as r:
                 if r.status == 200:
                     break
         except OSError:

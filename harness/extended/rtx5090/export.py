@@ -14,7 +14,9 @@ for path in map(pathlib.Path, sys.argv[1:]):
                 json.dumps(
                     {
                         "device": "rtx5090",
-                        "engine": "stock"
+                        "engine": "localai"
+                        if cfg["arm"] == "localai"
+                        else "stock"
                         if cfg["arm"].startswith("stock")
                         else "localai-patched-llama.cpp",
                         "weights": "APEX-I-Balanced-v2"
@@ -25,6 +27,10 @@ for path in map(pathlib.Path, sys.argv[1:]):
                         else {
                             "stock": "ple-ram",
                             "patched": "ple-ram",
+                            "localai": "ple-ram",
+                            "stream": "stream"
+                            if cfg["device"] == 16384
+                            else "stream20",
                             "stockram": "experts-ram",
                             "ram": "experts-ram",
                         }.get(cfg["arm"], cfg["arm"]),

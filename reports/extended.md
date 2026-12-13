@@ -27,6 +27,7 @@ See the [RTX 5090 run notes](../harness/extended/rtx5090/README.md#output-checks
 
 **PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.
 Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.
+A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.
 The [native runs](../harness/extended/native/README.md) send token IDs directly.
 
 **Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.
@@ -42,14 +43,18 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 |---|---|---|---|---|---:|
 | GB10 | LocalAI | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | GB10 | llama.cpp | APEX-I-Balanced-v2 | off | completions | 5/5 |
-| GB10 | Ollama | APEX-I-Balanced-v2 | off | generate | 3/3 |
+| GB10 | Ollama | APEX-I-Balanced-v2 | off | generate | 4/4 |
+| RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
+| RTX 5090 | llama.cpp | APEX-I-Balanced-v2 | experts-ram | completions | 1/1 |
 | RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | hc | completions | 3/3 |
 | RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | index | completions | 1/1 |
 | RTX 5090 | Ollama | APEX-I-Balanced-v2 | off | generate | 4/4 |
 | RTX 5090 | PolyStrata | APEX-I-Balanced-v2 | off | native | 5/5 |
+| RTX 5090 | LocalAI | APEX-I-Balanced-v2 | ple-ram | completions | 3/3 |
 | RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | llama.cpp | APEX-I-Balanced-v2 | ple-ram | completions | 5/5 |
 | RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | stream | completions | 1/1 |
+| RTX 5090 | Patched llama.cpp | APEX-I-Balanced-v2 | stream20 | completions | 1/1 |
 
 A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.
 
@@ -59,7 +64,9 @@ The [RTX 5090 tests](../harness/extended/rtx5090/README.md) run on a 32 GiB GPU 
 In `ple-ram`, the per-layer embedding table stays in host memory. The experts fit on the GPU.
 The `stream` test limits the expert cache to 16 GiB on the GPU and 4 GiB in host memory.
 During each measured burst, the process read 3,198 to 4,075 MiB from storage. Peak swap reached 1,015 MiB.
-These pilot results include disk access and cannot isolate the speed of streaming from RAM.
+The `stream20` test uses 20 GiB on the GPU and 3 GiB in host memory. Storage reads ranged from 1,276 to 2,520 MiB per measured request.
+Both pilots include disk access and cannot isolate the speed of streaming from RAM.
+The `experts-ram` configuration places four expert layers on the CPU.
 The `hc` test enables the fused normalization kernel in patch 0097.
 The `index` test enables the lightning indexer in patch 0096.
 See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).
@@ -94,10 +101,20 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Ollama | 512 | 1 | 3/3 | 3/3 | 1,610.34 | 324.91 | 20.71 | 48.29 | 43.15 |
 | Ollama | 4,096 | 1 | 3/3 | 3/3 | 2,236.24 | 1,847.31 | 20.97 | 47.70 | 28.24 |
 | Ollama | 512 | 4 | 12/12 | 3/3 | 531.62 | 977.39 | 28.57 | 35.00 | 111.35 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 264.80 | 2,051.16 | 42.75 | 23.39 | 136.49 |
+
+## RTX 5090 · APEX-I-Balanced-v2 · experts-ram · completions
+
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · experts-ram · completions](../charts/extended/group-03.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 3,588.98 | 162.86 | 7.80 | 128.23 | 110.98 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 3,517.33 | 165.89 | 7.72 | 129.53 | 111.64 |
 
 ## RTX 5090 · APEX-I-Balanced-v2 · hc · completions
 
-![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · hc · completions](../charts/extended/group-03.svg)
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · hc · completions](../charts/extended/group-04.svg)
 
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -113,9 +130,9 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 ## RTX 5090 · APEX-I-Balanced-v2 · off · generate
 
-![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · generate](../charts/extended/group-05.svg)
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · generate](../charts/extended/group-06.svg)
 
-![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · generate](../charts/extended/group-05-streams.svg)
+![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · generate](../charts/extended/group-06-streams.svg)
 
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -126,9 +143,9 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 ## RTX 5090 · APEX-I-Balanced-v2 · off · native
 
-![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · native](../charts/extended/group-06.svg)
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · native](../charts/extended/group-07.svg)
 
-![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · native](../charts/extended/group-06-streams.svg)
+![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · off · native](../charts/extended/group-07-streams.svg)
 
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -140,16 +157,19 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 ## RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions
 
-![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions](../charts/extended/group-07.svg)
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions](../charts/extended/group-08.svg)
 
-![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions](../charts/extended/group-07-streams.svg)
+![Throughput and per-stream decode rates for RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions](../charts/extended/group-08-streams.svg)
 
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 7,143.85 | 91.43 | 4.09 | 244.71 | 209.37 |
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 6,494.08 | 97.97 | 4.11 | 243.54 | 205.93 |
 | llama.cpp | 512 | 1 | 3/3 | 3/3 | 5,757.60 | 107.48 | 4.43 | 225.50 | 189.93 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 12,401.97 | 370.79 | 4.21 | 237.29 | 141.26 |
 | Patched llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 12,699.24 | 361.21 | 4.22 | 237.04 | 142.62 |
 | llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 12,236.66 | 376.34 | 4.59 | 217.69 | 133.36 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 13,690.87 | 1,326.78 | 4.33 | 231.12 | 68.12 |
 | Patched llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 13,694.03 | 1,317.70 | 4.32 | 231.24 | 68.55 |
 | llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 13,658.94 | 1,321.84 | 4.70 | 212.77 | 66.68 |
 | Patched llama.cpp | 512 | 4 | 12/12 | 3/3 | 2,543.87 | 272.15 | 6.91 | 144.70 | 445.23 |
@@ -159,8 +179,16 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 
 ## RTX 5090 · APEX-I-Balanced-v2 · stream · completions
 
-![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · stream · completions](../charts/extended/group-08.svg)
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · stream · completions](../charts/extended/group-09.svg)
 
 | Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 196.59 | 2,683.42 | 12.62 | 79.26 | 30.77 |
+
+## RTX 5090 · APEX-I-Balanced-v2 · stream20 · completions
+
+![Prefill and decode rates for RTX 5090 · APEX-I-Balanced-v2 · stream20 · completions](../charts/extended/group-10.svg)
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 444.37 | 1,172.43 | 7.16 | 139.70 | 61.49 |

@@ -109,6 +109,7 @@ def generate(files, root):
     if any(row["engine"] == "polystrata" for row in rows):
         lines += ["**PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.",
                   "Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.",
+                  "A [separate replay](../data/extended/native/rtx5090-polystrata-warmup.jsonl) still varied from 213.4 to 111.4 to 61.5 ms after 12 earlier requests.",
                   "The [native runs](../harness/extended/native/README.md) send token IDs directly.", ""]
     if any(row["engine"] == "ollama" for row in rows):
         lines += ["**Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.",
@@ -133,7 +134,9 @@ def generate(files, root):
             "In `ple-ram`, the per-layer embedding table stays in host memory. The experts fit on the GPU.",
             "The `stream` test limits the expert cache to 16 GiB on the GPU and 4 GiB in host memory.",
             "During each measured burst, the process read 3,198 to 4,075 MiB from storage. Peak swap reached 1,015 MiB.",
-            "These pilot results include disk access and cannot isolate the speed of streaming from RAM.",
+            "The `stream20` test uses 20 GiB on the GPU and 3 GiB in host memory. Storage reads ranged from 1,276 to 2,520 MiB per measured request.",
+            "Both pilots include disk access and cannot isolate the speed of streaming from RAM.",
+            "The `experts-ram` configuration places four expert layers on the CPU.",
             "The `hc` test enables the fused normalization kernel in patch 0097.",
             "The `index` test enables the lightning indexer in patch 0096.",
             "See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).", ""]

@@ -1,0 +1,32 @@
+name: qwen4
+backend: llama-cpp
+context_size: 32768
+gpu_layers: 99
+threads: 14
+flash_attention: "on"
+cache_type_k: f16
+cache_type_v: f16
+mmap: false
+prompt_cache_all: false
+known_usecases:
+  - chat
+parameters:
+  model: v2.gguf
+  batch: 2048
+  temperature: 0
+  top_k: 1
+template:
+  use_tokenizer_template: true
+options:
+  - use_jinja:true
+  - parallel:1
+  - ubatch:2048
+  - cache_ram:4096
+  - prompt_cache_disk:off
+  - spec_type:none
+  - fit:false
+  - lazy_mode:off
+  - override_tensor:per_layer_token_embd.weight=CPU
+  - kv_unified:true
+  - paged_kv:false
+  - prefill_budget:0

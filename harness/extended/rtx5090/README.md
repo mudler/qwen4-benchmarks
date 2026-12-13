@@ -1,8 +1,8 @@
 # RTX 5090 tests
 
-Both builds use llama-server at [87fc32a](https://github.com/ggml-org/llama.cpp/commit/87fc32a540247fdf74e0f34ed534b6790ed2501b).
+The stock and patched backend tests use llama-server at [87fc32a](https://github.com/ggml-org/llama.cpp/commit/87fc32a540247fdf74e0f34ed534b6790ed2501b).
 The patched build adds the [LocalAI patch series](https://github.com/mudler/LocalAI/tree/077f2948f49dbb8d9f506fdbba3e684d7332f082/backend/cpp/llama-cpp/patches).
-It measures the backend directly. The LocalAI API and gRPC layers do not run in this test.
+The separate localai rows below include the HTTP API and gRPC server.
 
 The test machine has an RTX 5090 (32 GiB), 14 virtual CPUs and 23 GiB of host RAM.
 The build uses CUDA 13.2, SM 120, CMake 4.5.1 and Ninja 1.13.2.
@@ -94,3 +94,39 @@ Separate four-slot diagnostics use `--trace --rounds 0 --slots 4 --lengths 512`.
 With patch 0096 off, the trace shows 70 vector launches and no four-token tile launches.
 With it on, the trace shows 80 four-token tile launches and no vector launches.
 These counts include CUDA graph recording. They exclude graph replays.
+
+## LocalAI frontend and expert placement
+
+Run [build-frontend.sh](build-frontend.sh) after the backend build on Debian 13.
+It downloads the [LocalAI v5.2.0 frontend](https://github.com/mudler/LocalAI/releases/tag/v5.2.0) and checks its SHA-256 digest.
+It builds the gRPC service from the same LocalAI commit and links the patched CUDA libraries above.
+[frontend.sh](frontend.sh) and [qwen4.yaml](qwen4.yaml) specify the server and model settings.
+
+```sh
+bash build-frontend.sh
+python bench.py localai --name frontend-real
+python bench.py stream --name stream20 --device 20480 --host 3072 --lengths 512
+python bench.py ram --name ram4 --cpu 4 --lengths 512
+python bench.py stockram --name stockram4 --cpu 4 --lengths 512
+```
+
+The LocalAI frontend reports no usable token count in the final streaming chunk in this setup.
+The client reads prompt and output counts from the gRPC timing log for each request.
+Every measured request processed the full prompt. All nine measured responses match the stock one-slot output hashes.
+The frontend warmup includes model loading. Its process memory counters exclude the child server, so memory.csv covers only direct backend runs.
+
+The larger stream20 cache uses 20 GiB on the GPU and 3 GiB on the host.
+The device reports 98.92% hits for small batches. The host cache misses on all 1,793 device misses.
+The process reads 2,520, 1,902 and 1,276 MiB during the three measured requests.
+The combined cache size exceeds the expert weights. This does not guarantee that each expert stays in one cache.
+The experiments with four CPU expert layers use `-ncmoe 4` instead. They keep the PLE table in RAM.
+
+Use the following commands to combine the main series.
+
+```sh
+set -- runs/resident-patched runs/resident-stock runs/stream-p1 runs/hc-p1 \
+       runs/stock-p4 runs/patched-p4 runs/stock-p8 runs/patched-p8 runs/index-p4 \
+       runs/stream20 runs/ram4 runs/stockram4
+python export.py "$@" runs/frontend-real >requests.jsonl
+python memory.py "$@" >memory.csv
+```

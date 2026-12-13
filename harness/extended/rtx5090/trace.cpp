@@ -60,7 +60,9 @@ extern "C" cudaError_t __cudaLaunchKernel(cudaKernel_t f, dim3 g, dim3 b,
                        cudaStream_t))dlsym(RTLD_NEXT, "__cudaLaunchKernel");
   const char *name = nullptr;
   if (cuKernelGetName(&name, reinterpret_cast<CUkernel>(f)) == CUDA_SUCCESS &&
-      name && strstr(name, "lightning_indexer"))
+      name &&
+      (strstr(name, "lightning_indexer") || strstr(name, "mul_mat_q") ||
+       strstr(name, "mul_mat_vec_q_moe")))
     fprintf(stderr, "TRACE %s\n", name);
   return real(f, g, b, a, m, s);
 }

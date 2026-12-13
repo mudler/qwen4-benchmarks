@@ -10,7 +10,7 @@ from tokenizers import Tokenizer
 def validate(path, tokenizer):
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     p = rows[0]["concurrency"]
-    assert len(rows) == (12 if p == 1 else 4 * p)
+    assert len(rows) in ((12, 16) if p == 1 else (4 * p,))
     first, active = [], {}
     done = {}
     seen = 0

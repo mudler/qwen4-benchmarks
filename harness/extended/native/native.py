@@ -89,7 +89,10 @@ def main():
         try:
             while event(proc)[1][0] != "READY":
                 pass
-            for n in ([512, 4096, 16384] if p == 1 else [512]):
+            lengths = [512, 4096, 16384] if p == 1 else [512]
+            if p == 1 and os.getenv("REPEAT_512") == "1":
+                lengths.append(512)
+            for n in lengths:
                 for rep in range(4):
                     rows = traces[f"pp{n}-p{p}-r{rep}"]
                     assert len(rows) == p

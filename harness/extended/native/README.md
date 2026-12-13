@@ -52,3 +52,52 @@ PolyStrata enables prompt lookup independently of its draft model. We discarded 
 The RTX 5090 loaded all 10,240 routed experts into VRAM with the APEX weights. At 512 tokens, single-stream prompt times fell from 779.3 to 206.4 to 74.2 ms across the three measured requests. Treat this result as unstable. The one excluded warmup took 1,821.4 ms.
 
 The event checker matches each first token and DONE line to the slot in the following BADM event. It verifies the token count at BDONE. For each request, it records the SHA-256 of the UTF-8 output decoded with special tokens retained.
+
+## ARM builds and Q8 weights
+
+PolyStrata builds directly from its release source. In a checkout of commit `88dcc0ab182b7d8c4f74eea74d8712d57bbb4d9d`, use CUDA 13.0 and set ARCH to 110 for Thor or 121 for GB10.
+
+```sh
+cmake -G Ninja -S engine -B build -DCMAKE_CUDA_ARCHITECTURES="$ARCH-real" \
+  -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON -DSTRATA_NATIVE_EXPERTS=ON \
+  -DSTRATA_BUILD_TESTS=OFF -DSTRATA_BUILD_POLY=ON
+cmake --build build --target strata-poly -j 10
+```
+
+Copy the executable into `poly/`. Use the same command as for x86-64, with DEVICE set to the GPU model. The x86-64 release ships an expert profile. The source builds use the executable alone.
+
+The Strata ARM release returned `no kernel image is available` on Thor during the first forward pass. To target Thor, build from Strata commit `3f72fa282604d2405e00a73c928c5076bc0c0df0`.
+
+```sh
+cmake -G Ninja -S engine/src/q4lite -B build -DCMAKE_BUILD_TYPE=Release \
+  -DQ4LITE_CUDA_ARCH=110 -DQ4LITE_VENDORED_ZSTD=ON \
+  -DCMAKE_CXX_FLAGS=-DSTRATA_GGUF_MAIN_DISABLED=1
+cmake --build build --target strata-q4-lite -j 10
+```
+
+Copy the executable into `strata/`. Run `DEVICE=thor bash launch.sh strata`.
+
+For the PolyStrata Q8_0 pass, keep both [GGUF shards](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/Q8_0) together. Verify the SHA-256 of each file.
+
+```sh
+echo '6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04  Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf' | sha256sum -c -
+echo '537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e  Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf' | sha256sum -c -
+WEIGHTS=Q8_0 GGUF=Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf bash launch.sh polystrata
+```
+
+## Short-prompt diagnostic on the RTX 5090
+
+A second run repeated the 512-token scenario after all three single-stream lengths. The primary table keeps the first run with the same warmup as other engines. The [diagnostic](../../../data/extended/native/rtx5090-polystrata-warmup.jsonl) contains 16 sequential requests. Rows 1–12 cover the three lengths. Rows 13–16 repeat the 512-token scenario, including its own warmup.
+
+The final three prompt times were 213.4, 111.4 and 61.5 ms. Median prefill was 4,596 tokens/s, with a range of 2,399–8,325. The longer warmup did not stabilize this measurement. The engine read all 86,016 input tokens in full and reported zero draft tokens. The final four output hashes match the first run's 512-token hashes.
+
+To repeat this diagnostic, run the following command after the standard run. Keep these records separate from the primary summary.
+
+```sh
+DEVICE=rtx5090 ENGINE=polystrata WEIGHTS=APEX-I-Balanced-v2 REPEAT_512=1 \
+  python3 native.py poly/strata-poly --model Qwen4-35B-A3B-APEX-I-Balanced.gguf \
+  --no-draft --lookup 0 --window 1 --max-context 32768 --kv fp16 --serve \
+  > diagnostic.jsonl 2> diagnostic.log
+python3 check.py tokenizer.json diagnostic.jsonl > warmup.jsonl
+tail -4 warmup.jsonl | python3 ../summary.py -
+```
