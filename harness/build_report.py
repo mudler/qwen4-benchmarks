@@ -226,7 +226,10 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
                          ('Median time to first token (ms)', 'ttft'), ('Drafting acceptance rate (accepted / drafted)', 'accept'),
                          ('Completed / offered requests', 'done')):
             L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc, head=hdr(m)), '']
-        L += img('throughput', k, 'total text per second') + img('decode', k, 'decode speed per user') + img('ttft', k, 'wait for the first word')
+        if any(r['cell'] in cols and r['status'] == 'ok' for r in rc):
+            L += img('throughput', k, 'total text per second') + img('decode', k, 'decode speed per user') + img('ttft', k, 'wait for the first word')
+        else:
+            L += ['No short-request charts were produced. This snapshot has no completed short-request measurements.', '']
     # long
     cols = [c for c in sorted({r['cell'] for r in rc if r['family'] in ('long', 'longctx')}, key=lambda c: (f(next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), 0)) or 0))]
     if cols:
@@ -239,7 +242,10 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
                          ('End-to-end output tokens per second (wall time includes the whole prefill)', 'e2e'),
                          ('Drafting acceptance rate', 'accept')):
             L += [f'### {title}', '', table(cells, ctx, cols, M[m], sus, bc, head=hdr(m)), '']
-        L += img('prefill', k, 'prefill speed')
+        if any(r['cell'] in cols and r['status'] == 'ok' for r in rc):
+            L += img('prefill', k, 'prefill speed')
+        else:
+            L += ['No prefill chart was produced. This snapshot has no completed long-request measurements.', '']
     # bursts
     for title, pre, intro in (('Bursts on an idle server and on a busy server', ('idle-', 'busy-'), 'idle-P{p}-N{n}: N requests arrive at once on an idle server. busy-: the same on a server where half the slots already decode.'),
                               ('Requests that fit the pool (4K prompts) and prefix cache cells', ('4k-fit', 'prefix-'), '')):
@@ -345,7 +351,7 @@ def main():
     (data / 'status_table.md').write_text(status_table(cells) + '\n')
     for ctx in ctxs:
         (data / f'summary_{CTX_NAME[ctx]}.md').write_text(summary_table(cells, ctx, sus, bc) + '\n')
-        (data / f'highload_{CTX_NAME[ctx]}.md').write_text('\n'.join(highload(cells, ctx, sus, bc, '###')).replace('(../charts/', '(charts/') + '\n')
+        (data / f'highload_{CTX_NAME[ctx]}.md').write_text('\n'.join(highload(cells, ctx, sus, bc, '###')) + '\n')
 
 
 if __name__ == '__main__':

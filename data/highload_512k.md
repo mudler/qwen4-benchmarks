@@ -54,7 +54,7 @@ The engines do unequal work here, so no speed is given. TTFT p99 and the number 
 | Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
 | Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
 
-![requests finished under heavy load](charts/capacity-512k.svg)
+![requests finished under heavy load](../charts/capacity-512k.svg)
 
 *How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.*
 
