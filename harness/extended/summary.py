@@ -32,7 +32,7 @@ def summarize(rows):
         values = defaultdict(list)
         for burst in reps.values():
             rows = list(burst.values())
-            out["completed"] += sum(row["status"] in ("ok", "short", "mismatch") for row in rows)
+            out["completed"] += sum(row["status"] in ("ok", "short", "mismatch", "degenerate") for row in rows)
             if len(rows) != p or any(
                 row["status"] != "ok" or row.get("cached_tokens")
                 or row.get("input_tokens") != n or row.get("output_tokens") != 128

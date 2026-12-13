@@ -1,0 +1,3 @@
+name,iwzj,jiwz,gate_large_k,gate_small_k,gate_small_k_split,li_vector,li_tile4,li_tile8
+trace-default,1940,0,330,0,0,80,0,40
+trace-switches,1480,460,165,165,165,80,0,40

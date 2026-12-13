@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from quality import anomaly
+
 INTERFACES = {"stock": "completions", "localai": "completions",
               "ollama": "generate", "strata": "native"}
 
@@ -31,17 +33,20 @@ def admission_times(folder, records):
                 continue
             if fields[1] == "DONE":
                 done = fields[1:]
+            elif fields[1] == "BDONE" and int(fields[2]) in by_id:
+                by_id[int(fields[2])]["n_out"] = int(fields[3])
             elif fields[1] == "BADM" and fields[3] == "1" and done:
                 k = int(fields[2])
                 seen = int(done[2])
                 fresh = int(done[14]) if len(done) >= 15 else seen - int(done[8])
                 by_id[k] = dict(n_prompt=seen, prefill_ms=float(done[3]),
-                                prompt_eval_cached_count=seen - fresh)
+                                prompt_eval_cached_count=seen - fresh,
+                                accepted=int(done[6]), offered=int(done[7]))
                 done = None
     return by_id
 
 
-def extract(result, record, n, p):
+def extract(result, record, n, p, tokenizer=None):
     usage = record.get("usage") or {}
     native = record.get("native") or {}
     timing = record.get("timings") or {}
@@ -82,6 +87,8 @@ def extract(result, record, n, p):
               and record.get("finish") == "length")
     if record.get("outcome") != "ok" or not record.get("done") or result.get("invalid_reason"):
         status = "failed"
+    elif result["engine"] == "strata" and (native.get("accepted") or native.get("offered")):
+        status = "mismatch"
     elif count != n or cache or result.get("slots", p) != p:
         status = "mismatch"
     elif generated != 128 or (record.get("output_tokens") != 128 and not capped):
@@ -89,8 +96,16 @@ def extract(result, record, n, p):
     else:
         status = "ok"
     text = "".join(delta for _, delta in deltas)
-    checksum = hashlib.sha256(text.encode()).hexdigest() if text and result["engine"] != "strata" else None
+    if result["engine"] == "strata":
+        text = tokenizer.decode([int(token[1:-1]) for _, token in deltas],
+                                skip_special_tokens=False) if tokenizer else None
+    checksum = hashlib.sha256(text.encode()).hexdigest() if text else None
     stream = {}
+    reason = anomaly(text, (token for _, token in deltas))
+    if reason:
+        stream["anomaly"] = reason
+        if status == "ok":
+            status = "degenerate"
     if result["engine"] == "ollama":
         stream.update(stream_deltas=len(deltas), finish=record.get("finish"))
     return dict(status=status, input_tokens=count, input_source=source, **stream,
@@ -102,7 +117,7 @@ def extract(result, record, n, p):
                 prefill_tps=prefill)
 
 
-def ingest(root, device, weights, mode):
+def ingest(root, device, weights, mode, tokenizer=None):
     for path in sorted(root.rglob("pp*-p*-r*/result.json")):
         result = read(path)
         folder = path.parent
@@ -121,7 +136,7 @@ def ingest(root, device, weights, mode):
             for i, metrics in admissions.items():
                 records[i]["native"] = metrics
         for index, record in enumerate(records):
-            info = extract(result, record, n, p)
+            info = extract(result, record, n, p, tokenizer)
             if engine == "localai" and p > 1 and index == 0:
                 times = [s["ms"] for s in result.get("server_prefill", []) if s["tokens"] == n]
                 if len(times) == p:
@@ -139,8 +154,13 @@ if __name__ == "__main__":
     parser.add_argument("--device", required=True)
     parser.add_argument("--weights", required=True)
     parser.add_argument("--mode", default="off")
+    parser.add_argument("--tokenizer", help="Decode native output IDs before hashing")
     args = parser.parse_args()
-    rows = list(ingest(args.root, args.device, args.weights, args.mode))
+    tokenizer = None
+    if args.tokenizer:
+        from tokenizers import Tokenizer
+        tokenizer = Tokenizer.from_file(args.tokenizer)
+    rows = list(ingest(args.root, args.device, args.weights, args.mode, tokenizer))
     if not rows:
         parser.error("No replay results")
     for row in rows:

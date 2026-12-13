@@ -130,3 +130,46 @@ set -- runs/resident-patched runs/resident-stock runs/stream-p1 runs/hc-p1 \
 python export.py "$@" runs/frontend-real >requests.jsonl
 python memory.py "$@" >memory.csv
 ```
+
+## Repeats
+
+Repeat the four-slot bursts with the same three prompt sets twice. Compare request 1 with 4, 2 with 5 and 3 with 6 for each stream.
+The comparison uses SHA-256 of the UTF-8 output. It does not compare token scores.
+
+```sh
+python bench.py patched --name repeat-p4 --slots 4 --lengths 512 --rounds 6
+python bench.py index --name repeat-index --slots 4 --lengths 512 --rounds 6
+python bench.py patched --name repeat-p8 --slots 8 --lengths 512
+python bench.py stock --name repeat-stock-p8 --slots 8 --lengths 512
+python parity.py runs/repeat-p4 runs/repeat-index >p4-parity.csv
+python export.py runs/repeat-* >repeats.jsonl
+python memory.py runs/repeat-* >repeat-memory.csv
+```
+
+With patch 0096 off and on, 10 of 24 measured responses match across settings.
+When each setting repeats the same requests, 2 of 12 match with the patch off and 3 of 12 with it on.
+Output varies even when the switch stays fixed. Median decode speed changes from 146.45 to 145.26 tokens/s per stream.
+The isolated indexer speedup does not establish a server speedup.
+
+Without package extraction, eight-slot throughput is 509.80 tokens/s for stock and 575.21 for the patched server.
+Per-stream decode is 86.82 and 106.24 tokens/s respectively. Six of 24 measured output hashes match.
+The [repeats](../../../data/extended/rtx5090/repeats.jsonl) stay separate from the first series.
+
+## CUDA dispatch
+
+Use separate diagnostic runs to record which kernels execute. These runs include a 512-token prompt, a 4,096-token prompt and 128 generated tokens for each.
+
+```sh
+python bench.py patched --trace --name trace-default --lengths 512 4096 --rounds 0
+python bench.py patched --trace --name trace-switches --lengths 512 4096 --rounds 0 \
+    --switch MMQ_STREAM_K_ORDER --switch SMALL_K_INCLUSIVE --switch SPLIT_GATE
+python launch-counts.py runs/trace-default runs/trace-switches >launch-counts.csv
+```
+
+[Launch counts](../../../data/extended/rtx5090/launch-counts.csv) include graph capture and exclude replay.
+Patch 0010 changes 460 of 1,940 quantized matrix multiplication launches to the JIWZ tile order.
+The other 1,480 launches keep the IWZJ order.
+No fused gate operation takes the short-row path in the default run.
+Patch 0025 makes 165 of 330 fused gate launches eligible for patch 0024.
+Those 165 launches use Q5_K or Q6_K weights and a row length of 2,048. The Q8_0 gates keep the long-row path.
+Patch 0012 cannot reduce padding at this model's grouped-query ratio of eight.

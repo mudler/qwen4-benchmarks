@@ -1,10 +1,25 @@
 """Cross-check native events against metrics before adding output hashes."""
 import hashlib
+from itertools import groupby
 import re
 import json
 from pathlib import Path
 import sys
 from tokenizers import Tokenizer
+
+
+def anomaly(ids, text):
+    longest, token = max((len(list(group)), key) for key, group in groupby(ids))
+    if longest >= 32:
+        return f"{longest} consecutive occurrences of token {token}"
+    if re.search(r"(.)\1{31}", text, flags=re.DOTALL):
+        return "At least 32 identical consecutive characters"
+    for width in range(2, 17):
+        for start in range(0, len(ids) - 48 + 1):
+            segment = ids[start:start + 48]
+            if segment[width:] == segment[:-width]:
+                return f"A {width}-token pattern repeats across 48 tokens"
+    return None
 
 
 def validate(path, tokenizer):
@@ -32,7 +47,9 @@ def validate(path, tokenizer):
                 first = []
         elif event == "BADM":
             k = int(args[0])
-            assert len(first) == int(timing[0]) and args[1] == "1"
+            assert len(first) == int(timing[0]) and args[1] in ("1", "2")
+            if args[1] == "2":
+                assert not first
             active[k] = (first, timing)
             first = []
         elif event == "BT":
@@ -41,6 +58,8 @@ def validate(path, tokenizer):
             k = int(args[0])
             done[k] = active.pop(k)
             assert len(done[k][0]) == int(args[1])
+            if len(args) >= 6 and args[4].isdigit() and args[5].isdigit():
+                assert int(args[4]) == int(args[5]) == 0, "Batch drafting active"
         if len(done) == p:
             for k in range(p):
                 row = rows[seen]
@@ -52,6 +71,10 @@ def validate(path, tokenizer):
                 assert abs(n * 1000 / float(timing[2]) - row["prefill_tps"]) < 1e-6
                 text = tokenizer.decode(ids, skip_special_tokens=False)
                 row["output_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+                reason = anomaly(ids, text)
+                if reason:
+                    row["status"] = "degenerate"
+                    row["anomaly"] = reason
                 print(json.dumps(row))
                 seen += 1
             done.clear()

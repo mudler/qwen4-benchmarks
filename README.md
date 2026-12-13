@@ -14,6 +14,12 @@ The RTX 5090 tests separate standalone llama.cpp builds from the LocalAI HTTP se
 For one 512-token prompt, LocalAI decoded 244.71 tokens/s.
 The standalone build with LocalAI patches decoded 243.54 tokens/s and stock llama.cpp decoded 225.50.
 All three kept the per-layer embedding table in host memory.
+For this 32 GiB GPU, keep the embedding table in host RAM and leave the experts on the GPU.
+Moving four expert layers to the CPU reduced patched server decode speed to 128.23 tokens/s.
+See the [memory placement tests](reports/extended.md#rtx-5090-memory-placement-with-apex-i-balanced-v2) and [commands](harness/extended/rtx5090/README.md).
+
+![Single-stream RTX 5090 prefill and decode with the per-layer embedding table in host RAM](charts/extended/rtx5090-apex-i-balanced-v2-ple-ram-completions.svg)
+
 See the [comparison limits](reports/extended.md#limits-on-comparisons) before comparing engines.
 
 ## Historical GB10 smoke tests

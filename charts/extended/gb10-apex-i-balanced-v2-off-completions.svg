@@ -24,7 +24,7 @@
 <path d="M422.88 111H429.87 M422.88 106v10 M429.87 106v10" stroke="white" stroke-width="4"/>
 <path d="M422.88 111H429.87 M422.88 106v10 M429.87 106v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="155" text-anchor="end">1,643.55</text>
-<rect x="266" y="141" width="160.91" height="18" fill="#047568"/>
+<rect x="266" y="141" width="160.91" height="18" fill="#864812"/>
 <path d="M426.15 150H429.61 M426.15 145v10 M429.61 145v10" stroke="white" stroke-width="4"/>
 <path d="M426.15 150H429.61 M426.15 145v10 M429.61 145v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="194" text-anchor="end">2,311.83</text>
@@ -32,7 +32,7 @@
 <path d="M491.66 189H493.00 M491.66 184v10 M493.00 184v10" stroke="white" stroke-width="4"/>
 <path d="M491.66 189H493.00 M491.66 184v10 M493.00 184v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="233" text-anchor="end">2,303.66</text>
-<rect x="266" y="219" width="225.53" height="18" fill="#047568"/>
+<rect x="266" y="219" width="225.53" height="18" fill="#864812"/>
 <path d="M491.29 228H492.63 M491.29 223v10 M492.63 223v10" stroke="white" stroke-width="4"/>
 <path d="M491.29 228H492.63 M491.29 223v10 M492.63 223v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="272" text-anchor="end">2,304.31</text>
@@ -40,7 +40,7 @@
 <path d="M490.57 267H491.99 M490.57 262v10 M491.99 262v10" stroke="white" stroke-width="4"/>
 <path d="M490.57 267H491.99 M490.57 262v10 M491.99 262v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="311" text-anchor="end">2,307.92</text>
-<rect x="266" y="297" width="225.95" height="18" fill="#047568"/>
+<rect x="266" y="297" width="225.95" height="18" fill="#864812"/>
 <path d="M491.48 306H492.01 M491.48 301v10 M492.01 301v10" stroke="white" stroke-width="4"/>
 <path d="M491.48 306H492.01 M491.48 301v10 M492.01 301v10" stroke="#142a3b" stroke-width="2"/>
 <text x="635" y="86" font-weight="bold">Decode</text>
@@ -49,7 +49,7 @@
 <path d="M859.95 111H862.00 M859.95 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
 <path d="M859.95 111H862.00 M859.95 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="155" text-anchor="end">57.85</text>
-<rect x="635" y="141" width="209.20" height="18" fill="#047568"/>
+<rect x="635" y="141" width="209.20" height="18" fill="#864812"/>
 <path d="M843.61 150H845.56 M843.61 145v10 M845.56 145v10" stroke="white" stroke-width="4"/>
 <path d="M843.61 150H845.56 M843.61 145v10 M845.56 145v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="194" text-anchor="end">61.17</text>
@@ -57,7 +57,7 @@
 <path d="M855.94 189H858.10 M855.94 184v10 M858.10 184v10" stroke="white" stroke-width="4"/>
 <path d="M855.94 189H858.10 M855.94 184v10 M858.10 184v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="233" text-anchor="end">56.62</text>
-<rect x="635" y="219" width="204.74" height="18" fill="#047568"/>
+<rect x="635" y="219" width="204.74" height="18" fill="#864812"/>
 <path d="M839.47 228H842.77 M839.47 223v10 M842.77 223v10" stroke="white" stroke-width="4"/>
 <path d="M839.47 228H842.77 M839.47 223v10 M842.77 223v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="272" text-anchor="end">59.76</text>
@@ -65,7 +65,7 @@
 <path d="M850.45 267H851.52 M850.45 262v10 M851.52 262v10" stroke="white" stroke-width="4"/>
 <path d="M850.45 267H851.52 M850.45 262v10 M851.52 262v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="311" text-anchor="end">55.86</text>
-<rect x="635" y="297" width="202.01" height="18" fill="#047568"/>
+<rect x="635" y="297" width="202.01" height="18" fill="#864812"/>
 <path d="M835.99 306H837.41 M835.99 301v10 M837.41 301v10" stroke="white" stroke-width="4"/>
 <path d="M835.99 306H837.41 M835.99 301v10 M837.41 301v10" stroke="#142a3b" stroke-width="2"/>
 </g></svg>

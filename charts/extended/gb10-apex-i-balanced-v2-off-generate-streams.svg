@@ -14,28 +14,28 @@
 <text x="238" y="194" text-anchor="end">8</text>
 <text x="266" y="86" font-weight="bold">Total throughput</text>
 <text x="605" y="116" text-anchor="end">43.15</text>
-<rect x="266" y="102" width="63.19" height="18" fill="#18559b"/>
+<rect x="266" y="102" width="63.19" height="18" fill="#764bb4"/>
 <path d="M329.19 111H329.72 M329.19 106v10 M329.72 106v10" stroke="white" stroke-width="4"/>
 <path d="M329.19 111H329.72 M329.19 106v10 M329.72 106v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="155" text-anchor="end">111.35</text>
-<rect x="266" y="141" width="163.09" height="18" fill="#18559b"/>
+<rect x="266" y="141" width="163.09" height="18" fill="#764bb4"/>
 <path d="M428.44 150H437.66 M428.44 145v10 M437.66 145v10" stroke="white" stroke-width="4"/>
 <path d="M428.44 150H437.66 M428.44 145v10 M437.66 145v10" stroke="#142a3b" stroke-width="2"/>
 <text x="605" y="194" text-anchor="end">136.49</text>
-<rect x="266" y="180" width="199.91" height="18" fill="#18559b"/>
+<rect x="266" y="180" width="199.91" height="18" fill="#764bb4"/>
 <path d="M336.41 189H493.00 M336.41 184v10 M493.00 184v10" stroke="white" stroke-width="4"/>
 <path d="M336.41 189H493.00 M336.41 184v10 M493.00 184v10" stroke="#142a3b" stroke-width="2"/>
 <text x="635" y="86" font-weight="bold">Decode per stream</text>
 <text x="974" y="116" text-anchor="end">48.29</text>
-<rect x="635" y="102" width="225.86" height="18" fill="#18559b"/>
+<rect x="635" y="102" width="225.86" height="18" fill="#764bb4"/>
 <path d="M859.86 111H862.00 M859.86 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
 <path d="M859.86 111H862.00 M859.86 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="155" text-anchor="end">35.00</text>
-<rect x="635" y="141" width="163.71" height="18" fill="#18559b"/>
+<rect x="635" y="141" width="163.71" height="18" fill="#764bb4"/>
 <path d="M798.32 150H810.28 M798.32 145v10 M810.28 145v10" stroke="white" stroke-width="4"/>
 <path d="M798.32 150H810.28 M798.32 145v10 M810.28 145v10" stroke="#142a3b" stroke-width="2"/>
 <text x="974" y="194" text-anchor="end">23.39</text>
-<rect x="635" y="180" width="109.42" height="18" fill="#18559b"/>
+<rect x="635" y="180" width="109.42" height="18" fill="#764bb4"/>
 <path d="M694.27 189H765.74 M694.27 184v10 M765.74 184v10" stroke="white" stroke-width="4"/>
 <path d="M694.27 189H765.74 M694.27 184v10 M765.74 184v10" stroke="#142a3b" stroke-width="2"/>
 </g></svg>

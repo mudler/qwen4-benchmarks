@@ -10,12 +10,12 @@
 <text x="238" y="116" text-anchor="end">512</text>
 <text x="266" y="86" font-weight="bold">Prefill</text>
 <text x="605" y="116" text-anchor="end">444.37</text>
-<rect x="266" y="102" width="172.52" height="18" fill="#18559b"/>
+<rect x="266" y="102" width="172.52" height="18" fill="#047568"/>
 <path d="M374.65 111H493.00 M374.65 106v10 M493.00 106v10" stroke="white" stroke-width="4"/>
 <path d="M374.65 111H493.00 M374.65 106v10 M493.00 106v10" stroke="#142a3b" stroke-width="2"/>
 <text x="635" y="86" font-weight="bold">Decode</text>
 <text x="974" y="116" text-anchor="end">139.70</text>
-<rect x="635" y="102" width="200.48" height="18" fill="#18559b"/>
+<rect x="635" y="102" width="200.48" height="18" fill="#047568"/>
 <path d="M772.75 111H862.00 M772.75 106v10 M862.00 106v10" stroke="white" stroke-width="4"/>
 <path d="M772.75 111H862.00 M772.75 106v10 M862.00 106v10" stroke="#142a3b" stroke-width="2"/>
 </g></svg>

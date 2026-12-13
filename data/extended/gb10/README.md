@@ -43,4 +43,16 @@ The [excluded records](ollama/invalidated.jsonl) show those cache hits.
 Two streams had 128 pieces and an engine count of 128, but retokenizing the complete response gave 127 tokens.
 At 4,096 tokens, repetition two, two adjacent line breaks merged into a single token.
 At four streams, repetition three, request index two, the tokenizer combined `[` and `from`.
-Both requests stopped at the length limit. The rates use 128 generated tokens.
+Both requests stopped at the length limit. The 4,096-token response also repeated a short numeric pattern in a filename. The summary omits rates for that scenario.
+
+## Strata
+
+The [native model package](../../../harness/extended/native/README.md) contains the Balanced pack and a separate PLE table in Q8_0.
+These results use different weights and a token ID interface.
+Strata 0.1.77 for Linux ARM64 uses the default FP16 KV cache, a 32,768-token context and no drafting.
+The SHA-256 of `strata-q4-lite` is `1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0`.
+The engine reported 10,240 experts on the GPU and none in host memory.
+
+The [replay client](../../../harness/extended/README.md) sends an eight-token health check before each burst.
+The client excludes these checks from the measurements.
+It hashes the decoded output with special tokens retained and records the engine's generation count.

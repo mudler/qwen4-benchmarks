@@ -6,12 +6,15 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
+from findings import highlights, slug
 from summary import summarize
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
          "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
          "5090": "RTX 5090", "rtx5090": "RTX 5090"}
-COLORS = ("#18559b", "#047568", "#864812", "#764bb4")
+COLORS = {"localai": "#18559b", "localai-patched-llama.cpp": "#047568",
+          "stock": "#864812", "ollama": "#764bb4", "polystrata": "#125d77",
+          "strata": "#873471", "basalt": "#8f4d28"}
 DATA = Path(__file__).resolve().parents[2] / "data" / "extended"
 
 
@@ -40,7 +43,6 @@ def chart(title, rows, scaling=False):
     label(18, 54, context + " · tokens/s · higher is faster · bars show medians, lines show the full range")
     label(18, 86, "Engine")
     label(238, 86, "Streams" if scaling else "Prompt", 'text-anchor="end"')
-    engines = sorted({row["engine"] for row in rows})
     for i, row in enumerate(rows):
         y = 116 + 39 * i
         label(18, y, name(row["engine"]))
@@ -56,7 +58,7 @@ def chart(title, rows, scaling=False):
             label(x + 339, y + 5, fmt(row[key]), 'text-anchor="end"')
             if row[key] is None:
                 continue
-            color = COLORS[engines.index(row["engine"]) % len(COLORS)]
+            color = COLORS.get(row["engine"], "#18559b")
             width, lo, hi = [227 * row[key + suffix] / maximum for suffix in ("", "_min", "_max")]
             parts.append(f'<rect x="{x}" y="{y-9}" width="{width:.2f}" height="18" fill="{color}"/>')
             for stroke, size in (("white", 4), ("#142a3b", 2)):
@@ -84,6 +86,9 @@ def generate(files, root):
         groups[tuple(row[k] for k in ("device", "weights", "mode", "interface"))].append(row)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
+        "[Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)", "",
+        *highlights(rows, name, fmt),
+        "## Method", "",
         "Each request asks for 128 output tokens. P is the number of simultaneous requests.",
         "The tables separate devices, weights, modes, and interfaces. Compare rows only within a group at the same prompt length and P.",
         "Engine settings and memory placement can still differ within a group.", "",
@@ -98,6 +103,11 @@ def generate(files, root):
         "[Medians and ranges](../data/extended/summary.csv) · [Request records](../data/extended/)", "",
     ]
     lines += ["## Limits on comparisons", ""]
+    if any(row["engine"] == "basalt" and row["device"] == "rtx5090" for row in rows):
+        lines += ["**Repetitive outputs.** Two 4,096-token requests produced repetitive answers at one stream.",
+                  "Basalt on the RTX 5090 emitted 115 consecutive zero digits. Ollama on GB10 repeated a short numeric pattern in a filename.",
+                  "Both reached 128 output tokens. The tables count these requests as complete and omit rates for both scenarios.",
+                  "The [output checks](../harness/extended/README.md#output-screening) detect some loops. They cannot establish accuracy.", ""]
     if any(row["device"] == "gb10" and row["engine"] == "localai" for row in rows):
         lines += ["**Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.",
                   "With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.",
@@ -105,7 +115,8 @@ def generate(files, root):
     if any(row["device"] == "rtx5090" and row["engine"] == "localai-patched-llama.cpp" and row["concurrency"] == 8 for row in rows):
         lines += ["**RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.",
                   "The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.",
-                  "See the [RTX 5090 run notes](../harness/extended/rtx5090/README.md#output-checks).", ""]
+                  "A [separate repeat without package extraction](../harness/extended/rtx5090/README.md#repeats) gave 509.80 total tokens/s for stock and 575.21 for patched.",
+                  "Six of 24 measured output hashes matched.", ""]
     if any(row["engine"] == "polystrata" for row in rows):
         lines += ["**PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.",
                   "Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.",
@@ -124,8 +135,11 @@ def generate(files, root):
         for engine in sorted({r["engine"] for r in group}):
             tested = [r for r in group if r["engine"] == engine]
             valid = sum(r["decode_tps"] is not None for r in tested)
-            lines.append(f"| {name(device)} | {name(engine)} | {weights} | {mode} | {interface} | {valid}/{len(tested)} |")
+            section = slug(device, weights, mode, interface)
+            lines.append(f"| {name(device)} | [{name(engine)}](#{section}) | {weights} | {mode} | {interface} | {valid}/{len(tested)} |")
     lines += ["", "A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.", ""]
+    lines += ["The [Thor ARM release of Strata](../harness/extended/native/README.md#arm-builds-and-q8-weights) failed at the first forward pass because it lacked a compatible GPU kernel.",
+              "The table omits configurations that never started.", ""]
     if any(row["device"] == "gb10" for row in rows):
         lines += ["[GB10 settings](../data/extended/gb10/README.md) cover unified memory and the LocalAI API.", ""]
     if any(row["device"] == "rtx5090" for row in rows):
@@ -140,18 +154,19 @@ def generate(files, root):
             "The `hc` test enables the fused normalization kernel in patch 0097.",
             "The `index` test enables the lightning indexer in patch 0096.",
             "See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).", ""]
-    for i, ((device, weights, mode, interface), group) in enumerate(sorted(groups.items()), 1):
+    for (device, weights, mode, interface), group in sorted(groups.items()):
+        section = slug(device, weights, mode, interface)
         title = f"{name(device)} · {weights} · {mode} · {interface}"
-        lines += [f"## {title}", ""]
+        lines += [f'<a name="{section}"></a>', "", f"## {title}", ""]
         group.sort(key=lambda r: (r["concurrency"], r["prompt_tokens"], r["engine"]))
         single = [r for r in group if r["concurrency"] == 1 and (r["decode_tps"] or r["prefill_tps"])]
         if single:
-            path = charts / f"group-{i:02}.svg"
+            path = charts / f"{section}.svg"
             path.write_text(chart(title, single))
             lines += [f"![Prefill and decode rates for {title}](../charts/extended/{path.name})", ""]
         scaling = [r for r in group if r["prompt_tokens"] == 512 and r["throughput_tps"]]
         if len({r["concurrency"] for r in scaling}) > 1:
-            path = charts / f"group-{i:02}-streams.svg"
+            path = charts / f"{section}-streams.svg"
             path.write_text(chart(title, scaling, scaling=True))
             lines += [f"![Throughput and per-stream decode rates for {title}](../charts/extended/{path.name})", ""]
         lines += [

@@ -38,6 +38,18 @@ class TestSummary(unittest.TestCase):
                 self.rows[-1].update(update)
                 self.assertIsNone(self.summary()["decode_tps"])
 
+    def test_degenerate_completion(self):
+        from quality import anomaly
+        self.assertIn("115", anomaly("result " + "0"*115, []))
+        self.assertIn("fragment", anomaly("repeat this!"*9, []))
+        self.assertIn("pieces", anomaly(None, [55]*17))
+        self.assertIsNone(anomaly("heading\n" + "="*31, []))
+        self.assertIsNone(anomaly("valid text", [1, 2, 1]))
+        self.assertIsNone(anomaly("    "*14 + "indented", []))
+        self.rows[-1]["status"] = "degenerate"
+        self.assertEqual(self.summary()["completed"], 6)
+        self.assertIsNone(self.summary()["decode_tps"])
+
     def test_duplicate(self):
         self.rows.append(self.rows[-1])
         with self.assertRaises(ValueError):
@@ -85,7 +97,7 @@ class TestReplay(unittest.TestCase):
     def test_merged_token_boundaries(self):
         record = dict(done=True, outcome="ok", finish="length", output_tokens=127,
                       native=dict(eval_count=128, prompt_eval_count=512),
-                      deltas=[[i, "piece"] for i in range(128)])
+                      deltas=[[i, str(i)] for i in range(128)])
         result = extract(dict(engine="ollama"), record, 512, 1)
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["retokenized_tokens"], 127)
@@ -112,13 +124,42 @@ class TestReplay(unittest.TestCase):
 4.1 BADM 1 1
 5 DONE 128 512 92 642.3 0 0 0 5
 5.1 BADM 0 1
+5.5 BDONE 0 127
+5.6 BDONE 1 128
 """
         with patch.object(Path, 'is_file', return_value=True), patch.object(
             Path, 'read_text', return_value=events
         ):
             admissions = admission_times(Path("synthetic/cell"), records)
         self.assertEqual(admissions[1]["prefill_ms"], 81)
+        self.assertEqual(admissions[1]["n_out"], 128)
+        self.assertEqual(admissions[0]["n_out"], 127)
         self.assertEqual(admissions[0]["prompt_eval_cached_count"], 5)
+
+    def test_native_token_hash(self):
+        import hashlib
+        from unittest.mock import Mock
+        tokenizer = Mock()
+        tokenizer.decode.return_value = "hello"
+        record = dict(done=True, outcome="ok", output_tokens=128, deltas=[[0,"<17>"], [1,"<34>"]],
+                      native=dict(n_prompt=512, n_out=128, prefill_ms=100, offered=1))
+        data = extract(dict(engine="strata"), record, 512, 1, tokenizer)
+        tokenizer.decode.assert_called_once_with([17, 34], skip_special_tokens=False)
+        self.assertEqual(data["output_sha256"], hashlib.sha256(b"hello").hexdigest())
+        self.assertEqual(data["status"], "mismatch")
+
+    def test_memory_placement_groups(self):
+        from findings import highlights, slug
+        from report import fmt, name
+        row = dict(engine="stock", mode="ple-ram", interface="completions", device="rtx5090",
+                   prompt_tokens=512, concurrency=1, prefill_tps=100, decode_tps=10, ttft_ms=500)
+        rows = [dict(row, weights=w) for w in ("APEX-I-Balanced-v2", "Q8_0")]
+        rows.append(dict(row, weights="other", interface="native"))
+        sections = [v for v in highlights(rows, name, fmt) if v.startswith("##")]
+        self.assertEqual(len(sections), 2)
+        self.assertTrue(sections[-1].endswith("Q8_0"))
+        self.assertEqual(slug("rtx5090", "Q8_0", "ple-ram", "completions"),
+                         "rtx5090-q8-0-ple-ram-completions")
 
     def test_plot(self):
         from xml.etree import ElementTree

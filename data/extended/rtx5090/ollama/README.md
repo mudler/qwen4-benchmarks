@@ -11,3 +11,5 @@ The test did not measure disk reads for this runner. Lazy reads can include stor
 
 The [excluded records](invalidated.jsonl) cover the initial 16,384-token requests.
 Each reused 2,048 prompt tokens after the 4,096-token test.
+The table uses a fresh process for the 16,384-token scenario.
+All four requests, including the warmup, report zero cached prompt tokens.

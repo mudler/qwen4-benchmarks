@@ -14,7 +14,7 @@ python3 -B harness/extended/report.py
 
 The report reads each `requests.jsonl` under `data/extended/`.
 It writes [the tables](../../reports/extended.md), [the charts](../../charts/extended/), and [the summary](../../data/extended/summary.csv).
-Only the prompt generator and replay client need the `tokenizers` package.
+Prompt generation, replay, and decoding native IDs for output hashes require the `tokenizers` package.
 
 ## Recreate the prompts
 
@@ -68,7 +68,8 @@ At one slot, use `--length 512 --length 4096` for the first process.
 Restart the server before running `--length 16384`. Otherwise Ollama can reuse 2,048 prompt tokens.
 The report excludes cached runs. The corresponding records have a null prefill rate.
 
-For Strata, pass the full command after `--native`. Add `--batch 4` or `--batch 8` before `--serve` for concurrent streams.
+For Strata, pass the full command after `--native`.
+Pass `--tokenizer tokenizer.json` to `ingest.py` to hash the decoded output. Add `--batch 4` or `--batch 8` before `--serve` for concurrent streams.
 
 ```sh
 python3 harness/extended/replay.py strata tokenizer.json prompts raw/strata-p1 --slots 1 \
@@ -94,3 +95,17 @@ python3 harness/extended/replay.py strata tokenizer.json prompts raw/strata-p1 -
 - The client takes medians across streams and then across bursts. The CSV includes minimum and maximum burst values.
   These ranges describe prompt variation and timing variation together. They are not confidence intervals.
 - Compare native and HTTP results separately. The native client sends token IDs and bypasses HTTP processing and server tokenization.
+
+## Output screening
+
+A request can reach its token limit and still repeat the same text.
+The tables omit speed metrics for the whole scenario when an output has status `degenerate`.
+The original timing, count, reason and digest stay in the data.
+
+For GB10 and the RTX 5090 Ollama runs, the ingestion script checks the full output.
+It flags a non-space character repeated at least 32 times, 16 identical consecutive stream pieces,
+or a fragment of two to 64 characters repeated eight or more times over at least 48 characters.
+A short heading underline can be valid formatting.
+The [native checks](native/README.md#output-checks) use decoded text and token IDs.
+The first RTX 5090 llama.cpp and LocalAI runs retained output hashes and the first 100 characters.
+A prefix alone cannot rule out a loop later in the response.

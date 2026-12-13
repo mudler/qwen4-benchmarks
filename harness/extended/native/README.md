@@ -101,3 +101,11 @@ DEVICE=rtx5090 ENGINE=polystrata WEIGHTS=APEX-I-Balanced-v2 REPEAT_512=1 \
 python3 check.py tokenizer.json diagnostic.jsonl > warmup.jsonl
 tail -4 warmup.jsonl | python3 ../summary.py -
 ```
+
+## Output checks
+
+For Basalt, BADM flag 2 means the engine admitted the request without a token. The first BT event for that slot determines TTFT. The checker verifies the draft counts in both DONE and BDONE when present.
+
+The checker flags 32 consecutive identical tokens or characters. It also checks for a pattern of two to 16 tokens that repeats across at least 48 tokens. These checks detect simple loops. They cannot establish answer quality.
+
+For Basalt on the RTX 5090, the second measured 4,096-token prompt produced a run of 115 zeros. The request completed with 128 output tokens. The data retains the measured times and marks the response as degenerate. The summary omits rates for this scenario.
