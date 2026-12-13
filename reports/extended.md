@@ -131,6 +131,9 @@ Where available, the Basalt row repeats the separate native pack from the first 
 
 Strata reads its embedding table from disk. The Basalt release does not support Thor.
 
+LocalAI and stock llama.cpp often returned different text even with one stream.
+Check the [response hashes](#limits-on-comparisons) before interpreting speed differences.
+
 ### Thor APEX and native packs
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
@@ -166,12 +169,14 @@ Where available, the Basalt row repeats the separate native pack from the first 
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 894.96<br>39.32<br>574.47 | 1,174.89<br>38.70<br>3,493.35 | 1,141.03<br>37.60<br>14,450.59 | 76.03 | 94.76 |
+| [LocalAI](#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 937.68<br>42.09<br>550.37 | 1,175.59<br>41.83<br>3,491.42 | 1,143.56<br>40.37<br>14,374.52 | 74.86 | 94.29 |
+| [Ollama](#thor-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 921.29<br>39.19<br>562.20 | 1,233.75<br>38.57<br>3,335.13 | 1,195.12<br>37.40<br>13,754.41 | 81.44 | 99.61 |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](#thor-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 706.89<br>57.75<br>750.23 | 1,008.22<br>56.40<br>4,087.82 | 982.48<br>56.09<br>16,699.35 | 74.28 | 85.12 |
 | Basalt | — | — | — | — | — | — | — |
+
+[Thor NVFP4-GGUF · 512-token chart](../charts/extended/thor-nvfp4-gguf-overview.svg)
 
 ## CUDA patch decisions
 
@@ -306,6 +311,7 @@ Equal token counts allow timing comparisons. These checks do not measure answer 
 | RTX 5090 | NVFP4-GGUF | ple-ram | 3/3 | 3/3 | 3/3 | 0/12 | 2/24 |
 | RTX 5090 | Q8_0 | experts-ram | 3/3 | 3/3 | 3/3 | — | — |
 | Thor | APEX-I-Balanced-v2 | off | 1/3 | 0/3 | 0/3 | 0/12 | 2/24 |
+| Thor | NVFP4-GGUF | off | 0/3 | 0/3 | 0/3 | 1/12 | 1/24 |
 | Thor | Q8_0 | off | 1/3 | 0/3 | 0/3 | 2/12 | 2/24 |
 
 **RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.
@@ -383,6 +389,10 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | Thor | [Ollama](#thor-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
 | Thor | [PolyStrata](#thor-apex-i-balanced-v2-off-native) | APEX-I-Balanced-v2 | off | native | 5/5 |
 | Thor | [Strata](#thor-balanced-ple-q8-0-off-native) | Balanced+PLE-Q8_0 | off | native | 5/5 |
+| Thor | [LocalAI](#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF | off | completions | 5/5 |
+| Thor | [llama.cpp](#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF | off | completions | 5/5 |
+| Thor | [Ollama](#thor-nvfp4-gguf-off-generate) | NVFP4-GGUF | off | generate | 5/5 |
+| Thor | [PolyStrata](#thor-nvfp4-gguf-off-native) | NVFP4-GGUF | off | native | 5/5 |
 | Thor | [LocalAI](#thor-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | Thor | [llama.cpp](#thor-q8-0-off-completions) | Q8_0 | off | completions | 5/5 |
 | Thor | [Ollama](#thor-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
@@ -947,6 +957,59 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 [Prefill and decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native.svg)
 
 [Throughput and per-stream decode rates for Thor · Balanced+PLE-Q8_0 · off · native](../charts/extended/thor-balanced-ple-q8-0-off-native-streams.svg)
+
+<a name="thor-nvfp4-gguf-off-completions"></a>
+
+## Thor · NVFP4-GGUF · off · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LocalAI | 512 | 1 | 3/3 | 3/3 | 937.68 | 550.37 | 23.76 | 42.09 | 35.78 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 894.96 | 574.47 | 25.43 | 39.32 | 33.65 |
+| LocalAI | 4,096 | 1 | 3/3 | 3/3 | 1,175.59 | 3,491.42 | 23.91 | 41.83 | 19.61 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,174.89 | 3,493.35 | 25.84 | 38.70 | 18.88 |
+| LocalAI | 16,384 | 1 | 3/3 | 3/3 | 1,143.56 | 14,374.52 | 24.77 | 40.37 | 7.30 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 1,141.03 | 14,450.59 | 26.59 | 37.60 | 7.18 |
+| LocalAI | 512 | 4 | 12/12 | 3/3 | 303.75 | 1,831.09 | 38.90 | 25.71 | 74.86 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 311.70 | 1,948.59 | 37.87 | 26.40 | 76.03 |
+| LocalAI | 512 | 8 | 24/24 | 3/3 | 213.41 | 3,640.18 | 56.51 | 17.70 | 94.29 |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 178.22 | 3,788.31 | 55.09 | 18.15 | 94.76 |
+
+[Prefill and decode rates for Thor · NVFP4-GGUF · off · completions](../charts/extended/thor-nvfp4-gguf-off-completions.svg)
+
+[Throughput and per-stream decode rates for Thor · NVFP4-GGUF · off · completions](../charts/extended/thor-nvfp4-gguf-off-completions-streams.svg)
+
+<a name="thor-nvfp4-gguf-off-generate"></a>
+
+## Thor · NVFP4-GGUF · off · generate
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ollama | 512 | 1 | 3/3 | 3/3 | 921.29 | 562.20 | 25.52 | 39.19 | 33.65 |
+| Ollama | 4,096 | 1 | 3/3 | 3/3 | 1,233.75 | 3,335.13 | 25.93 | 38.57 | 19.31 |
+| Ollama | 16,384 | 1 | 3/3 | 3/3 | 1,195.12 | 13,754.41 | 26.74 | 37.40 | 7.46 |
+| Ollama | 512 | 4 | 12/12 | 3/3 | 314.31 | 1,640.77 | 36.57 | 27.34 | 81.44 |
+| Ollama | 512 | 8 | 24/24 | 3/3 | 150.64 | 3,515.98 | 53.07 | 18.85 | 99.61 |
+
+[Prefill and decode rates for Thor · NVFP4-GGUF · off · generate](../charts/extended/thor-nvfp4-gguf-off-generate.svg)
+
+[Throughput and per-stream decode rates for Thor · NVFP4-GGUF · off · generate](../charts/extended/thor-nvfp4-gguf-off-generate-streams.svg)
+
+<a name="thor-nvfp4-gguf-off-native"></a>
+
+## Thor · NVFP4-GGUF · off · native
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PolyStrata | 512 | 1 | 3/3 | 3/3 | 706.89 | 750.23 | 17.32 | 57.75 | 43.40 |
+| PolyStrata | 4,096 | 1 | 3/3 | 3/3 | 1,008.22 | 4,087.82 | 17.73 | 56.40 | 20.17 |
+| PolyStrata | 16,384 | 1 | 3/3 | 3/3 | 982.48 | 16,699.35 | 17.83 | 56.09 | 6.75 |
+| PolyStrata | 512 | 4 | 12/12 | 3/3 | 711.01 | 1,818.49 | 39.99 | 25.14 | 74.28 |
+| PolyStrata | 512 | 8 | 24/24 | 3/3 | 686.91 | 3,323.04 | 68.16 | 14.70 | 85.12 |
+
+[Prefill and decode rates for Thor · NVFP4-GGUF · off · native](../charts/extended/thor-nvfp4-gguf-off-native.svg)
+
+[Throughput and per-stream decode rates for Thor · NVFP4-GGUF · off · native](../charts/extended/thor-nvfp4-gguf-off-native-streams.svg)
 
 <a name="thor-q8-0-off-completions"></a>
 

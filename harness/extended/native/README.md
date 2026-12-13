@@ -177,3 +177,5 @@ WEIGHTS=NVFP4-GGUF GGUF=qwen4-35b-a3b-iq4_nl-nvfp4.gguf bash launch.sh polystrat
 ```
 
 All three GB10 processes with this mixed GGUF started with all 10,240 routed experts resident. The P1 decode medians of 66.41, 65.18 and 64.74 tokens/s correspond to 512, 4,096 and 16,384 input tokens. The different expert residency prevents attributing the gap from APEX and Q8_0 to quantization alone.
+
+Thor also kept all 10,240 routed experts resident for the mixed NVFP4 GGUF at each slot count. All 60 requests reached 128 tokens. Single-stream prefill medians were 707, 1,008 and 982 tokens/s at 512, 4,096 and 16,384 tokens respectively. Decode medians were 57.75, 56.40 and 56.09 tokens/s.

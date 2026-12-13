@@ -131,6 +131,9 @@ Where available, the Basalt row repeats the separate native pack from the first 
 
 Strata reads its embedding table from disk. The Basalt release does not support Thor.
 
+LocalAI and stock llama.cpp often returned different text even with one stream.
+Check the [response hashes](reports/extended.md#limits-on-comparisons) before interpreting speed differences.
+
 ### Thor APEX and native packs
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
@@ -166,12 +169,14 @@ Where available, the Basalt row repeats the separate native pack from the first 
 
 | Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
 |---|---|---|---:|---:|---:|---:|---:|
-| Stock llama.cpp | — | — | — | — | — | — | — |
-| LocalAI | — | — | — | — | — | — | — |
-| Ollama | — | — | — | — | — | — | — |
+| [Stock llama.cpp](reports/extended.md#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 894.96<br>39.32<br>574.47 | 1,174.89<br>38.70<br>3,493.35 | 1,141.03<br>37.60<br>14,450.59 | 76.03 | 94.76 |
+| [LocalAI](reports/extended.md#thor-nvfp4-gguf-off-completions) | NVFP4-GGUF<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 937.68<br>42.09<br>550.37 | 1,175.59<br>41.83<br>3,491.42 | 1,143.56<br>40.37<br>14,374.52 | 74.86 | 94.29 |
+| [Ollama](reports/extended.md#thor-nvfp4-gguf-off-generate) | NVFP4-GGUF<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 921.29<br>39.19<br>562.20 | 1,233.75<br>38.57<br>3,335.13 | 1,195.12<br>37.40<br>13,754.41 | 81.44 | 99.61 |
 | Strata | — | — | — | — | — | — | — |
-| PolyStrata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#thor-nvfp4-gguf-off-native) | NVFP4-GGUF<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 706.89<br>57.75<br>750.23 | 1,008.22<br>56.40<br>4,087.82 | 982.48<br>56.09<br>16,699.35 | 74.28 | 85.12 |
 | Basalt | — | — | — | — | — | — | — |
+
+[Thor NVFP4-GGUF · 512-token chart](charts/extended/thor-nvfp4-gguf-overview.svg)
 
 [Full report](reports/extended.md) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
 

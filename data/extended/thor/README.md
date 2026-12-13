@@ -3,6 +3,7 @@
 The CPU and GPU share memory on this device. Both servers use SM 110 and CUDA 13.0.
 These tests use the [same stock and patched sources, LocalAI frontend and GGUF files as GB10](../gb10/README.md).
 The compiled binaries differ from the GB10 builds, which target SM 121a.
+Across the three GGUF files, the LocalAI API and stock llama.cpp returned identical text on two of 27 measured single-stream requests.
 
 ## Build and replay
 
@@ -63,3 +64,17 @@ The response hashes matched on one of nine single-stream prompts, two of 12 at f
 
 Ollama offloaded 42 of 42 layers. It used a batch and microbatch of 2,048 and separate 32,768-token KV caches.
 All 60 requests reported zero cache hits and 128 generated tokens. The 16,384-token case used a fresh process.
+
+## Mixed NVFP4 GGUF
+
+The [model file and hash](../gb10/README.md#mixed-nvfp4-gguf) match the GB10 runs.
+A separate single-slot stock launch before the measurements reported 41 of 41 layers on the GPU, a CUDA model buffer of 20,829.69 MiB, flash attention and a microbatch of 2,048.
+
+Stock llama.cpp ran first. Both servers shared a 32,768-token KV pool across slots.
+LocalAI reported 41 GPU layers and zero expert layers on the CPU for every slot count.
+The backend logs confirmed full prompt counts and 128 generated tokens for all 60 requests, including warmups.
+The LocalAI and stock response hashes matched on zero of nine single-stream prompts, one of 12 at four streams and one of 24 at eight.
+
+Ollama offloaded 41 of 41 layers. Its model buffers used 20,829.69 MiB on CUDA and 10,986.57 MiB on the CPU.
+All four processes confirmed flash attention, a batch and microbatch of 2,048 and separate 32,768-token KV caches.
+The 16,384-token case used a fresh process. All 60 requests reported zero cache hits and 128 generated tokens.

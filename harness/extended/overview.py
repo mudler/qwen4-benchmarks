@@ -93,6 +93,8 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
             lines += ["The CPU and GPU share 128 GB of memory.", ""]
         if device == "thor":
             lines += ["Strata reads its embedding table from disk. The Basalt release does not support Thor.", ""]
+            lines += ["LocalAI and stock llama.cpp often returned different text even with one stream.",
+                      f"Check the [response hashes]({report}#limits-on-comparisons) before interpreting speed differences.", ""]
         for weights in families(groups):
             if device == "rtx5090" and weights == Q8:
                 lines += [f'<a name="{LEGACY}"></a>', ""]
