@@ -1,26 +1,118 @@
 # Qwen4-35B-A3B serving benchmarks
 
-[**Extended measurements**](reports/extended.md) · [CUDA patch decisions](reports/extended.md#cuda-patch-decisions) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
+[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**CUDA patch decisions**](reports/extended.md#cuda-patch-decisions) · [Comparison limits](reports/extended.md#limits-on-comparisons) · [Technical appendix](reports/extended.md#technical-appendix)
 
-The extended tests measure how quickly the engine reads a prompt and how long a user waits for the first token.
-They also measure the speed of the remaining output.
-Each scenario uses three measured prompts after warmup. The client requests 128 output tokens per stream.
+Each stream requests 128 output tokens. The tables show medians across three bursts after warmup.
+Compare runs with the same weights, interface and memory placement. Native engines receive token IDs directly.
+HTTP requests include text processing. Different settings and output text limit comparisons.
 
-With APEX I-Balanced v2 and one 512-token prompt on GB10, LocalAI decoded 62.22 tokens/s and stock llama.cpp decoded 57.85.
-With eight streams, total throughput reached 139.27 tokens/s on LocalAI and 143.46 on llama.cpp.
-The single-stream response text matched. Most concurrent responses differed.
+**One stream** uses 512, 4,096 or 16,384 prompt tokens. Prefill and decode use tokens/s. TTFT is the wait for the first token in ms.
+**Four and eight streams** show total output tokens/s, including prefill, with 512 prompt tokens per stream.
 
-The RTX 5090 tests separate standalone llama.cpp builds from the LocalAI HTTP service.
-For one 512-token prompt, LocalAI decoded 244.71 tokens/s.
-The standalone build with LocalAI patches decoded 243.54 tokens/s and stock llama.cpp decoded 225.50.
-All three kept the per-layer embedding table in host memory.
-For this 32 GiB GPU, keep the embedding table in host RAM and leave the experts on the GPU.
-Moving four expert layers to the CPU reduced patched server decode speed to 128.23 tokens/s.
-See the [memory placement tests](reports/extended.md#rtx-5090-memory-placement-with-apex-i-balanced-v2) and [commands](harness/extended/rtx5090/README.md).
+A dash means no measurement. **excluded** means the scenario failed the work or output checks. **n/a** means a metric was unavailable. Select an engine for request counts and charts.
 
-![Single-stream RTX 5090 prefill and decode with the per-layer embedding table in host RAM](charts/extended/rtx5090-apex-i-balanced-v2-ple-ram-completions.svg)
+APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. Neither pack counts as a Q8_0 model.
 
-See the [comparison limits](reports/extended.md#limits-on-comparisons) before comparing engines.
+## RTX 5090
+
+### RTX 5090 APEX and native packs
+
+Stock llama.cpp and LocalAI keep the per-layer embedding table (PLE) in host RAM and all experts on the GPU.
+Ollama reads the PLE on demand. Strata reads it from disk. Basalt requests RAM. PolyStrata maps the file and its 512-token prefill varied across runs.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](reports/extended.md#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 5,757.60<br>225.50<br>107.48 | 12,236.66<br>217.69<br>376.34 | 13,658.94<br>212.77<br>1,321.84 | 405.03 | 496.43 |
+| [LocalAI](reports/extended.md#rtx5090-apex-i-balanced-v2-ple-ram-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 7,143.85<br>244.71<br>91.43 | 12,401.97<br>237.29<br>370.79 | 13,690.87<br>231.12<br>1,326.78 | — | — |
+| [Ollama](reports/extended.md#rtx5090-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 842.07<br>171.70<br>709.60 | 1,148.43<br>160.47<br>3,849.70 | 1,708.94<br>174.23<br>9,601.49 | 230.14 | 194.30 |
+| [Strata](reports/extended.md#rtx5090-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 743.54<br>161.98<br>689.44 | 941.05<br>159.79<br>4,355.93 | 2,048.15<br>154.54<br>8,008.08 | 221.22 | 238.29 |
+| [PolyStrata](reports/extended.md#rtx5090-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 2,480.62<br>208.69<br>214.28 | 13,057.06<br>243.50<br>320.15 | 12,390.53<br>234.17<br>1,328.33 | 377.23 | 607.16 |
+| [Basalt](reports/extended.md#rtx5090-nvfp4-off-native) | NVFP4<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 8,037.68<br>332.38<br>68.32 | excluded | 39,651.50<br>319.61<br>420.42 | 606.20 | 819.71 |
+
+[RTX 5090 APEX and native packs · 512-token chart](charts/extended/rtx5090-apex-i-balanced-v2-overview.svg) · [Patched standalone llama.cpp and other placements](reports/extended.md#rtx-5090-memory-placement-with-apex-i-balanced-v2)
+
+<a name="rtx5090-q8-0-experts-ram-completions"></a>
+
+### RTX 5090 Q8_0
+
+Stock llama.cpp and LocalAI run nine expert layers on the CPU and read the PLE on demand.
+CPU contention differed across runs. Ollama read from storage. PolyStrata cached some experts on the GPU.
+See the [placement tests](reports/extended.md#rtx-5090-memory-placement-with-q8_0) before comparing speeds.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](reports/extended.md#rtx5090-q8-0-experts-ram-completions-details) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 771.85<br>20.92<br>680.44 | 1,132.41<br>26.63<br>3,653.82 | 2,076.13<br>30.44<br>8,008.33 | 50.34 | 82.28 |
+| [LocalAI](reports/extended.md#rtx5090-q8-0-experts-ram-completions-details) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 812.23<br>76.98<br>649.15 | 1,115.61<br>77.30<br>3,712.03 | 2,060.00<br>73.73<br>8,072.15 | — | — |
+| [Ollama](reports/extended.md#rtx5090-q8-0-off-generate) | Q8_0<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 464.34<br>21.48<br>1,139.07 | 819.97<br>24.47<br>5,060.89 | 1,120.75<br>23.66<br>14,642.45 | 42.58 | 60.28 |
+| Strata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#rtx5090-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 752.72<br>115.92<br>683.81 | 902.18<br>147.59<br>4,548.33 | 2,139.94<br>119.19<br>7,733.41 | 206.86 | excluded |
+| Basalt | — | — | — | — | — | — | — |
+
+[RTX 5090 Q8_0 · 512-token chart](charts/extended/rtx5090-q8-0-overview.svg) · [Patched standalone llama.cpp and other placements](reports/extended.md#rtx-5090-memory-placement-with-q8_0)
+
+## GB10
+
+The CPU and GPU share 128 GB of memory.
+
+### GB10 APEX and native packs
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](reports/extended.md#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,643.55<br>57.85<br>314.19 | 2,303.66<br>56.62<br>1,785.05 | 2,307.92<br>55.86<br>7,162.06 | 111.99 | 143.46 |
+| [LocalAI](reports/extended.md#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,653.69<br>62.22<br>315.51 | 2,311.83<br>61.17<br>1,781.18 | 2,304.31<br>59.76<br>7,169.76 | 108.87 | 139.27 |
+| [Ollama](reports/extended.md#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | excluded | 111.35 | 136.49 |
+| [Strata](reports/extended.md#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
+| PolyStrata | — | — | — | — | — | — | — |
+| Basalt | — | — | — | — | — | — | — |
+
+[GB10 APEX and native packs · 512-token chart](charts/extended/gb10-apex-i-balanced-v2-overview.svg)
+
+### GB10 Q8_0
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Stock llama.cpp](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,468.22<br>51.58<br>351.07 | 2,248.97<br>51.25<br>1,826.64 | 2,255.33<br>50.11<br>7,326.35 | 94.86 | 124.06 |
+| [LocalAI](reports/extended.md#gb10-q8-0-off-completions) | Q8_0<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,475.38<br>54.16<br>353.99 | 2,277.68<br>53.43<br>1,807.47 | 2,259.50<br>52.43<br>7,320.32 | 92.59 | 121.50 |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| PolyStrata | — | — | — | — | — | — | — |
+| Basalt | — | — | — | — | — | — | — |
+
+[GB10 Q8_0 · 512-token chart](charts/extended/gb10-q8-0-overview.svg)
+
+## Thor
+
+Strata reads its embedding table from disk. The Basalt release does not support Thor.
+
+### Thor APEX and native packs
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| [Strata](reports/extended.md#thor-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 828.61<br>42.27<br>619.34 | 905.17<br>41.62<br>4,529.43 | 895.67<br>41.68<br>18,306.86 | 54.89 | 57.39 |
+| [PolyStrata](reports/extended.md#thor-apex-i-balanced-v2-off-native) | APEX<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,033.72<br>53.28<br>522.57 | 1,237.39<br>52.45<br>3,335.05 | 1,213.08<br>52.64<br>13,529.12 | 84.19 | 104.12 |
+| Basalt | — | — | — | — | — | — | — |
+
+[Thor APEX and native packs · 512-token chart](charts/extended/thor-apex-i-balanced-v2-overview.svg)
+
+### Thor Q8_0
+
+PolyStrata filled its expert cache during the 512-token test. TTFT includes that work.
+
+| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |
+|---|---|---|---:|---:|---:|---:|---:|
+| Stock llama.cpp | — | — | — | — | — | — | — |
+| LocalAI | — | — | — | — | — | — | — |
+| Ollama | — | — | — | — | — | — | — |
+| Strata | — | — | — | — | — | — | — |
+| [PolyStrata](reports/extended.md#thor-q8-0-off-native) | Q8_0<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 311.64<br>45.65<br>16,663.21 | 1,444.08<br>47.67<br>2,860.93 | 1,457.82<br>47.72<br>11,286.79 | 85.27 | 109.27 |
+| Basalt | — | — | — | — | — | — | — |
+
+[Thor Q8_0 · 512-token chart](charts/extended/thor-q8-0-overview.svg)
+
+[Full report](reports/extended.md) · [Request records](data/extended/) · [Replay instructions](harness/extended/README.md)
 
 ## Historical GB10 smoke tests
 

@@ -1,0 +1,113 @@
+"""Show the same workloads in a fixed engine order, without pooling configurations."""
+from findings import APEX, slug
+
+DEVICES = {"rtx5090": "RTX 5090", "gb10": "GB10", "thor": "Thor"}
+INTERFACES = {"stock": "completions", "localai": "completions", "ollama": "generate",
+              "strata": "native", "polystrata": "native", "basalt": "native"}
+PACKS = {"strata": "Balanced+PLE-Q8_0", "basalt": "NVFP4"}
+Q8 = "Q8_0"
+LEGACY = "rtx5090-q8-0-experts-ram-completions"
+PROMPTS = (512, 4096, 16384)
+METRICS = ("prefill_tps", "decode_tps", "ttft_ms")
+
+
+def detail_anchor(*key):
+    section = slug(*key)
+    return section + "-details" if section == LEGACY else section
+
+
+def baseline(groups, device, weights):
+    for engine, interface in INTERFACES.items():
+        pack = PACKS.get(engine, weights) if weights == APEX else weights
+        mode = "off"
+        if device == "rtx5090" and interface == "completions":
+            mode = "ple-ram" if weights == APEX else "experts-ram"
+        key = device, pack, mode, interface
+        cells = {(r["prompt_tokens"], r["concurrency"]): r
+                 for r in groups.get(key, []) if r["engine"] == engine}
+        yield engine, key, cells
+
+
+def metric(row, field, fmt):
+    if row is None:
+        return "—"
+    if row["valid_reps"] != row["reps"] or row["reps"] < 3:
+        return "excluded"
+    return fmt(row[field]) if row[field] is not None else "n/a"
+
+
+def table(series, name, fmt, report, invalid):
+    lines = ["| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |",
+             "|---|---|---|---:|---:|---:|---:|---:|"]
+    for engine, key, cells in series:
+        label = "Stock llama.cpp" if engine == "stock" else name(engine)
+        if cells:
+            section = detail_anchor(*key)
+            label = f"[{label}]({report}#{section})"
+        model = {APEX: "APEX", PACKS["strata"]: "Balanced"}.get(key[1], key[1])
+        units = "Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms)"
+        fields = [label, f"{model}<br>{key[3]}" if cells else "—", units if cells else "—"]
+        for n in PROMPTS:
+            if (n, 1) not in cells and (*key, engine, n, 1) in invalid:
+                fields.append("excluded")
+                continue
+            values = [metric(cells.get((n, 1)), field, fmt) for field in METRICS]
+            fields.append(values[0] if values[0] in ("—", "excluded") else "<br>".join(values))
+        for p in (4, 8):
+            if (512, p) not in cells and (*key, engine, 512, p) in invalid:
+                fields.append("excluded")
+            else:
+                fields.append(metric(cells.get((512, p)), "throughput_tps", fmt))
+        lines.append("| " + " | ".join(fields) + " |")
+    return lines + [""]
+
+
+def overview(groups, name, fmt, report="", invalid=()):
+    lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
+                        for device in DEVICES.values())
+             + f" · [**CUDA patch decisions**]({report}#cuda-patch-decisions)"
+             + f" · [Comparison limits]({report}#limits-on-comparisons)"
+             + f" · [Technical appendix]({report}#technical-appendix)", "",
+             "Each stream requests 128 output tokens. The tables show medians across three bursts after warmup.",
+             "Compare runs with the same weights, interface and memory placement. Native engines receive token IDs directly.",
+             "HTTP requests include text processing. Different settings and output text limit comparisons.", "",
+             "**One stream** uses 512, 4,096 or 16,384 prompt tokens. Prefill and decode use tokens/s. "
+             "TTFT is the wait for the first token in ms.",
+             "**Four and eight streams** show total output tokens/s, including prefill, with 512 prompt tokens per stream.", "",
+             "A dash means no measurement. **excluded** means the scenario failed the work or output checks. "
+             "**n/a** means a metric was unavailable. Select an engine for request counts and charts.", "",
+             "APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. "
+             "Basalt uses NVFP4. Neither pack counts as a Q8_0 model.", ""]
+    for device, title in DEVICES.items():
+        lines += [f"## {title}", ""]
+        if device == "gb10":
+            lines += ["The CPU and GPU share 128 GB of memory.", ""]
+        if device == "thor":
+            lines += ["Strata reads its embedding table from disk. The Basalt release does not support Thor.", ""]
+        for weights in (APEX, Q8):
+            if device == "rtx5090" and weights == Q8:
+                lines += [f'<a name="{LEGACY}"></a>', ""]
+            family = "APEX and native packs" if weights == APEX else Q8
+            lines += [f"### {title} {family}", ""]
+            if device == "rtx5090":
+                if weights == APEX:
+                    lines += ["Stock llama.cpp and LocalAI keep the per-layer embedding table (PLE) in host RAM and all experts on the GPU.",
+                              "Ollama reads the PLE on demand. Strata reads it from disk. Basalt requests RAM. "
+                              "PolyStrata maps the file and its 512-token prefill varied across runs.", ""]
+                else:
+                    lines += ["Stock llama.cpp and LocalAI run nine expert layers on the CPU and read the PLE on demand.",
+                              "CPU contention differed across runs. Ollama read from storage. PolyStrata cached some experts on the GPU.",
+                              f"See the [placement tests]({report}#rtx-5090-memory-placement-with-q8_0) before comparing speeds.", ""]
+            if device == "thor" and weights == Q8:
+                lines += ["PolyStrata filled its expert cache during the 512-token test. TTFT includes that work.", ""]
+            series = list(baseline(groups, device, weights))
+            lines += table(series, name, fmt, report, invalid)
+            links = []
+            if any(cells.get((512, 1), {}).get("decode_tps") for _, _, cells in series):
+                prefix = "../" if not report else ""
+                links.append(f"[{title} {family} · 512-token chart]({prefix}charts/extended/{slug(device, weights)}-overview.svg)")
+            if device == "rtx5090":
+                links.append(f"[Patched standalone llama.cpp and other placements]({report}#rtx-5090-memory-placement-with-{weights.lower()})")
+            if links:
+                lines += [" · ".join(links), ""]
+    return lines

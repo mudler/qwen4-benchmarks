@@ -6,8 +6,9 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-from findings import exclusions, highlights, patch_decisions, slug
+from findings import APEX, exclusions, highlights, patch_decisions, slug
 from summary import summarize
+from overview import DEVICES, Q8, baseline, detail_anchor, overview
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
          "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
@@ -26,7 +27,7 @@ def name(x):
     return NAMES.get(x, x)
 
 
-def chart(title, rows, scaling=False):
+def chart(title, rows, scaling=False, comparison=False):
     """Two independent zero-based scales. Whiskers cover the repetition range."""
     height = 118 + 39 * len(rows)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" '
@@ -42,11 +43,14 @@ def chart(title, rows, scaling=False):
     context = "512 input tokens" if scaling else "One stream"
     label(18, 54, context + " · tokens/s · higher is faster · bars show medians, lines show the full range")
     label(18, 86, "Engine")
-    label(238, 86, "Streams" if scaling else "Prompt", 'text-anchor="end"')
+    label(238, 86, "Weights" if comparison else "Streams" if scaling else "Prompt", 'text-anchor="end"')
     for i, row in enumerate(rows):
         y = 116 + 39 * i
         label(18, y, name(row["engine"]))
-        label(238, y, row['concurrency'] if scaling else f'{row["prompt_tokens"]:,}', 'text-anchor="end"')
+        value = row["concurrency"] if scaling else f'{row["prompt_tokens"]:,}'
+        if comparison:
+            value = row["weights"].split("-")[0].split("+")[0]
+        label(238, y, value, 'text-anchor="end"')
     columns = [("prefill_tps", 266, "Prefill"), ("decode_tps", 635, "Decode")]
     if scaling:
         columns = [("throughput_tps", 266, "Total throughput"), ("decode_tps", 635, "Decode per stream")]
@@ -68,6 +72,15 @@ def chart(title, rows, scaling=False):
 
 
 def generate(files, root):
+    files = list(files)
+    invalid = set()
+    for path in files:
+        rejected = path.with_name("invalidated.jsonl")
+        if rejected.exists():
+            for line in rejected.read_text().splitlines():
+                row = json.loads(line)
+                invalid.add(tuple(row[k] for k in ("device", "weights", "mode", "interface",
+                                                   "engine", "prompt_tokens", "concurrency")))
     requests = [json.loads(line) for path in files
                 for line in path.read_text().splitlines() if line.strip()]
     rows = list(summarize(requests))
@@ -85,21 +98,41 @@ def generate(files, root):
     groups = defaultdict(list)
     for row in rows:
         groups[tuple(row[k] for k in ("device", "weights", "mode", "interface"))].append(row)
+    for device, title in DEVICES.items():
+        for weights in (APEX, Q8):
+            sample = [cells[512, 1] for _, _, cells in baseline(groups, device, weights)
+                      if cells.get((512, 1), {}).get("decode_tps")]
+            if sample:
+                path = charts / f"{slug(device, weights)}-overview.svg"
+                path.write_text(chart(f"{title} · 512 tokens · HTTP and native interfaces differ",
+                                      sample, comparison=True))
+    readme = root / "README.md"
+    if readme.exists():
+        marker = "## Historical GB10 smoke tests"
+        _, found, history = readme.read_text().partition(marker)
+        if found:
+            intro = ["# Qwen4-35B-A3B serving benchmarks", "",
+                     *overview(groups, name, fmt, "reports/extended.md", invalid),
+                     "[Full report](reports/extended.md) · [Request records](data/extended/) · "
+                     "[Replay instructions](harness/extended/README.md)", "", marker]
+            readme.write_text("\n".join(intro) + history)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
-        "[CUDA patch decisions](#cuda-patch-decisions) · [Coverage](#coverage) · [Limits on comparisons](#limits-on-comparisons) · [Method](#method)", "",
-        *highlights(rows, name, fmt),
+        *overview(groups, name, fmt, invalid=invalid),
         *(patch_decisions() if any(r["mode"] == "hc" for r in rows) else []),
+        *highlights(rows, name, fmt),
+        "## Technical appendix", "",
+        "[Method](#method) · [Limits on comparisons](#limits-on-comparisons) · [All configurations](#coverage)", "",
         "## Method", "",
         "Each request asks for 128 output tokens. P is the number of simultaneous requests.",
-        "The tables separate devices, weights, modes, and interfaces. Compare rows only within a group at the same prompt length and P.",
+        "The appendix tables separate devices, weights, modes, and interfaces. Compare rows only within a group at the same prompt length and P.",
         "Engine settings and memory placement can still differ within a group.", "",
         "Each cell shows the median across at least three measured bursts. The charts show the full range.",
         "For P above one, the client first takes the median across requests in each burst.",
         "Total throughput divides all output tokens by burst time, including prefill.",
         "The engine reports prefill time. TTFT measures the wait for the first output. TPOT measures the interval between subsequent tokens.",
         "Lower TTFT and TPOT are better. Higher token rates are better.", "",
-        "A dash marks an unavailable metric or a cell with incomplete or unequal work.",
+        "In the appendix, a dash marks an unavailable metric or a cell with incomplete or unequal work.",
         "The completed count includes short responses. The valid count requires every request in a burst to pass the work checks.", "",
         "[Method and replay instructions](../harness/extended/README.md) · "
         "[Medians and ranges](../data/extended/summary.csv) · [Request records](../data/extended/)", "",
@@ -140,7 +173,7 @@ def generate(files, root):
         for engine in sorted({r["engine"] for r in group}):
             tested = [r for r in group if r["engine"] == engine]
             valid = sum(r["decode_tps"] is not None for r in tested)
-            section = slug(device, weights, mode, interface)
+            section = detail_anchor(device, weights, mode, interface)
             lines.append(f"| {name(device)} | [{name(engine)}](#{section}) | {weights} | {mode} | {interface} | {valid}/{len(tested)} |")
     lines += ["", "A scenario pairs one prompt length with one stream count. The denominator counts recorded scenarios.", ""]
     lines += ["The [Thor ARM release of Strata](../harness/extended/native/README.md#arm-builds-and-q8-weights) failed at the first forward pass because it lacked a compatible GPU kernel.",
@@ -165,20 +198,22 @@ def generate(files, root):
             "The `index` test enables the lightning indexer in patch 0096.",
             "See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).", ""]
     for (device, weights, mode, interface), group in sorted(groups.items()):
-        section = slug(device, weights, mode, interface)
+        section = detail_anchor(device, weights, mode, interface)
         title = f"{name(device)} · {weights} · {mode} · {interface}"
         lines += [f'<a name="{section}"></a>', "", f"## {title}", ""]
         group.sort(key=lambda r: (r["concurrency"], r["prompt_tokens"], r["engine"]))
+        section = slug(device, weights, mode, interface)
+        plots = []
         single = [r for r in group if r["concurrency"] == 1 and (r["decode_tps"] or r["prefill_tps"])]
         if single:
             path = charts / f"{section}.svg"
             path.write_text(chart(title, single))
-            lines += [f"![Prefill and decode rates for {title}](../charts/extended/{path.name})", ""]
+            plots += [f"[Prefill and decode rates for {title}](../charts/extended/{path.name})", ""]
         scaling = [r for r in group if r["prompt_tokens"] == 512 and r["throughput_tps"]]
         if len({r["concurrency"] for r in scaling}) > 1:
             path = charts / f"{section}-streams.svg"
             path.write_text(chart(title, scaling, scaling=True))
-            lines += [f"![Throughput and per-stream decode rates for {title}](../charts/extended/{path.name})", ""]
+            plots += [f"[Throughput and per-stream decode rates for {title}](../charts/extended/{path.name})", ""]
         lines += [
             "| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -189,6 +224,7 @@ def generate(files, root):
                          f'{row["completed"]}/{row["expected"]} | {row["valid_reps"]}/{row["reps"]} | '
                          + " | ".join(rates) + " |")
         lines.append("")
+        lines += plots
     (reports / "extended.md").write_text("\n".join(lines))
 
 
