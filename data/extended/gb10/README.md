@@ -39,6 +39,7 @@ We used raw generation, FP16 KV and flash attention.
 
 After the 4,096-token tests, Ollama reused 2,048 tokens in each 16,384-token request.
 The [excluded records](ollama/invalidated.jsonl) show those cache hits.
+The primary table uses a fresh process for 16,384 tokens. The warmup and three measured requests reported zero cache hits.
 
 Two streams had 128 pieces and an engine count of 128, but retokenizing the complete response gave 127 tokens.
 At 4,096 tokens, repetition two, two adjacent line breaks merged into a single token.

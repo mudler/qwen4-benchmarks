@@ -58,9 +58,27 @@ python3 harness/extended/ingest.py raw --device gb10 --weights APEX-I-Balanced-v
 python3 harness/extended/summary.py requests.jsonl > summary.csv
 ```
 
-For LocalAI, use `localai` and pass `--log FILE` for the debug log with the backend timings.
-Set `prompt_cache_all: false` in the YAML. Set `parallel` to the slot count, `ubatch` to 2048,
-`spec_type` to `none`, `paged_preempt` to `true`, and `prompt_cache_disk` to `off`.
+For LocalAI on GB10 or Thor, set `LOCALAI` and `GRPC_SERVER` to the frontend and backend executables.
+Use `MODEL` for the GGUF path. For a split model, select the first shard and keep both shards in the same directory.
+The [launcher](unified/run-localai.sh) creates an isolated application directory.
+The [model settings](unified/model.yaml) disable prompt reuse and drafting.
+Start a new process with a new directory for each slot count. Save its debug log for the backend prompt timings.
+
+```sh
+export MODEL LOCALAI GRPC_SERVER
+bash harness/extended/unified/run-localai.sh app-p1 1 > server-p1.log 2>&1
+```
+
+After the API starts, load the model with a short request from another terminal.
+Use the same tokenizer and prompt files as for stock llama.cpp.
+
+```sh
+curl -fsS http://localhost:8080/v1/completions -H 'Content-Type: application/json' \
+  -d '{"model":"m","prompt":"Hello","max_tokens":2,"temperature":0}'
+python3 harness/extended/replay.py localai tokenizer.json prompts raw/localai-p1 \
+  --slots 1 --port 8080 --log server-p1.log
+```
+
 For Ollama, use `ollama`, `--port 11434`, and `--model NAME` with an imported GGUF.
 Set `OLLAMA_NUM_PARALLEL` to the slot count. Enable flash attention and set `OLLAMA_KV_CACHE_TYPE=f16`.
 The original runs preload the model. Ollama also receives two discarded 128-token warmups after startup.

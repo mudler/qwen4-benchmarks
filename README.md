@@ -60,7 +60,7 @@ The CPU and GPU share 128 GB of memory.
 |---|---|---|---:|---:|---:|---:|---:|
 | [Stock llama.cpp](reports/extended.md#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,643.55<br>57.85<br>314.19 | 2,303.66<br>56.62<br>1,785.05 | 2,307.92<br>55.86<br>7,162.06 | 111.99 | 143.46 |
 | [LocalAI](reports/extended.md#gb10-apex-i-balanced-v2-off-completions) | APEX<br>completions | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,653.69<br>62.22<br>315.51 | 2,311.83<br>61.17<br>1,781.18 | 2,304.31<br>59.76<br>7,169.76 | 108.87 | 139.27 |
-| [Ollama](reports/extended.md#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | excluded | 111.35 | 136.49 |
+| [Ollama](reports/extended.md#gb10-apex-i-balanced-v2-off-generate) | APEX<br>generate | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,610.34<br>48.29<br>324.91 | excluded | 2,257.14<br>54.98<br>7,297.36 | 111.35 | 136.49 |
 | [Strata](reports/extended.md#gb10-balanced-ple-q8-0-off-native) | Balanced<br>native | Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms) | 1,514.34<br>53.80<br>340.21 | 1,623.79<br>52.99<br>2,527.17 | 1,597.66<br>52.47<br>10,268.16 | 87.81 | 81.95 |
 | PolyStrata | — | — | — | — | — | — | — |
 | Basalt | — | — | — | — | — | — | — |

@@ -1,0 +1,21 @@
+name: m
+backend: llama-cpp
+context_size: 32768
+prompt_cache_all: false
+known_usecases:
+    - chat
+parameters:
+    model: model.gguf
+    batch: 2048
+    temperature: 0
+    top_k: 1
+template:
+    use_tokenizer_template: true
+options:
+    - use_jinja:true
+    - parallel:1
+    - ubatch:2048
+    - cache_ram:4096
+    - prompt_cache_disk:off
+    - spec_type:none
+    - paged_preempt:true
