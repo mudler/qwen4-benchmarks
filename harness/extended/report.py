@@ -97,6 +97,23 @@ def generate(files, root):
         "[Method and replay instructions](../harness/extended/README.md) · "
         "[Medians and ranges](../data/extended/summary.csv) · [Request records](../data/extended/)", "",
     ]
+    lines += ["## Limits on comparisons", ""]
+    if any(row["device"] == "gb10" and row["engine"] == "localai" for row in rows):
+        lines += ["**Concurrent outputs differ.** On GB10 with APEX I-Balanced v2, LocalAI and stock llama.cpp returned identical text on all nine measured single-stream requests.",
+                  "With four streams, none of 12 text hashes matched. With eight streams, three of 24 matched.",
+                  "The tests hold token counts fixed. They do not measure answer quality.", ""]
+    if any(row["device"] == "rtx5090" and row["engine"] == "localai-patched-llama.cpp" and row["concurrency"] == 8 for row in rows):
+        lines += ["**RTX 5090 timing overlap.** Package extraction ran during the third eight-stream burst of patched llama.cpp.",
+                  "The table keeps the sample. Concurrent text hashes also differ between stock and patched runs.",
+                  "See the [RTX 5090 run notes](../harness/extended/rtx5090/README.md#output-checks).", ""]
+    if any(row["engine"] == "polystrata" for row in rows):
+        lines += ["**PolyStrata warmup on RTX 5090.** The 512-token single-stream test showed substantial variation after one warmup.",
+                  "Measured prompt times fell from 779.3 to 206.4 to 74.2 ms. Treat the median as unstable.",
+                  "The [native runs](../harness/extended/native/README.md) send token IDs directly.", ""]
+    if any(row["engine"] == "ollama" for row in rows):
+        lines += ["**Ollama prompt reuse.** The first 16,384-token tests with APEX reused 2,048 prompt tokens.",
+                  "The tables exclude those runs. [Ollama on RTX 5090](../data/extended/rtx5090/ollama/README.md) reads embeddings on demand.",
+                  "Ollama allocates 32,768 tokens per stream. The llama.cpp servers share a 32,768-token pool.", ""]
     lines += ["## Coverage", "",
               "LocalAI includes the HTTP frontend and gRPC backend. Patched llama.cpp runs the server directly with LocalAI patches.",
               "The mode `off` disables drafting. The other modes describe memory placement or an engine setting.", "",
@@ -118,6 +135,7 @@ def generate(files, root):
             "During each measured burst, the process read 3,198 to 4,075 MiB from storage. Peak swap reached 1,015 MiB.",
             "These pilot results include disk access and cannot isolate the speed of streaming from RAM.",
             "The `hc` test enables the fused normalization kernel in patch 0097.",
+            "The `index` test enables the lightning indexer in patch 0096.",
             "See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks](../data/extended/rtx5090/checks.jsonl).", ""]
     for i, ((device, weights, mode, interface), group) in enumerate(sorted(groups.items()), 1):
         title = f"{name(device)} · {weights} · {mode} · {interface}"

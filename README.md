@@ -6,6 +6,15 @@ The extended tests measure how quickly the engine reads a prompt and how long a 
 They also measure the speed of the remaining output.
 Each scenario uses three measured prompts after warmup. The client requests 128 output tokens per stream.
 
+With APEX I-Balanced v2 and one 512-token prompt on GB10, LocalAI decoded 62.22 tokens/s and stock llama.cpp decoded 57.85.
+With eight streams, total throughput reached 139.27 tokens/s on LocalAI and 143.46 on llama.cpp.
+The single-stream response text matched. Most concurrent responses differed.
+
+The RTX 5090 tests separate standalone llama.cpp builds from the LocalAI HTTP service.
+For one 512-token prompt, the standalone build with LocalAI patches decoded 243.54 tokens/s.
+Stock llama.cpp decoded 225.50. Both kept the embedding table in host memory.
+See the [comparison limits](reports/extended.md#limits-on-comparisons) before comparing engines.
+
 ## Historical GB10 smoke tests
 
 The tables below cover the first smoke tests from December 2026.

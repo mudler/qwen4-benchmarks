@@ -58,7 +58,7 @@ class TestSummary(unittest.TestCase):
         record["native"] = dict(prompt_eval_count=512, prompt_eval_duration=250000000,
                                 prompt_eval_cached_count=3)
         data = extract(dict(engine="ollama"), record, 512, 1)
-        self.assertEqual(data["prefill_tps"], 2048)
+        self.assertIsNone(data["prefill_tps"])
         self.assertEqual(data["status"], "mismatch")
 
 
@@ -68,6 +68,9 @@ class TestReplay(unittest.TestCase):
         from replay import body
         for engine in ("localai", "stock", "ollama"):
             params = json.loads(body(engine, "test", {"prompt": "hello"}))
+            warm = json.loads(body(engine, "test", {"prompt": "hello", "max_tokens": 8}))
+            self.assertEqual((warm["options"]["num_predict"] if engine == "ollama"
+                              else warm["max_tokens"]), 8)
             self.assertTrue(params["stream"])
             self.assertEqual(params["prompt"], "hello")
             if engine == "ollama":
@@ -79,6 +82,17 @@ class TestReplay(unittest.TestCase):
                 self.assertFalse(params["ignore_eos"])
                 self.assertEqual(params["max_tokens"], 128)
 
+    def test_merged_token_boundaries(self):
+        record = dict(done=True, outcome="ok", finish="length", output_tokens=127,
+                      native=dict(eval_count=128, prompt_eval_count=512),
+                      deltas=[[i, "piece"] for i in range(128)])
+        result = extract(dict(engine="ollama"), record, 512, 1)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["retokenized_tokens"], 127)
+        self.assertEqual(result["output_tokens"], 128)
+        record["deltas"].pop()
+        self.assertEqual(extract(dict(engine="ollama"), record, 512, 1)["status"], "short")
+
     def test_native_batch(self):
         data = extract(dict(engine="strata"),
                        dict(outcome="ok", done=True, expected_input_tokens=512,
@@ -86,6 +100,25 @@ class TestReplay(unittest.TestCase):
         self.assertEqual(data["input_source"], "sent-ids")
         self.assertEqual(data["status"], "ok")
         self.assertIsNone(data["prefill_tps"])
+
+    def test_admission_timing(self):
+        from ingest import admission_times
+        from pathlib import Path
+        from unittest.mock import patch
+        records = [dict(sent=3, terminal=6), dict(sent=3, terminal=7)]
+        events = """1 DONE 128 512 900 621.6 0 0 0 0
+2 BADM 1 1
+4 DONE 128 512 81 672.4 0 0 0 0
+4.1 BADM 1 1
+5 DONE 128 512 92 642.3 0 0 0 5
+5.1 BADM 0 1
+"""
+        with patch.object(Path, 'is_file', return_value=True), patch.object(
+            Path, 'read_text', return_value=events
+        ):
+            admissions = admission_times(Path("synthetic/cell"), records)
+        self.assertEqual(admissions[1]["prefill_ms"], 81)
+        self.assertEqual(admissions[0]["prompt_eval_cached_count"], 5)
 
     def test_plot(self):
         from xml.etree import ElementTree

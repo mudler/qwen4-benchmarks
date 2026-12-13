@@ -64,6 +64,9 @@ Set `prompt_cache_all: false` in the YAML. Set `parallel` to the slot count, `ub
 For Ollama, use `ollama`, `--port 11434`, and `--model NAME` with an imported GGUF.
 Set `OLLAMA_NUM_PARALLEL` to the slot count. Enable flash attention and set `OLLAMA_KV_CACHE_TYPE=f16`.
 The original runs preload the model. Ollama also receives two discarded 128-token warmups after startup.
+At one slot, use `--length 512 --length 4096` for the first process.
+Restart the server before running `--length 16384`. Otherwise Ollama can reuse 2,048 prompt tokens.
+The report excludes cached runs. The corresponding records have a null prefill rate.
 
 For Strata, pass the full command after `--native`. Add `--batch 4` or `--batch 8` before `--serve` for concurrent streams.
 
@@ -77,10 +80,14 @@ python3 harness/extended/replay.py strata tokenizer.json prompts raw/strata-p1 -
 - The client excludes repetition zero and the short health checks. The measured repetitions share a server process for each slot count.
 - TTFT runs from request dispatch to the first nonempty text or native token. TPOT divides the time from first to last output by the number of token intervals.
 - The client counts output tokens with the reference tokenizer or native token IDs. It checks engine counts when available.
+  Adjacent generated tokens can merge when the client retokenizes the complete text.
+  In that case, the client accepts Ollama's `eval_count` of 128 only when the stream has 128 nonempty deltas and stops at the length limit.
+  Both counts remain in the request record.
 - Prefill uses llama.cpp prompt timings, LocalAI log entries, Ollama prompt evaluation duration, or Strata's native prefill time.
   With several slots, the LocalAI log gives the prompt times in completion order.
   Request zero stores the complete list in `burst_prompt_ms`. The table uses the median of those rates.
-  Strata's batch protocol supplies input IDs but omits per-request prefill times.
+  For Strata batches the client joins each admission to its preceding native prompt timing.
+  If that event is missing, the client retains only the number of input IDs it sent.
 - The summary excludes a configuration from speed tables if any measured burst fails the work checks.
   Each burst must finish every request at the cap with the expected prompt length and no reported cache hits.
   The summary requires at least three consecutive measured repetitions starting at one.

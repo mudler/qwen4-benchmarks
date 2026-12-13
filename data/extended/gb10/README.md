@@ -22,3 +22,25 @@ Stock runs first, followed by LocalAI. Both report one, four, and eight slots wi
 Stock requests flash attention explicitly. LocalAI selects it automatically.
 LocalAI logs confirm a batch of 2,048 and prompt caching disabled.
 The LocalAI API returns zero usage counters in this build. The client checks input counts against backend logs and retokenizes the output.
+
+## Output checks
+
+For APEX I-Balanced v2, LocalAI and stock llama.cpp return 128 tokens per measured stream.
+The client hashes the concatenated UTF-8 response text. The hashes agree on all nine single-stream prompts.
+They agree on zero of 12 responses with four streams and three of 24 responses with eight streams.
+The throughput comparison holds the amount of work fixed. It cannot establish output equivalence.
+
+## Ollama
+
+[Ollama 0.40.21](https://github.com/ollama/ollama/releases/tag/v0.40.21) uses the same APEX I-Balanced v2 GGUF.
+The Linux ARM64 binary has SHA-256 `2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a`.
+The engine logs confirm 32,768 tokens per slot, separate KV caches, batches and microbatches of 2,048, and 42 of 42 layers on the GPU.
+We used raw generation, FP16 KV and flash attention.
+
+After the 4,096-token tests, Ollama reused 2,048 tokens in each 16,384-token request.
+The [excluded records](ollama/invalidated.jsonl) show those cache hits.
+
+Two streams had 128 pieces and an engine count of 128, but retokenizing the complete response gave 127 tokens.
+At 4,096 tokens, repetition two, two adjacent line breaks merged into a single token.
+At four streams, repetition three, request index two, the tokenizer combined `[` and `from`.
+Both requests stopped at the length limit. The rates use 128 generated tokens.

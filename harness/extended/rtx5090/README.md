@@ -65,3 +65,32 @@ The stream configuration forces expert streaming with a 16 GiB device cache and 
 The model fits with all experts on the GPU when the PLE table stays on the CPU.
 This experiment measures the cost of deliberately reducing the expert memory budget.
 The hc configuration enables patch 0097. All other switches keep their defaults.
+
+```sh
+for arm in stock patched; do
+    python bench.py "$arm" --slots 8 --lengths 512
+done
+python bench.py index --slots 4 --lengths 512
+python export.py runs/resident-* runs/stream-p1 runs/hc-p1 runs/*-p4 runs/*-p8 >requests.jsonl
+python memory.py runs/resident-* runs/stream-p1 runs/hc-p1 runs/*-p4 runs/*-p8 >memory.csv
+```
+
+The index configuration enables patch 0096. The third patched eight-slot burst overlaps package extraction.
+The summary keeps that sample. See the full range before comparing the medians.
+
+## Output checks
+
+The request rows contain SHA-256 hashes of the UTF-8 response text. The counts include warmups.
+Stock and patched servers agree on all 12 one-slot responses. At four slots they agree on 4 of 16 responses. At eight slots they agree on 3 of 32.
+Concurrent requests change how the server batches work. These tests do not isolate the cause of the text differences.
+
+At one slot, patch 0097 changes prefill speed from 6,494 to 7,069 tokens/s at 512 tokens.
+The 4,096-token case changes from 12,699 to 12,564 tokens/s. The 16,384-token case changes from 13,694 to 13,131 tokens/s.
+All 12 text hashes agree. The stream run matches all four corresponding 512-token hashes.
+For patch 0096, 3 of 16 hashes agree between the four-slot runs.
+The median changes from 144.70 to 144.89 tokens/s per stream.
+
+Separate four-slot diagnostics use `--trace --rounds 0 --slots 4 --lengths 512`.
+With patch 0096 off, the trace shows 70 vector launches and no four-token tile launches.
+With it on, the trace shows 80 four-token tile launches and no vector launches.
+These counts include CUDA graph recording. They exclude graph replays.

@@ -1,5 +1,6 @@
 """Export only numeric measurements and public labels from replay directories."""
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -10,6 +11,34 @@ INTERFACES = {"stock": "completions", "localai": "completions",
 
 def read(path):
     return json.loads(path.read_text()) if path.exists() else {}
+
+
+def admission_times(folder, records):
+    """Match native admission events by monotonic interval, then by batch member."""
+    if not all(r.get("sent") and r.get("terminal") for r in records):
+        return {}
+    first = min(r["sent"] for r in records)
+    last = max(r["terminal"] for r in records)
+    files = [folder.parent / "events.log", *folder.parent.glob("_server-*/events.log")]
+    by_id = {}
+    for path in files:
+        if not path.is_file():
+            continue
+        done = None
+        for line in path.read_text().splitlines():
+            fields = line.split()
+            if len(fields) < 3 or not first <= float(fields[0]) <= last:
+                continue
+            if fields[1] == "DONE":
+                done = fields[1:]
+            elif fields[1] == "BADM" and fields[3] == "1" and done:
+                k = int(fields[2])
+                seen = int(done[2])
+                fresh = int(done[14]) if len(done) >= 15 else seen - int(done[8])
+                by_id[k] = dict(n_prompt=seen, prefill_ms=float(done[3]),
+                                prompt_eval_cached_count=seen - fresh)
+                done = None
+    return by_id
 
 
 def extract(result, record, n, p):
@@ -35,23 +64,37 @@ def extract(result, record, n, p):
             count, source = samples[0]["tokens"], "server-log"
             if p == 1:
                 prompt_ms = samples[0]["ms"]
-    if result["engine"] == "strata" and p > 1 and record:
+    if result["engine"] == "strata" and p == 1 and native.get("raw_done"):
+        fields = native["raw_done"].split()
+        if len(fields) >= 9:
+            cache = count - int(fields[14]) if len(fields) >= 15 else int(fields[8])
+    if result["engine"] == "strata" and p > 1 and record and not count:
         count, source = record.get("expected_input_tokens"), "sent-ids"
-    prefill = count * 1000 / prompt_ms if count and prompt_ms else None
+    prefill = count * 1000 / prompt_ms if count and prompt_ms and not cache else None
     deltas = record.get("deltas") or []
     ttft = record.get("ttft_s")
     tpot = None
     if len(deltas) > 1 and generated and generated > 1:
         tpot = (deltas[-1][0] - deltas[0][0]) * 1000 / (generated - 1)
+    # Adjacent pieces can merge on retokenization. Require the generation
+    # counter and a stream of 128 nonempty pieces ending at the cap.
+    capped = (native.get("eval_count") == len(deltas) == 128
+              and record.get("finish") == "length")
     if record.get("outcome") != "ok" or not record.get("done") or result.get("invalid_reason"):
         status = "failed"
     elif count != n or cache or result.get("slots", p) != p:
         status = "mismatch"
-    elif generated != 128 or record.get("output_tokens") != 128:
+    elif generated != 128 or (record.get("output_tokens") != 128 and not capped):
         status = "short"
     else:
         status = "ok"
-    return dict(status=status, input_tokens=count, input_source=source,
+    text = "".join(delta for _, delta in deltas)
+    checksum = hashlib.sha256(text.encode()).hexdigest() if text and result["engine"] != "strata" else None
+    stream = {}
+    if result["engine"] == "ollama":
+        stream.update(stream_deltas=len(deltas), finish=record.get("finish"))
+    return dict(status=status, input_tokens=count, input_source=source, **stream,
+                output_sha256=checksum,
                 output_tokens=generated, retokenized_tokens=record.get("output_tokens"),
                 cached_tokens=cache,
                 ttft_ms=ttft * 1000 if ttft is not None else None,
@@ -72,8 +115,12 @@ def ingest(root, device, weights, mode):
         summary = read(folder / "summary.json")
         wall = summary.get("phases", {}).get("trace", {}).get("wall_s")
         phase = folder if engine == "strata" else folder / "phase"
-        for index in range(p):
-            record = read(phase / "trace" / str(index) / "record.json")
+        records = [read(phase / "trace" / str(i) / "record.json") for i in range(p)]
+        if p > 1 and engine == "strata":
+            admissions = admission_times(folder, records)
+            for i, metrics in admissions.items():
+                records[i]["native"] = metrics
+        for index, record in enumerate(records):
             info = extract(result, record, n, p)
             if engine == "localai" and p > 1 and index == 0:
                 times = [s["ms"] for s in result.get("server_prefill", []) if s["tokens"] == n]
