@@ -101,6 +101,13 @@ def validate(folder, tokenizer):
                        prefill_tps=inp * 1000 / ms if ms and not cache else None,
                        drafted=d, accepted=a, status=status, pieces=len(pieces), retokenized=len(ids),
                        guard_cpu_peak=guard["peak_other_cpu_cores"], guard_gpu_peak=0)
+            if c["device"] == "rtx5090" and c["weights"] == "q8":
+                if engine == "stock":
+                    cmd = c["command"]
+                    row["cpu_moe_requested"] = int(cmd[cmd.index("-ncmoe") + 1])
+                elif engine == "localai":
+                    layers, = re.findall(r"n_cpu_moe:(\d+)", config)
+                    row["cpu_moe_requested"] = int(layers)
             if reason:
                 row["anomaly"] = reason
             if d is None and k == 0:

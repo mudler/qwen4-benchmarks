@@ -47,7 +47,8 @@ def command():
             cmd += ["-ot", "per_layer_token_embd.weight=CPU", "-lm", "none",
                     "-lzm", "off" if weights == "apex" else "auto"]
             if weights == "q8":
-                cmd += ["-ncmoe", "9"]
+                from launch import cpu_moe
+                cmd += ["-ncmoe", str(cpu_moe())]
         if enabled:
             cmd += ["--spec-type", "draft-mtp", "--spec-draft-n-max", "3"]
         return cmd, {}

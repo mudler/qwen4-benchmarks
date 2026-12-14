@@ -16,12 +16,17 @@ ENGINES = {"stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "poly
 def cells(rows):
     groups = defaultdict(dict)
     trials = {}
+    placement = {}
     for row in rows:
         key = tuple(row[k] for k in KEYS)
         device, engine, weights, mode, interface, n, p = key
         index = row["rep"], row["request"]
         pair = device, engine, weights, interface, n, p
         trial = trials.setdefault(pair, row["trial"])
+        if device == "rtx5090" and weights == "Q8_0" and engine in ("stock", "localai"):
+            layers = row.get("cpu_moe_requested")
+            if not isinstance(layers, int) or not 0 <= layers <= 40 or placement.setdefault(pair, layers) != layers:
+                raise ValueError(f"Missing or inconsistent CPU expert placement in {pair}")
         if (trial < 1 or row["trial"] != trial or row["context_tokens"] != 32768 or index in groups[key]
                 or mode not in ("off", "mtp") or device not in DEVICES
                 or engine not in ENGINES or weights not in LABELS
@@ -60,6 +65,7 @@ def cells(rows):
             matches = sum(r["output_sha256"] == off[idx]["output_sha256"] for idx, r in group.items() if idx[0])
         result.update(context_tokens=32768, accepted=accepted, drafted=drafted, matches_off=matches,
                       issues=", ".join(f"{count} {s}" for s, count in sorted(reasons.items())))
+        result["cpu_moe_requested"] = group[0, 0].get("cpu_moe_requested", "")
         yield result
 
 
@@ -112,6 +118,18 @@ def compact(rows, device, link):
                 else:
                     values.append(display(items.get((512, p, mode)), "decode_tps" if p == 1 else "throughput_tps"))
         lines.append("| " + label + " | " + " | ".join(values) + " |")
+    placements = defaultdict(list)
+    for engine in ("stock", "localai"):
+        counts = {r["concurrency"]: r["cpu_moe_requested"] for r in rows
+                  if r["device"] == device and r["engine"] == engine and r.get("cpu_moe_requested", "") != ""}
+        if counts:
+            settings = ", ".join(f"{count} at {slots} stream" + ("s" if slots > 1 else "")
+                                 for slots, count in sorted(counts.items()))
+            placements[settings].append(ENGINES[engine])
+    for settings, engines in placements.items():
+        names = " and ".join(engines)
+        lines.extend(["", f"With Q8_0, {names} requested CPU expert layers in both modes ({settings}). "
+                      "Guest CPU steal varied across runs."])
     return lines + ["", f"[Draft counts, text matches, long prompts and exclusions]({link}#{title.lower().replace(' ', '-')})", ""]
 
 

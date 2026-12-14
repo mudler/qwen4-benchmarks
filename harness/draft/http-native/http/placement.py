@@ -22,7 +22,17 @@ def placement(folder):
     assert len(matches) <= 1 and len(offload) <= 1
     buffers = re.findall(r"CPU_Mapped model buffer size =\s*([0-9.]+) MiB", log)
     assert f'n_slots = {config["slots"]}, n_ctx_slot = 32768' in log
-    return dict(start=folder.name, device=config["device"], layers_gpu=offload[0] if offload else "",
+    cpu_moe = ""
+    if config["device"] == "rtx5090" and config["weights"] == "q8":
+        if config["engine"] == "stock":
+            cmd = config["command"]
+            cpu_moe = int(cmd[cmd.index("-ncmoe") + 1])
+        elif config["engine"] == "localai":
+            yaml = (folder / "frontend/models/qwen4.yaml").read_text()
+            layers, = re.findall(r"n_cpu_moe:(\d+)", yaml)
+            cpu_moe = int(layers)
+    return dict(start=folder.name, device=config["device"], cpu_moe_requested=cpu_moe,
+                layers_gpu=offload[0] if offload else "",
                 cuda_model_mib=matches[0] if matches else "",
                 cpu_mapped_buffers=len(buffers) if matches else "",
                 cpu_mapped_mib=round(sum(map(float, buffers)), 2) if matches else "",

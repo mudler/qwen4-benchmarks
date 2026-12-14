@@ -1,0 +1,7 @@
+start,device,cpu_moe_requested,exit_status,prompt_records,acceptance_records,cuda_oom,cuda_malloc_oom,context_init_failure,other_cpu_peak,other_gpu_processes
+1-localai-q8-mtp-p4,rtx5090,9,0,14,14,1,0,0,0.038,0
+1-localai-q8-mtp-p8,rtx5090,9,0,0,0,0,24,24,0.094,0
+1-localai-q8-off-p4,rtx5090,9,0,16,0,0,0,0,0.038,0
+1-localai-q8-off-p8,rtx5090,9,0,32,0,0,0,0,0.393,0
+1-stock-q8-mtp-p8,rtx5090,9,1,0,0,0,1,1,0.405,0
+1-stock-q8-off-p8,rtx5090,9,0,32,0,0,0,0,0.038,0

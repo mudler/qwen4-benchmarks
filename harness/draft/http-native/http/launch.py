@@ -7,6 +7,13 @@ import subprocess
 import urllib.request
 
 
+def cpu_moe():
+    layers = int(os.getenv("CPU_MOE", "9"))
+    if not 0 <= layers <= 40:
+        raise ValueError("CPU_MOE must be between 0 and 40")
+    return layers
+
+
 def prepare(engine, device, model, weights, mode, slots, port, folder):
     if engine == "ollama":
         home = Path("ollama-home").resolve()
@@ -29,7 +36,7 @@ def prepare(engine, device, model, weights, mode, slots, port, folder):
     if device != "rtx5090":
         yaml = yaml.replace("  - override_tensor:per_layer_token_embd.weight=CPU\n", "")
     elif weights == "q8":
-        yaml = yaml.replace("lazy_mode:off", "lazy_mode:auto") + "  - n_cpu_moe:9\n"
+        yaml = yaml.replace("lazy_mode:off", "lazy_mode:auto") + f"  - n_cpu_moe:{cpu_moe()}\n"
     if mode == "off":
         yaml += "  - spec_mode:off\n"
     else:

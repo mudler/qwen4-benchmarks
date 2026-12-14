@@ -36,6 +36,12 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | PolyStrata · APEX | 143.28 | 169.10 | 348.87 | 303.90 | 553.57 | 518.66 |
 | Strata · Balanced | 165.93 | 196.98 | 236.22 | unsupported | 253.47 | unsupported |
 | Basalt · NVFP4 | 333.33 | 517.95 | 606.09 | 669.55 | 815.97 | 816.33 |
+| llama.cpp · Q8_0 | 29.94 | 32.28 | 45.69 | 39.33 | 77.17 | 132.64 |
+| LocalAI · Q8_0 | 74.96 | 100.50 | 71.33 | 97.19 | 69.11 | 125.13 |
+| Ollama · Q8_0 | 25.60 | 25.75 | 50.15 | 54.27 | 63.61 | 39.08 |
+| PolyStrata · Q8_0 | 115.19 | 192.35 | 206.96 | 212.78 | 312.82 | 291.35 |
+
+With Q8_0, llama.cpp and LocalAI requested CPU expert layers in both modes (9 at 1 stream, 11 at 4 streams, 11 at 8 streams). Guest CPU steal varied across runs.
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#rtx-5090)
 
@@ -129,7 +135,7 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | LocalAI · APEX | 63.57 | 91.11 | 114.95 | 124.85 | 148.62 | 145.21 |
 | Ollama · APEX<br>no verified run | — | — | — | — | — | — |
 | PolyStrata · APEX | 56.12 | 90.26 | 104.92 | 124.70 | 140.02 | 154.09 |
-| Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
+| Strata · Balanced | 53.77 | 76.32 | 87.20 | unsupported | 86.24 | unsupported |
 | Basalt · NVFP4 | 58.73 | 102.61 | 110.96 | 135.56 | 153.10 | 169.44 |
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#gb10)
@@ -219,7 +225,7 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | Strata · Balanced | 41.56 | 41.93 | 54.95 | unsupported | 57.35 | unsupported |
 | Basalt · NVFP4<br>unsupported on Thor | — | — | — | — | — | — |
 | llama.cpp · Q8_0 | 41.48 | 59.78 | 73.98 | 90.24 | 92.01 | 97.72 |
-| LocalAI · Q8_0<br>no verified run | — | — | — | — | — | — |
+| LocalAI · Q8_0 | 48.88 | 68.98 | 81.95 | 101.71 | 105.63 | 109.33 |
 | Ollama · Q8_0<br>no verified run | — | — | — | — | — | — |
 | PolyStrata · Q8_0 | 46.33 | 71.31 | 86.90 | 101.95 | 108.74 | 122.74 |
 

@@ -20,13 +20,27 @@ At 512 input tokens, Basalt decode rose from 333.33 to 517.95 tokens/s with MTP.
 
 Basalt can return several tokens in one batch event. The checker counts each token, verifies the total against BDONE and uses the first and last event timestamps. This corrects the initial client counts, which recorded events instead of tokens during batch MTP.
 
-The RTX 5090 stock rows use trial 2. A background download overlapped part of the first trial. The replacement ran without transfers and uses the same prompts. The tables include one trial per pair.
+The RTX 5090 stock APEX rows use trial 2. A background download overlapped part of the first trial. The replacement ran without transfers and uses the same prompts. The tables include one trial per pair.
 
 On the LocalAI API, MTP raised single-stream decode at 512 tokens from 240.33 to 369.72 tokens/s. At eight streams total throughput fell from 575.84 to 495.55 despite 2,016 accepted proposals. Only two of 24 responses matched at eight streams.
 
-Ollama changed [memory placement](../data/draft/http-native/rtx5090/placement.csv) at eight streams. It reported 42 of 42 layers on the GPU in both modes. The CUDA model buffer fell from 22,571.29 MiB to 20,874.06 MiB and the number of CPU-mapped model buffers rose from 9 to 21. Guest CPU steal time covered 1.36% of sampled CPU time without MTP and 0.60% with it. These runs include loading and warmup. The drop from 172.39 to 85.59 tokens/s cannot be attributed to drafting alone.
+With APEX, Ollama changed [memory placement](../data/draft/http-native/rtx5090/placement.csv) at eight streams. It reported 42 of 42 layers on the GPU in both modes. The CUDA model buffer fell from 22,571.29 MiB to 20,874.06 MiB and the number of CPU-mapped model buffers rose from 9 to 21. Guest CPU steal time covered 1.36% of sampled CPU time without MTP and 0.60% with it. These runs include loading and warmup. The drop from 172.39 to 85.59 tokens/s cannot be attributed to drafting alone.
 
 PolyStrata reported [all APEX routed experts resident at startup](../data/draft/http-native/rtx5090/residency.csv). Its three measured 512-token prompt times fell from 501 to 316 to 171 ms without drafting and from 615 to 439 to 323 ms with MTP. The warmup did not stabilize that measurement. The off control decoded 143.28 tokens/s here versus 208.69 in the [earlier run](../data/extended/summary.csv). Three measured prompts from one process cannot establish a stable ranking.
+
+#### RTX 5090 Q8_0 placement
+
+LocalAI initially requested CPU expert placement in the first nine layers for Q8_0. At one stream, MTP raised 512-token decode from 74.96 to 100.50 tokens/s. At four streams, [the first MTP run](../data/draft/http-native/rtx5090/diagnostics.csv) reported a CUDA out-of-memory error and logged only 14 of 16 prompt timings. At eight streams, context initialization failed and the log showed 24 failed GPU allocations. Both controls completed. These attempts contribute no paired speed measurements.
+
+Stock llama.cpp also failed to allocate the context at eight streams with nine CPU expert layers and MTP. The [diagnostics](../data/draft/http-native/rtx5090/diagnostics.csv) count failed allocation attempts, which can occur more than once for the same request.
+
+At eight streams the stock server ran both modes again with 11 CPU expert layers. Total throughput rose from 77.17 to 132.64 tokens/s. [Guest CPU steal](../data/draft/http-native/rtx5090/placement.csv) fell from 2.81% to 0.21% of CPU time. The four-stream comparison also uses 11 layers for both stock and LocalAI. Stock throughput fell from 45.69 to 39.33 tokens/s as guest CPU steal fell from 2.43% to 0.81%. The [first stock four-stream trial](../data/draft/http-native/rtx5090/supplemental/summary.csv) with nine CPU expert layers remains separate. It measured 44.44 and 82.89 tokens/s, with [guest CPU steal](../data/draft/http-native/rtx5090/supplemental/placement.csv) of 2.71% and 0.98%.
+
+For LocalAI, both modes ran again with CPU expert placement in the first 11 layers at four and eight streams. The four-stream totals were 71.33 tokens/s without MTP and 97.19 with it. At eight streams the rates were 69.11 and 125.13. Guest CPU steal over the full server lifetime fell from 1.08% to 0.35% at four streams and from 1.88% to 0.21% at eight. These changes limit what the comparison can tell us about MTP alone.
+
+Ollama reported 42 of 42 layers on the GPU with Q8_0 in both modes. Its CUDA model buffer at eight streams changed from 22,549.97 to 20,699.67 MiB. Throughput fell from 63.61 to 39.08 tokens/s. At one stream and 512 input tokens, decode stayed close to 26 tokens/s.
+
+At eight streams with Q8_0, PolyStrata loaded 8,436 of 10,240 routed experts without drafting and 8,120 of 10,496 with MTP. Throughput fell from 312.82 to 291.35 tokens/s. Only two of 24 measured outputs matched. The [earlier eight-stream run](extended.md#rtx5090-q8-0-off-native) remains excluded because one response repeated a 16-token pattern. Neither mode triggered the same check in this replay.
 
 ### GB10 observations
 
@@ -38,13 +52,17 @@ The [PolyStrata executable](../data/draft/http-native/gb10/native.sha256) starte
 
 Basalt matched all 45 outputs across modes. It repeated the same token on the second 4,096-token prompt in both modes, so the table excludes both rates for that length. At 512 tokens, MTP raised single-stream decode from 58.73 to 102.61 tokens/s and eight-stream throughput from 153.10 to 169.44 tokens/s.
 
+Strata produced identical text across both modes on all nine measured single-stream prompts. At 512 tokens, MTP raised decode from 53.77 to 76.32 tokens/s. At 16,384 tokens, the extra 2.17 seconds to first token outweighed faster decode, reducing total throughput from 9.99 to 8.82 tokens/s.
+
 ### Thor observations
 
 The Thor tests use CUDA 13.0.88 and driver 595.78. Stock llama.cpp, LocalAI and PolyStrata use SM 110 builds.
 
 On Thor, stock llama.cpp reported 42 of 42 layers on the GPU for both APEX and Q8_0. With APEX and one stream at 512 input tokens, MTP raised decode from 49.39 to 70.92 tokens/s. At eight streams total throughput changed from 94.20 to 96.16 tokens/s. Only four of 24 responses matched at eight streams. With Q8_0, single-stream decode rose from 41.48 to 59.78 tokens/s and eight-stream throughput rose from 92.01 to 97.72. [Binary hashes](../data/draft/http-native/thor/http.sha256) identify the HTTP servers and libraries.
 
-LocalAI reported a fixed limit of three draft tokens even with eight streams. Single-stream decode at 16,384 tokens rose from 53.21 to 66.42 tokens/s, but TTFT increased by 623 ms. Total output for that prompt length stayed close to 9 tokens/s. At eight streams and 512 input tokens, MTP changed 22 of 24 responses. The comparison uses the [LocalAI gRPC backend](https://github.com/mudler/LocalAI/tree/d946572e06c800d37da341cef4dd672adf343543/backend/cpp/llama-cpp) and v5.2.0 frontend.
+LocalAI reported a fixed limit of three draft tokens even with eight streams. With APEX, single-stream decode at 16,384 tokens rose from 53.21 to 66.42 tokens/s, but TTFT increased by 623 ms. Total output for that prompt length stayed close to 9 tokens/s. At eight streams and 512 input tokens, MTP changed 22 of 24 responses. The comparison uses the [LocalAI gRPC backend](https://github.com/mudler/LocalAI/tree/d946572e06c800d37da341cef4dd672adf343543/backend/cpp/llama-cpp) and v5.2.0 frontend.
+
+With Q8_0 and 512 input tokens, LocalAI single-stream decode rose from 48.88 to 68.98 tokens/s. Total throughput rose from 81.95 to 101.71 tokens/s at four streams and from 105.63 to 109.33 at eight. Only four of 24 measured responses matched at eight streams.
 
 Ollama v0.40.21 returned a three-token loop across at least 48 tokens on the second measured 4,096-token prompt with and without MTP. Both rows exclude rates for that length. At eight streams the server accepted 2,038 of 2,992 proposals, but throughput fell from 97.97 to 91.83 tokens/s.
 
@@ -126,6 +144,46 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | Basalt · NVFP4 | 4,096 | 1 | MTP | 2/3 | excluded | excluded | excluded | excluded | 232 / 357 | 3/3 | 1 degenerate |
 | Basalt · NVFP4 | 16,384 | 1 | Off | 3/3 | 41,083.25 | 405.30 | 321.84 | 160.02 | — | — | — |
 | Basalt · NVFP4 | 16,384 | 1 | MTP | 3/3 | 40,305.04 | 413.17 | 475.73 | 188.68 | 216 / 359 | 3/3 | — |
+| llama.cpp · Q8_0 | 512 | 1 | Off | 3/3 | 606.05 | 868.83 | 29.94 | 25.61 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 1 | MTP | 3/3 | 779.60 | 686.12 | 32.28 | 28.17 | 259 / 359 | 1/3 | — |
+| llama.cpp · Q8_0 | 512 | 4 | Off | 3/3 | 444.26 | 1,239.15 | 12.79 | 45.69 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 4 | MTP | 3/3 | 447.49 | 1,255.27 | 10.97 | 39.33 | 1,009 / 1,523 | 2/12 | — |
+| llama.cpp · Q8_0 | 512 | 8 | Off | 3/3 | 348.91 | 1,735.61 | 10.81 | 77.17 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 8 | MTP | 3/3 | 341.32 | 1,797.19 | 21.97 | 132.64 | 2,042 / 2,980 | 5/24 | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,063.44 | 3,904.64 | 24.03 | 13.93 | — | — | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,134.05 | 3,661.09 | 43.81 | 18.94 | 231 / 447 | 0/3 | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,879.48 | 8,873.08 | 34.71 | 9.88 | — | — | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,816.89 | 9,185.69 | 56.69 | 10.53 | 234 / 434 | 0/3 | — |
+| LocalAI · Q8_0 | 512 | 1 | Off | 3/3 | 641.63 | 821.43 | 74.96 | 49.34 | — | — | — |
+| LocalAI · Q8_0 | 512 | 1 | MTP | 3/3 | 754.45 | 705.92 | 100.50 | 65.13 | 259 / 359 | 1/3 | — |
+| LocalAI · Q8_0 | 512 | 4 | Off | 3/3 | 631.18 | 913.54 | 20.37 | 71.33 | — | — | — |
+| LocalAI · Q8_0 | 512 | 4 | MTP | 3/3 | 523.04 | 1,101.57 | 30.49 | 97.19 | 1,013 / 1,519 | 2/12 | — |
+| LocalAI · Q8_0 | 512 | 8 | Off | 3/3 | 357.12 | 1,695.53 | 9.80 | 69.11 | — | — | — |
+| LocalAI · Q8_0 | 512 | 8 | MTP | 3/3 | 341.52 | 1,803.30 | 20.96 | 125.13 | 2,026 / 3,016 | 4/24 | — |
+| LocalAI · Q8_0 | 4,096 | 1 | Off | 3/3 | 935.76 | 4,425.43 | 71.17 | 20.61 | — | — | — |
+| LocalAI · Q8_0 | 4,096 | 1 | MTP | 3/3 | 968.63 | 4,285.58 | 76.62 | 21.54 | 231 / 447 | 0/3 | — |
+| LocalAI · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,883.68 | 8,858.66 | 73.73 | 12.11 | — | — | — |
+| LocalAI · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,877.41 | 8,877.70 | 86.82 | 11.89 | 234 / 434 | 0/3 | — |
+| Ollama · Q8_0 | 512 | 1 | Off | 3/3 | 622.12 | 887.20 | 25.60 | 21.21 | — | — | — |
+| Ollama · Q8_0 | 512 | 1 | MTP | 3/3 | 492.96 | 1,107.51 | 25.75 | 21.18 | 257 / 367 | 0/3 | — |
+| Ollama · Q8_0 | 512 | 4 | Off | 3/3 | 351.36 | 1,636.78 | 14.84 | 50.15 | — | — | — |
+| Ollama · Q8_0 | 512 | 4 | MTP | 3/3 | 306.35 | 1,818.12 | 17.78 | 54.27 | 1,031 / 1,461 | 1/12 | — |
+| Ollama · Q8_0 | 512 | 8 | Off | 3/3 | 146.74 | 3,833.54 | 10.38 | 63.61 | — | — | — |
+| Ollama · Q8_0 | 512 | 8 | MTP | 3/3 | 117.16 | 4,961.81 | 6.29 | 39.08 | 2,048 / 2,952 | 2/24 | — |
+| Ollama · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,144.34 | 3,712.06 | 21.29 | 13.24 | — | — | — |
+| Ollama · Q8_0 | 4,096 | 1 | MTP | 3/3 | 928.47 | 4,580.49 | 21.60 | 12.23 | 230 / 448 | 0/3 | — |
+| Ollama · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,524.08 | 10,992.73 | 22.32 | 7.67 | — | — | — |
+| Ollama · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,195.67 | 13,940.89 | 22.60 | 6.73 | 244 / 405 | 1/3 | — |
+| PolyStrata · Q8_0 | 512 | 1 | Off | 3/3 | 807.95 | 637.77 | 115.19 | 73.55 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 1 | MTP | 3/3 | 647.77 | 798.69 | 192.35 | 87.73 | 238 / 325 | 1/3 | — |
+| PolyStrata · Q8_0 | 512 | 4 | Off | 3/3 | 5,020.09 | 822.60 | 75.77 | 206.96 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 4 | MTP | 3/3 | 4,406.84 | 870.76 | 85.36 | 212.78 | 705 / 817 | 2/12 | — |
+| PolyStrata · Q8_0 | 512 | 8 | Off | 3/3 | 4,814.30 | 1,038.17 | 56.85 | 312.82 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 8 | MTP | 3/3 | 3,716.89 | 1,230.10 | 56.46 | 291.35 | 1,403 / 1,630 | 2/24 | — |
+| PolyStrata · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,046.55 | 3,923.60 | 147.78 | 26.76 | — | — | — |
+| PolyStrata · Q8_0 | 4,096 | 1 | MTP | 3/3 | 956.50 | 4,294.27 | 242.19 | 26.63 | 248 / 378 | 3/3 | — |
+| PolyStrata · Q8_0 | 16,384 | 1 | Off | 3/3 | 2,346.14 | 7,045.03 | 121.39 | 15.79 | — | — | — |
+| PolyStrata · Q8_0 | 16,384 | 1 | MTP | 3/3 | 2,144.33 | 7,753.16 | 165.83 | 14.99 | 214 / 317 | 3/3 | — |
 
 ## GB10
 
@@ -162,7 +220,14 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | PolyStrata · APEX | 4,096 | 1 | MTP | 3/3 | 2,552.34 | 1,631.03 | 85.12 | 40.98 | 239 / 334 | 0/3 | — |
 | PolyStrata · APEX | 16,384 | 1 | Off | 3/3 | 2,575.45 | 6,380.80 | 60.41 | 15.09 | — | — | — |
 | PolyStrata · APEX | 16,384 | 1 | MTP | 3/3 | 2,553.50 | 6,451.23 | 85.69 | 16.13 | 232 / 343 | 0/3 | — |
-| Strata · Balanced | — | — | — | — | — | — | — | — | — | — | no verified run |
+| Strata · Balanced | 512 | 1 | Off | 3/3 | 1,569.59 | 327.87 | 53.77 | 47.59 | — | — | — |
+| Strata · Balanced | 512 | 1 | MTP | 3/3 | 1,586.61 | 324.29 | 76.32 | 64.06 | 237 / 335 | 3/3 | — |
+| Strata · Balanced | 512 | 4 | Off | 3/3 | 478.12 | 1,073.62 | 26.47 | 87.20 | — | — | — |
+| Strata · Balanced | 512 | 8 | Off | 3/3 | 243.91 | 2,104.36 | 13.00 | 86.24 | — | — | — |
+| Strata · Balanced | 4,096 | 1 | Off | 3/3 | 1,627.08 | 2,521.48 | 52.82 | 25.95 | — | — | — |
+| Strata · Balanced | 4,096 | 1 | MTP | 3/3 | 1,389.23 | 2,952.47 | 64.44 | 26.05 | 221 / 348 | 3/3 | — |
+| Strata · Balanced | 16,384 | 1 | Off | 3/3 | 1,580.84 | 10,375.13 | 52.17 | 9.99 | — | — | — |
+| Strata · Balanced | 16,384 | 1 | MTP | 3/3 | 1,307.51 | 12,541.43 | 63.80 | 8.82 | 226 / 345 | 3/3 | — |
 | Basalt · NVFP4 | 512 | 1 | Off | 3/3 | 2,310.47 | 243.44 | 58.73 | 53.17 | — | — | — |
 | Basalt · NVFP4 | 512 | 1 | MTP | 3/3 | 2,269.50 | 249.49 | 102.61 | 85.90 | 240 / 349 | 3/3 | — |
 | Basalt · NVFP4 | 512 | 4 | Off | 3/3 | 2,290.86 | 969.08 | 34.86 | 110.96 | — | — | — |
@@ -237,7 +302,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | llama.cpp · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,315.64 | 3,206.49 | 49.66 | 22.24 | 231 / 445 | 0/3 | — |
 | llama.cpp · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,256.25 | 13,272.18 | 39.61 | 7.77 | — | — | — |
 | llama.cpp · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,297.34 | 12,869.47 | 50.52 | 8.32 | 234 / 433 | 0/3 | — |
-| LocalAI · Q8_0 | — | — | — | — | — | — | — | — | — | — | no verified run |
+| LocalAI · Q8_0 | 512 | 1 | Off | 3/3 | 1,008.61 | 524.25 | 48.88 | 41.09 | — | — | — |
+| LocalAI · Q8_0 | 512 | 1 | MTP | 3/3 | 989.98 | 543.05 | 68.98 | 53.33 | 251 / 387 | 0/3 | — |
+| LocalAI · Q8_0 | 512 | 4 | Off | 3/3 | 390.15 | 1,382.38 | 26.11 | 81.95 | — | — | — |
+| LocalAI · Q8_0 | 512 | 4 | MTP | 3/3 | 374.52 | 1,455.45 | 35.92 | 101.71 | 1,017 / 1,497 | 1/12 | — |
+| LocalAI · Q8_0 | 512 | 8 | Off | 3/3 | 188.21 | 2,909.24 | 18.78 | 105.63 | — | — | — |
+| LocalAI · Q8_0 | 512 | 8 | MTP | 3/3 | 177.84 | 3,126.09 | 21.27 | 109.33 | 2,033 / 3,007 | 4/24 | — |
+| LocalAI · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,563.97 | 2,643.45 | 48.08 | 24.20 | — | — | — |
+| LocalAI · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,498.52 | 2,775.23 | 51.60 | 24.44 | 228 / 454 | 0/3 | — |
+| LocalAI · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,565.92 | 10,575.40 | 46.40 | 9.60 | — | — | — |
+| LocalAI · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,484.46 | 11,179.85 | 54.74 | 9.47 | 233 / 437 | 0/3 | — |
 | Ollama · Q8_0 | — | — | — | — | — | — | — | — | — | — | no verified run |
 | PolyStrata · Q8_0 | 512 | 1 | Off | 3/3 | 790.37 | 1,599.44 | 46.33 | 29.32 | — | — | — |
 | PolyStrata · Q8_0 | 512 | 1 | MTP | 3/3 | 1,275.85 | 432.91 | 71.31 | 57.95 | 247 / 315 | 0/3 | — |

@@ -49,6 +49,14 @@ class DraftTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(cells(rows + sample("off")))
 
+    def test_cpu_placement(self):
+        rows = [dict(r, device="rtx5090", weights="Q8_0", cpu_moe_requested=11)
+                for r in sample() + sample("off")]
+        self.assertIn("11 at 4 streams", "\n".join(compact(list(cells(rows)), "rtx5090", "")))
+        rows[-1]["cpu_moe_requested"] = 9
+        with self.assertRaises(ValueError):
+            list(cells(rows))
+
     def test_draft_limit(self):
         rows = sample()
         rows[0].update(burst_drafted=1024, burst_accepted=512)
