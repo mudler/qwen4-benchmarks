@@ -15,11 +15,14 @@ ENGINES = {"stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "poly
 
 def cells(rows):
     groups = defaultdict(dict)
+    trials = {}
     for row in rows:
         key = tuple(row[k] for k in KEYS)
         device, engine, weights, mode, interface, n, p = key
         index = row["rep"], row["request"]
-        if (row["trial"] != 1 or row["context_tokens"] != 32768 or index in groups[key]
+        pair = device, engine, weights, interface, n, p
+        trial = trials.setdefault(pair, row["trial"])
+        if (trial < 1 or row["trial"] != trial or row["context_tokens"] != 32768 or index in groups[key]
                 or mode not in ("off", "mtp") or device not in DEVICES
                 or engine not in ENGINES or weights not in LABELS
                 or (n, p) not in ((512, 1), (4096, 1), (16384, 1), (512, 4), (512, 8))

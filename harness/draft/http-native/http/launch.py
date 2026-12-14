@@ -60,7 +60,12 @@ def preload(url, env, weights, model, enabled, folder):
     cli = os.getenv("OLLAMA_BIN", "ollama/bin/ollama")
     child = {**os.environ, **env}
     modelfile = folder / "Modelfile"
-    modelfile.write_text(f"FROM {Path(model).resolve()}\nPARAMETER num_ctx 32768\n"
+    target = Path(model).resolve()
+    if weights == "q8":
+        target = Path(model).parent.resolve() / "Qwen4-35B-A3B-Q8_0-*-of-00002.gguf"
+        if len(list(target.parent.glob(target.name))) != 2:
+            raise ValueError("Both Q8_0 GGUF shards must be present")
+    modelfile.write_text(f"FROM {target}\nPARAMETER num_ctx 32768\n"
                          "PARAMETER num_batch 2048\nPARAMETER temperature 0\nPARAMETER seed 1\n")
     if subprocess.run([cli, "show", alias], env=child, stdout=subprocess.DEVNULL).returncode:
         with (folder / "import.log").open("w") as log:

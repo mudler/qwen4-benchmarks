@@ -32,6 +32,7 @@ def validate(path, tokenizer):
     first, active = [], {}
     done = {}
     seen = 0
+    times, first_times = {}, []
     for line in path.with_suffix(".log").read_text().splitlines():
         match = re.search(r"\d+\.\d+ (?:T|BT|DONE|BADM|BDONE) .*", line)
         if not match:
@@ -42,10 +43,12 @@ def validate(path, tokenizer):
         _, event, *args = bits
         if event == "T":
             first.append(int(args[0]))
+            first_times.append(float(bits[0]))
         elif event == "DONE":
             timing = args
             if p == 1:
                 done[0] = (first, timing, 0, 0)
+                times[0], first_times = first_times, []
                 first = []
         elif event == "BADM":
             k = int(args[0])
@@ -53,9 +56,11 @@ def validate(path, tokenizer):
             if args[1] == "2":
                 assert not first
             active[k] = (first, timing)
+            times[k], first_times = first_times, []
             first = []
         elif event == "BT":
-            active[int(args[0])][0].append(int(args[1]))
+            active[int(args[0])][0].extend(map(int, args[1:]))
+            times[int(args[0])].extend([float(bits[0])] * (len(args) - 1))
         elif event == "BDONE":
             k = int(args[0])
             ids, timing = active.pop(k)
@@ -83,7 +88,22 @@ def validate(path, tokenizer):
                     row["status"] = "inactive"
                 if p == 1:
                     assert len(ids) == int(timing[0])
+                # Older raw rows counted BT events. Basalt can emit several
+                # token IDs per event. Preserve the observed first-to-last
+                # interval and use the exact count validated against BDONE.
+                if (row["engine"] == "basalt" and p > 1 and row["mode"] == "mtp"
+                    and row["status"] == "mismatch" and len(ids) > row["output_tokens"]):
+                    elapsed = row["tpot_ms"] * (row["output_tokens"] - 1)
+                    row["output_tokens"] = len(ids)
+                    row["tpot_ms"] = elapsed / (len(ids) - 1)
+                    row["decode_tps"] = 1000 / row["tpot_ms"]
+                    assert row["prompt_tokens"] == row["input_tokens"]
+                    row["status"] = "ok" if len(ids) == 128 else "short"
                 assert row["request"] == k and len(ids) == row["output_tokens"]
+                stamps = times.pop(k)
+                assert len(stamps) == len(ids)
+                if len(ids) > 1:
+                    assert abs((len(ids)-1) / (stamps[-1]-stamps[0]) - row["decode_tps"]) < 1e-6
                 assert row["concurrency"] == p and row["rep"] == (seen // p) % 4
                 assert row["prompt_tokens"] == ([512,4096,16384][seen // 4] if p == 1 else 512)
                 assert row["input_tokens"] == int(timing[1])

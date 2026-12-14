@@ -31,7 +31,7 @@ bash build-api.sh
 bash fetch-ollama.sh
 ```
 
-The [model script](../../model.sh) checks APEX I-Balanced v2. Both [Q8_0 shards](q8.sha) must stay together. The gRPC backend links the clean patched libraries from build/bin. The API frontend is LocalAI v5.2.0. The Ollama release is v0.40.21. Both downloads include SHA-256 checks.
+The [model script](../../model.sh) checks APEX I-Balanced v2. Both [Q8_0 shards](q8.sha) must stay together. The Ollama model file names both shards with a [wildcard](https://github.com/ollama/ollama/blob/v0.40.21/parser/parser.go#L190-L204). Its [split GGUF importer](https://github.com/ollama/ollama/blob/v0.40.21/server/create.go#L685-L701) reads both files. The gRPC backend links the clean patched libraries from build/bin. The API frontend is LocalAI v5.2.0. The Ollama release is v0.40.21. Both downloads include SHA-256 checks.
 
 ## Replay
 

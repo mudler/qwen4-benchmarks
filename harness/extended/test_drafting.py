@@ -43,6 +43,12 @@ class DraftTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(cells(sample() + sample()))
 
+    def test_single_trial_id(self):
+        rows = [dict(r, trial=2) for r in sample()]
+        self.assertEqual(len(list(cells(rows))), 1)
+        with self.assertRaises(ValueError):
+            list(cells(rows + sample("off")))
+
     def test_draft_limit(self):
         rows = sample()
         rows[0].update(burst_drafted=1024, burst_accepted=512)

@@ -22,6 +22,23 @@ APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embeddi
 
 ## RTX 5090
 
+### RTX 5090 drafting at one, four and eight streams
+
+Each request uses 512 prompt tokens, a 128-token output limit and a 32,768-token context setting.
+One stream shows decode tokens/s. Four and eight show total output tokens/s including prefill.
+MTP uses multi-token prediction. A dash means no verified result. Strata supports MTP at one stream only.
+
+| Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |
+|---|---:|---:|---:|---:|---:|---:|
+| llama.cpp · APEX | 225.05 | 341.93 | 404.83 | 433.13 | 501.69 | 470.08 |
+| LocalAI · APEX | 240.33 | 369.72 | 455.15 | 470.20 | 575.84 | 495.55 |
+| Ollama · APEX<br>no verified run | — | — | — | — | — | — |
+| PolyStrata · APEX | 143.28 | 169.10 | 348.87 | 303.90 | 553.57 | 518.66 |
+| Strata · Balanced | 165.93 | 196.98 | 236.22 | unsupported | 253.47 | unsupported |
+| Basalt · NVFP4 | 333.33 | 517.95 | 606.09 | 669.55 | 815.97 | 816.33 |
+
+[Draft counts, text matches, long prompts and exclusions](drafting.md#rtx-5090)
+
 ### RTX 5090 single-stream decode with and without drafting
 
 This separate APEX test uses one slot, a **32,768-token context** and 128 output tokens.
@@ -99,6 +116,23 @@ See the [model layout and launch commands](../harness/extended/rtx5090/nvfp4/REA
 [RTX 5090 NVFP4-GGUF · 512-token chart](../charts/extended/rtx5090-nvfp4-gguf-overview.svg)
 
 ## GB10
+
+### GB10 drafting at one, four and eight streams
+
+Each request uses 512 prompt tokens, a 128-token output limit and a 32,768-token context setting.
+One stream shows decode tokens/s. Four and eight show total output tokens/s including prefill.
+MTP uses multi-token prediction. A dash means no verified result. Strata supports MTP at one stream only.
+
+| Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |
+|---|---:|---:|---:|---:|---:|---:|
+| llama.cpp · APEX<br>no verified run | — | — | — | — | — | — |
+| LocalAI · APEX<br>no verified run | — | — | — | — | — | — |
+| Ollama · APEX<br>no verified run | — | — | — | — | — | — |
+| PolyStrata · APEX | 56.12 | 90.26 | 104.92 | 124.70 | 140.02 | 154.09 |
+| Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
+| Basalt · NVFP4<br>no verified run | — | — | — | — | — | — |
+
+[Draft counts, text matches, long prompts and exclusions](drafting.md#gb10)
 
 The CPU and GPU share 128 GB of memory.
 
@@ -180,9 +214,9 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 |---|---:|---:|---:|---:|---:|---:|
 | llama.cpp · APEX | 49.39 | 70.92 | 80.60 | 96.52 | 94.20 | 96.16 |
 | LocalAI · APEX | 56.95 | 70.68 | 88.01 | 98.20 | 106.16 | 108.89 |
-| Ollama · APEX<br>no verified run | — | — | — | — | — | — |
+| Ollama · APEX | 48.79 | 76.74 | 82.71 | 94.83 | 97.97 | 91.83 |
 | PolyStrata · APEX | 53.03 | 74.60 | 84.36 | 95.46 | 104.39 | 102.04 |
-| Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
+| Strata · Balanced | 41.56 | 41.93 | 54.95 | unsupported | 57.35 | unsupported |
 | Basalt · NVFP4<br>unsupported on Thor | — | — | — | — | — | — |
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#thor)

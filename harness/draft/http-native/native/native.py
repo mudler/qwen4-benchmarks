@@ -40,7 +40,7 @@ def run(proc, rows, rep, meta):
         if kind == "T":
             pending.append(now)
         elif kind == "BT":
-            stamps[int(parts[1])].append(now)
+            stamps[int(parts[1])].extend([now] * (len(parts) - 2))
         elif kind == "DONE":
             done = parts
             if p == 1:
@@ -101,6 +101,9 @@ def main():
             if proc.poll() is None:
                 proc.stdin.write("QUIT\n")
                 proc.stdin.flush()
+                proc.stdin.close()
+            for line in proc.stdout:
+                print(clock(), line.rstrip(), file=sys.stderr)
     sys.exit(proc.returncode)
 
 
