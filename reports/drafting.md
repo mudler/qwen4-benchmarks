@@ -50,6 +50,8 @@ GB10 used driver 580.173.02. With APEX at 16,384 input tokens, [stock llama.cpp]
 
 At the same prompt length, LocalAI decoded 61.49 tokens/s without MTP and 78.41 with it. The first token took another half second, so throughput changed little (14.24 to 14.18 tokens/s). At 512 tokens, MTP raised single-stream decode from 63.57 to 91.11 tokens/s. At eight streams total throughput went from 148.62 to 145.21 tokens/s.
 
+With APEX, Ollama decoded 57.18 tokens/s without MTP and 84.15 with it at 512 tokens. Four-stream throughput varied across bursts. Without MTP it measured 120.59, 111.16 and 106.05 tokens/s. With MTP it measured 52.37, 77.75 and 109.49. One process per mode cannot establish a stable difference. Both modes repeated a three-token pattern over 48 tokens on the second 4,096-token request. The table excludes rates at that length.
+
 The [PolyStrata executable](../data/draft/http-native/gb10/native.sha256) started the APEX single-stream control with [9,083 of 10,240 routed experts resident](../data/draft/http-native/gb10/residency.csv). The MTP process loaded all 10,496. This difference in cache state limits the comparison at 512 tokens. Both concurrent controls started with all experts resident. At four streams all 12 measured outputs matched, and total throughput rose from 104.92 to 124.70 tokens/s.
 
 Basalt matched all 45 outputs across modes. It repeated the same token on the second 4,096-token prompt in both modes, so the table excludes both rates for that length. At 512 tokens, MTP raised single-stream decode from 58.73 to 102.61 tokens/s and eight-stream throughput from 153.10 to 169.44 tokens/s.
@@ -213,7 +215,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | LocalAI · APEX | 4,096 | 1 | MTP | 3/3 | 2,266.63 | 1,876.92 | 84.18 | 37.81 | 236 / 424 | 0/3 | — |
 | LocalAI · APEX | 16,384 | 1 | Off | 3/3 | 2,451.67 | 6,911.28 | 61.49 | 14.24 | — | — | — |
 | LocalAI · APEX | 16,384 | 1 | MTP | 3/3 | 2,281.26 | 7,411.37 | 78.41 | 14.18 | 232 / 442 | 0/3 | — |
-| Ollama · APEX | — | — | — | — | — | — | — | — | — | — | no verified run |
+| Ollama · APEX | 512 | 1 | Off | 3/3 | 1,597.99 | 357.72 | 57.18 | 49.73 | — | — | — |
+| Ollama · APEX | 512 | 1 | MTP | 3/3 | 1,523.64 | 378.24 | 84.15 | 67.50 | 258 / 365 | 1/3 | — |
+| Ollama · APEX | 512 | 4 | Off | 3/3 | 529.00 | 1,130.40 | 36.16 | 111.16 | — | — | — |
+| Ollama · APEX | 512 | 4 | MTP | 3/3 | 377.24 | 1,491.00 | 24.16 | 77.75 | 1,013 / 1,522 | 2/12 | — |
+| Ollama · APEX | 512 | 8 | Off | 3/3 | 252.53 | 2,348.86 | 24.57 | 135.82 | — | — | — |
+| Ollama · APEX | 512 | 8 | MTP | 3/3 | 246.38 | 2,498.16 | 27.04 | 133.36 | 2,028 / 3,026 | 2/24 | — |
+| Ollama · APEX | 4,096 | 1 | Off | 2/3 | excluded | excluded | excluded | excluded | — | — | 1 degenerate |
+| Ollama · APEX | 4,096 | 1 | MTP | 2/3 | excluded | excluded | excluded | excluded | 247 / 397 | 0/3 | 1 degenerate |
+| Ollama · APEX | 16,384 | 1 | Off | 3/3 | 2,287.69 | 7,411.59 | 55.52 | 13.19 | — | — | — |
+| Ollama · APEX | 16,384 | 1 | MTP | 3/3 | 2,100.84 | 8,033.22 | 76.10 | 13.03 | 235 / 431 | 0/3 | — |
 | PolyStrata · APEX | 512 | 1 | Off | 3/3 | 1,608.55 | 367.03 | 56.12 | 48.72 | — | — | — |
 | PolyStrata · APEX | 512 | 1 | MTP | 3/3 | 1,939.39 | 289.57 | 90.26 | 75.44 | 247 / 342 | 0/3 | — |
 | PolyStrata · APEX | 512 | 4 | Off | 3/3 | 1,969.61 | 687.17 | 30.33 | 104.92 | — | — | — |
