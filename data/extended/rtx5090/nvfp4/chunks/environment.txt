@@ -1,0 +1,23 @@
+RTX 5090, 32607 MiB, driver 620.70.06, 575 W power limit
+Linux x86-64, 14 vCPUs, 23 GiB host RAM
+CMake 3.31.6, Ninja 1.12.1, GCC 14.2.0, nvcc 13.2.86, Release, CUDA arch 120
+Timing client CPython 3.13.5
+llama.cpp 87fc32a540247fdf74e0f34ed534b6790ed2501b
+LocalAI 077f2948f49dbb8d9f506fdbba3e684d7332f082
+WhiskyAKM/Qwen4-35B-A3B-NVFP4-GGUF 7bf7807b760670652d8f68e5255837e0e063e46a
+SHA-256
+d909d4900f9a7e3539be6cd0ecf0de3d40dfd1c96373c15b0f5cdee43b74ae50  v2.gguf
+4b5c307760285b13fa70f60aa2b0036c59d598a1f57dbc079907c8c3c975dbbc  build/bin/llama-server
+3107a35e813a6ef287d0903e156a96a0fed2d8cc14b66e63cf5b31990375b5c0  build/bin/libggml-base.so.1.2.0
+435be983d9349e9aab6619af2c4f9f8e4ec6ad58956053b827bab857cfefa849  build/bin/libggml-cpu.so.1.2.0
+9209cf7aa7108d99518fb826644d526ffc931c15f45223c5f0cbc80f7edb6db1  build/bin/libggml-cuda.so.1.2.0
+044653f730e4d02d4a874c6c40fa5436ff46a04854bee2ed7fd865f4b0541277  build/bin/libggml.so.1.2.0
+8c55222cfaf0839695c0a810f85d4a3d50815a31e0d8a3217469a1ccc0712b20  build/bin/libllama-common.so.1.1.1
+649df25441b9ada6ceb8cd1e96128a010ae8190c1f69268e3d80729e4da967fb  build/bin/libllama.so.1.1.1
+a0f295cb2d64858c48a84b702e4950c9931beead48eacfee59980f59c1bae21f  build/bin/libmtmd.so.1.1.1
+fa8ec83006bba3efd0e3929d93187f1112f58571b7c0a3cba530a53413f51f80  chunk.py
+4d0efab007b87a9bb88fec5fd2e0d35847d38a262b1a68bb12fc873ab565c133  pp16384-p1-r0.jsonl
+8e8c41e60cfa4b88f6155a11dc87611e247c3e115e04068724a33c401d7babda  pp16384-p1-r1.jsonl
+80718c96b91970791c15393c2a19bc6e0dcd59eb8430611febe6b0348af52634  pp16384-p1-r2.jsonl
+7153f93e6de86700bbc288e2667280ac3afc4b4ae12a1d6ae3fe654b199e6304  pp16384-p1-r3.jsonl
+3e54fb14df2652d738d315b4bdae4aa8bbf88b53d9df050cb89a361cc68ee8ed  build/bin/libllama-server-impl.so

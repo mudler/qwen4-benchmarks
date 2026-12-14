@@ -46,6 +46,20 @@ Stock and patched llama-server both used hardware FP4 matrix multiplication on a
 
 For a 16,384-token prompt, both standalone servers [processed seven steps of 2,048 tokens](../data/extended/rtx5090/nvfp4/chunks.csv), then 2,044 and 4 tokens. LocalAI reported a batch size of 2,048 without individual step sizes. With eight routes per token and 256 experts, a 2,048-token step averages 64 rows per expert. A 16,384-token step averages 512. The measurements do not show how evenly the model distributed those rows.
 
+### Larger batches in the patched llama-server
+
+Increasing the batch limits did not speed up the 16,384-token prompt on the RTX 5090. The [follow-up](../harness/extended/rtx5090/nvfp4/chunks/README.md) varied `-b` and `-ub` together in one standalone llama-server build with LocalAI's patches. Every run used the same mixed NVFP4 GGUF and one slot.
+
+| Both limits | Tokens per step | Prefill, tokens/s | TTFT, ms | Peak GPU memory, MiB |
+|---:|---|---:|---:|---:|
+| 2,048 | 7 × 2,048 then 2,044 and 4 | 15,533 | 1,157 | 23,217 |
+| 8,192 | 8,192 then 8,188 and 4 | 15,160 | 1,182 | 25,707 |
+| 16,384 | 16,380 then 4 | 14,553 | 1,223 | 29,011 |
+
+The [summary](../data/extended/rtx5090/nvfp4/chunks/summary.csv) gives medians over nine measured requests per setting after warmup. Peak memory is the highest sample across three process starts. The [request records](../data/extended/rtx5090/nvfp4/chunks/timings.jsonl) show a checkpoint at 16,380 tokens in every run. Even at the largest limit, the server processed the final four tokens separately.
+
+All 36 requests reached 128 output tokens with zero cached prompt tokens. At 2,048, all nine measured outputs matched the [earlier patched run](../data/extended/rtx5090/nvfp4/requests.jsonl). At each larger size, all nine differed from the 2,048 control. This test measures the combined effect of both limits on the standalone server. It does not isolate a kernel or predict the result for other weights.
+
 ## Eight simultaneous requests
 
 Each request had 512 input tokens and generated 128 tokens. Throughput includes prompt processing. TTFT measures time to the first token. TPOT measures the mean time per subsequent token within each response.

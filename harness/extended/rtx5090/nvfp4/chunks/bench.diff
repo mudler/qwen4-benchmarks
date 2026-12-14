@@ -1,0 +1,22 @@
+--- a/chunk.py
++++ b/chunk.py
+@@ -39,6 +39,7 @@
+     p.add_argument("--repack", action="store_true")
+     p.add_argument("--slots", type=int, default=1)
+     p.add_argument("--lengths", type=int, nargs="+", default=[512, 4096, 16384])
++    p.add_argument("--batch", type=int, required=True)
+     p.add_argument("--rounds", type=int, default=3)
+     p.add_argument("--ctx", type=int, default=32768)
+     p.add_argument("--port", type=int, default=18221)
+@@ -100,9 +101,9 @@
+     "-fa",
+     "on",
+     "-b",
+-    "2048",
++    str(args.batch),
+     "-ub",
+-    "2048",
++    str(args.batch),
+     "-kvu",
+     "-ctk",
+     "f16",
