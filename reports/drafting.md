@@ -66,7 +66,9 @@ LocalAI reported a fixed limit of three draft tokens even with eight streams. Wi
 
 With Q8_0 and 512 input tokens, LocalAI single-stream decode rose from 48.88 to 68.98 tokens/s. Total throughput rose from 81.95 to 101.71 tokens/s at four streams and from 105.63 to 109.33 at eight. Only four of 24 measured responses matched at eight streams.
 
-Ollama v0.40.21 returned a three-token loop across at least 48 tokens on the second measured 4,096-token prompt with and without MTP. Both rows exclude rates for that length. At eight streams the server accepted 2,038 of 2,992 proposals, but throughput fell from 97.97 to 91.83 tokens/s.
+With APEX, Ollama v0.40.21 returned a three-token loop across at least 48 tokens on the second measured 4,096-token prompt with and without MTP. Both rows exclude rates for that length. At eight streams the server accepted 2,038 of 2,992 proposals, but throughput fell from 97.97 to 91.83 tokens/s.
+
+With Q8_0, Ollama decoded 39.66 tokens/s without MTP and 68.03 with it at 512 tokens. Eight-stream throughput rose from 89.06 to 102.65 tokens/s. The first eight-stream MTP process failed to finish loading within 900 seconds. A [fresh process with a longer startup timeout](../harness/draft/http-native/http/README.md#replay) completed the same workload. The timing starts after preload.
 
 Strata returned identical text with and without MTP for all nine measured prompts. MTP changed 512-token decode from 41.56 to 41.93 tokens/s. At 16,384 tokens, it reduced decode from 41.78 to 35.04.
 
@@ -314,7 +316,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | LocalAI · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,498.52 | 2,775.23 | 51.60 | 24.44 | 228 / 454 | 0/3 | — |
 | LocalAI · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,565.92 | 10,575.40 | 46.40 | 9.60 | — | — | — |
 | LocalAI · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,484.46 | 11,179.85 | 54.74 | 9.47 | 233 / 437 | 0/3 | — |
-| Ollama · Q8_0 | — | — | — | — | — | — | — | — | — | — | no verified run |
+| Ollama · Q8_0 | 512 | 1 | Off | 3/3 | 846.58 | 652.17 | 39.66 | 33.18 | — | — | — |
+| Ollama · Q8_0 | 512 | 1 | MTP | 3/3 | 866.42 | 629.57 | 68.03 | 51.29 | 261 / 350 | 2/3 | — |
+| Ollama · Q8_0 | 512 | 4 | Off | 3/3 | 342.94 | 1,558.65 | 25.49 | 78.35 | — | — | — |
+| Ollama · Q8_0 | 512 | 4 | MTP | 3/3 | 295.11 | 1,860.71 | 36.68 | 91.25 | 1,042 / 1,423 | 1/12 | — |
+| Ollama · Q8_0 | 512 | 8 | Off | 3/3 | 163.53 | 3,430.93 | 17.14 | 89.06 | — | — | — |
+| Ollama · Q8_0 | 512 | 8 | MTP | 3/3 | 148.67 | 3,725.43 | 20.92 | 102.65 | 2,044 / 2,964 | 5/24 | — |
+| Ollama · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,355.08 | 3,060.98 | 42.44 | 21.13 | — | — | — |
+| Ollama · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,212.78 | 3,459.73 | 53.97 | 22.01 | 238 / 419 | 0/3 | — |
+| Ollama · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,306.43 | 12,636.26 | 40.97 | 8.14 | — | — | — |
+| Ollama · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,167.06 | 14,156.03 | 54.23 | 7.76 | 243 / 409 | 0/3 | — |
 | PolyStrata · Q8_0 | 512 | 1 | Off | 3/3 | 790.37 | 1,599.44 | 46.33 | 29.32 | — | — | — |
 | PolyStrata · Q8_0 | 512 | 1 | MTP | 3/3 | 1,275.85 | 432.91 | 71.31 | 57.95 | 247 / 315 | 0/3 | — |
 | PolyStrata · Q8_0 | 512 | 4 | Off | 3/3 | 1,322.48 | 993.34 | 25.97 | 86.90 | — | — | — |

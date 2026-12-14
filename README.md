@@ -226,7 +226,7 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | Basalt · NVFP4<br>unsupported on Thor | — | — | — | — | — | — |
 | llama.cpp · Q8_0 | 41.48 | 59.78 | 73.98 | 90.24 | 92.01 | 97.72 |
 | LocalAI · Q8_0 | 48.88 | 68.98 | 81.95 | 101.71 | 105.63 | 109.33 |
-| Ollama · Q8_0<br>no verified run | — | — | — | — | — | — |
+| Ollama · Q8_0 | 39.66 | 68.03 | 78.35 | 91.25 | 89.06 | 102.65 |
 | PolyStrata · Q8_0 | 46.33 | 71.31 | 86.90 | 101.95 | 108.74 | 122.74 |
 
 [Draft counts, text matches, long prompts and exclusions](reports/drafting.md#thor)

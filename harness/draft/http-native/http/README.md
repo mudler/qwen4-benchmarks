@@ -57,7 +57,11 @@ CPU_MOE=9 bash suite.sh stock q8 2 1
 CPU_MOE=11 bash suite.sh stock q8 2 '4 8'
 ```
 
-On Thor, set `export OLLAMA_LOAD_TIMEOUT=14m` before the Q8_0 Ollama invocation. The first preload timed out after the model import. The replay reused the imported model. Startup time is outside request timing.
+On Thor, set `export OLLAMA_LOAD_TIMEOUT=14m` before the Q8_0 Ollama invocation. The first preload timed out after the model import. The replay reused the imported model. Startup time is outside request timing. The eight-stream MTP preload timed out again at the client's 900-second limit. To retry that start, keep the same imported model and move the failed run directory and guard files aside. Then run the command below. These timeouts only affect startup.
+
+```sh
+OLLAMA_LOAD_TIMEOUT=29m OLLAMA_PRELOAD_TIMEOUT=1800 bash suite.sh ollama q8 1 8 mtp
+```
 
 The four-stream stock trial also uses 11 layers to match LocalAI. To reproduce the [supplemental measurements](../../../../data/draft/http-native/rtx5090/supplemental/), use a separate directory and run `CPU_MOE=9 bash suite.sh stock q8 1 '1 4'`. Export those requests to `stock9.jsonl` with the HTTP checker, then run `python3 "$H"/extended/summary.py stock9.jsonl >summary.csv`.
 

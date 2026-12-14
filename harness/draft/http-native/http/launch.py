@@ -82,7 +82,7 @@ def preload(url, env, weights, model, enabled, folder):
                 options=dict(num_ctx=32768, num_batch=2048, draft_num_predict=3 if enabled else 0))
     req = urllib.request.Request(url + "/api/generate", json.dumps(data).encode(),
                                  {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=900) as response:
+    with urllib.request.urlopen(req, timeout=int(os.getenv("OLLAMA_PRELOAD_TIMEOUT", "900"))) as response:
         result = json.load(response)
         if "error" in result:
             raise RuntimeError(result["error"])
