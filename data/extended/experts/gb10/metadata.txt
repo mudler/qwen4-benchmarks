@@ -1,0 +1,15 @@
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GB10, [N/A], 580.173.02, 12.1
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+CUDA runtime 13000
+cmake version 3.28.3
+Ninja 1.11.1
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
+d909d4900f9a7e3539be6cd0ecf0de3d40dfd1c96373c15b0f5cdee43b74ae50  v2.gguf
+006afd016f1494f73a70b918379828757ec2eb47da13719400f25245c2911331  down.gguf
+3e00a67a80fd5b2ba177a6144799de492fc3cd4dd58b70c1326f3b06c99605e8  down
+cc86a07637f7abee5d479b8eb072f6ce57f065dccb19f85bc16c54186896d80c  down.cpp
+f97b70939e808af4fe930ba8563f0a15f4455c839e1a85331ce5c76842b00e0a  convert.sh
+669bba111273dcec0260162f3e5e162647656c02602ce824637cac84e6bbb81a  verify.py

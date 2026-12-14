@@ -28,23 +28,51 @@ With the converted weights, route reuse gained 1.01% in paired prefill at 16,384
 
 The [separate traces](../data/extended/experts/rtx5090/trace.csv) recorded 78 route hits per 4,096-token request with the converted weights and zero with the mixed weights. Rounding produced 78 BF16 packing launches per request. The gather switch logged activation during startup. The trace cannot show how much time each kernel took.
 
+## GB10
+
+| Weights | Setting | 512 prefill | 4,096 prefill | 16,384 prefill | 16,384 decode | Text matches |
+|---|---|---:|---:|---:|---:|---:|
+| Mixed | Public build | 1,864 | 2,605 | 2,664 | 57.49 | — |
+| Mixed | All switches off | 1,888 | 2,615 | 2,674 | 57.63 | 27/27 |
+| Mixed | Reuse routes | 1,895 | 2,614 | 2,675 | 57.14 | 27/27 |
+| Mixed | Gather by token | 1,929 | 2,726 | 2,787 | 57.16 | 27/27 |
+| NVFP4 down | Public build | 1,920 | 2,692 | 2,755 | 56.76 | — |
+| NVFP4 down | All switches off | 1,946 | 2,698 | 2,750 | 57.01 | 27/27 |
+| NVFP4 down | Reuse routes | 1,952 | 2,696 | 2,754 | 56.90 | 27/27 |
+| NVFP4 down | Gather by token | 2,021 | 2,822 | 2,887 | 56.90 | 27/27 |
+| NVFP4 down | Round to BF16 | 1,949 | 2,698 | 2,754 | 56.79 | 0/27 |
+
+[Request records](../data/extended/experts/gb10/timings.jsonl) · [All medians](../data/extended/experts/gb10/summary.csv) · [Paired comparisons](../data/extended/experts/gb10/contrasts.csv)
+
+Gathering by token raised paired prefill at 16,384 tokens by 4.17% with mixed weights and 4.95% with converted weights. At 4,096 tokens the gains were 4.16% and 4.72%. Both comparisons use the disabled build on the same weights. All 54 measured outputs matched their controls.
+
+Decode varied across starts. With mixed weights and 16,384 tokens, the paired gather ratios were 0.998, 0.999 and 0.762. The third start also lost about 25% at both shorter lengths. All three starts passed the load checks. The median hides this slowdown, and the measurements do not identify its cause.
+
+On the public build, converting the down projections increased 16,384-token paired prefill by 3.18% and reduced decode by 1.67%. All 27 outputs changed. The [dispatch traces](../data/extended/experts/gb10/trace.csv) recorded 78 route hits per converted request and zero on mixed weights. In a separate temperature 0.7 probe, the mixed control, reuse and gather runs returned the same loop of 103 identical characters. The greedy timing requests passed the repetition checks.
+
+[GB10 hardware and toolchain](../data/extended/experts/gb10/metadata.txt) · [Build hashes](../data/extended/experts/gb10/files.sha256)
+
 ## Output checks
 
-The [quality test](../data/extended/experts/rtx5090/quality.csv) scored 4,092 next-token positions from one passage on the RTX 5090. The table gives perplexity for the test run, mean KL divergence from the reference distribution in nats, and agreement on the most probable token.
+The [RTX 5090](../data/extended/experts/rtx5090/quality.csv) and [GB10](../data/extended/experts/gb10/quality.csv) runs each scored 4,092 next-token positions from the same passage. The table gives perplexity for the test run, mean KL divergence from the reference distribution in nats, and agreement on the most probable token.
 
-| Reference | Test | Perplexity | Mean KL | Top token agrees |
-|---|---|---:|---:|---:|
-| Mixed | Mixed | 2.9683 | 0.0000 | 100% |
-| Mixed | NVFP4 down | 2.9998 | 0.1430 | 88.807% |
-| NVFP4 down | NVFP4 down | 2.9998 | 0.0000 | 100% |
-| NVFP4 down | NVFP4 down with BF16 rounding | 3.0423 | 0.1401 | 88.465% |
+| GPU | Reference | Test | Perplexity | Mean KL | Top token agrees |
+|---|---|---|---:|---:|---:|
+| RTX 5090 | Mixed | Mixed | 2.9683 | 0.0000 | 100% |
+| RTX 5090 | Mixed | NVFP4 down | 2.9998 | 0.1430 | 88.807% |
+| RTX 5090 | NVFP4 down | NVFP4 down | 2.9998 | 0.0000 | 100% |
+| RTX 5090 | NVFP4 down | NVFP4 down with BF16 rounding | 3.0423 | 0.1401 | 88.465% |
+| GB10 | Mixed | Mixed | 2.9475 | 0.0000 | 100% |
+| GB10 | Mixed | NVFP4 down | 3.0516 | 0.1471 | 87.879% |
+| GB10 | NVFP4 down | NVFP4 down | 3.0516 | 0.0000 | 100% |
+| GB10 | NVFP4 down | NVFP4 down with BF16 rounding | 3.0179 | 0.1343 | 89.101% |
 
 The BF16 switch rounds the input to the down projection before packing it into FP4. It changed every measured response without a measurable prefill gain. The two identity checks used compressed reference log probabilities, which can introduce small differences. This passage cannot establish general model quality.
 
-The [operator tests](../data/extended/experts/rtx5090/checks.csv) passed all 20 cases in each mode. A separate test changed the expert assignments between passes and included skipped rows. With route reuse or gathering, the raw output matched the disabled build. Those checks cover specific inputs. They cannot establish exactness for every model.
+The operator tests passed all 20 cases in each mode on [RTX 5090](../data/extended/experts/rtx5090/checks.csv) and [GB10](../data/extended/experts/gb10/checks.csv). A separate test changed the expert assignments between passes and included skipped rows. With route reuse or gathering, the raw output matched the disabled build. Those checks cover specific inputs. They cannot establish exactness for every model.
 
 ## Reproduction limits
 
-The [replay instructions](../harness/extended/experts/README.md) cover the public build, weight conversion, and summary calculations. The [tensor hashes](../data/extended/experts/rtx5090/payloads.csv) show 40 changed projections, 40 new scale tensors, and 1,064 unchanged payloads. The [conversion](../data/extended/experts/rtx5090/conversion.txt) had 9.48% relative L2 error against the decoded Q5_K down weights.
+The [replay instructions](../harness/extended/experts/README.md) cover the public build, weight conversion, and summary calculations. Independent conversions on both devices produced byte-identical GGUF files. The [tensor hashes](../data/extended/experts/rtx5090/payloads.csv) show 40 changed projections, 40 new scale tensors, and 1,064 unchanged payloads. The [conversion](../data/extended/experts/rtx5090/conversion.txt) had 9.48% relative L2 error against the decoded Q5_K down weights.
 
 The [experimental patches and tests](../harness/extended/experts/experimental.sha256) have published hashes only. Rebuilding the experimental binary requires those files. The [build hashes](../data/extended/experts/rtx5090/files.sha256) distinguish the public and experimental CUDA libraries. [Hardware and toolchain details](../data/extended/experts/rtx5090/metadata.txt) include both model hashes.

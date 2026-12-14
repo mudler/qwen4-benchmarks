@@ -68,7 +68,7 @@ The [analyzer](analyze.py) checks the selected executable, weights, flags, and c
 
 For each input and round, `contrasts.csv` divides the test rate by the matching reference rate. Take the median across the three inputs, then across the three rounds. A ratio above 1 favors the test. The equal output count compares SHA-256 hashes of the complete decoded text.
 
-Set `D` to the [RTX 5090 results directory](../../../data/extended/experts/rtx5090/). Regenerate the summary and comparisons from the published JSONL with Python 3.
+Set `D` to the [RTX 5090](../../../data/extended/experts/rtx5090/) or [GB10](../../../data/extended/experts/gb10/) results directory. Regenerate the summary and comparisons from the published JSONL with Python 3.
 
 ```sh
 python3 "$H/experts/analyze.py" --timings "$D/timings.jsonl" --out results
