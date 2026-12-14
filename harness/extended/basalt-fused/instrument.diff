@@ -1,0 +1,22 @@
+--- a/src/models/qwen4exp/prefill/layout.hpp
++++ b/src/models/qwen4exp/prefill/layout.hpp
+@@ -0,0 +1 @@
++#include <cstdlib>
+@@ -65 +66 @@
+-constexpr int64_t FP4_MIN_TOKENS = 1024;
++inline const int64_t FP4_MIN_TOKENS = std::getenv("Q4_TEST_MMQ") ? 32769 : 1024;
+--- a/src/models/qwen4exp/prefill/layout.cpp
++++ b/src/models/qwen4exp/prefill/layout.cpp
+@@ -0,0 +1 @@
++#include <cstdlib>
+@@ -258,0 +260 @@
++    if (std::getenv("Q4_TEST_GROUPED")) return false;
+--- a/src/models/qwen4exp/prefill/experts.cpp
++++ b/src/models/qwen4exp/prefill/experts.cpp
+@@ -0,0 +1 @@
++#include <cstdio>
+@@ -30,0 +32,4 @@
++    std::fprintf(stderr, "Q4PATH t=%lld layer=%lld stream=%d ring=%d tma=%d route=%s\n", (long long)T, (long long)l,
++                 int(stream_all), int(m.ring), int(fp4_fused_l && fp4::tma_fits((int)N, (int)FF)),
++                 fused_l ? "fused_other" : fp4_fused_l ? "flat_fp4" : mx8_flat_l || mx8_l ? "mx8" :
++                 fp4_l ? "group_fp4" : use_mmq ? "mmq" : "fp16");

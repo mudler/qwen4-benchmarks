@@ -1,0 +1,17 @@
+RTX 5090, 32607 MiB, driver 620.70.06, 575 W power limit
+Linux x86-64, 14 vCPUs, 23 GiB host RAM
+CMake 3.31.6, Ninja 1.12.1, GCC 14.2.0, nvcc 13.2.86, Release, CUDA arch 120
+Time client CPython 3.13.5
+Prepare and analyze CPython 3.12.3, tokenizers 0.22.2
+Basalt v0.7.3 fc721dec25adfb0ea7fb1dcbc2bd05c6508599af, qwen4exp only
+jesdga/Qwen4-35B-A3B-Basalt 4fb875b2d5464e9e0db9071a43d78f9786720b03
+SHA-256
+09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0  Qwen4-35B-A3B-NVFP4.basalt
+ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b  src/data/profiles/qwen4exp-40x256.prof
+d9b401c5b0ca4b5f3ef4b127a09662a66455943e43146c66ca0ad47fbf250dfb  src/src/models/qwen4exp/prefill/layout.hpp
+566d78315e157a8237380e3504952ca4115400b9e26553beb152c089c6eabaa4  src/src/models/qwen4exp/prefill/layout.cpp
+13e562a03e4d65b655613d63ba6b98a35d62ed5e5187346118b44e25fa95df8a  src/src/models/qwen4exp/prefill/experts.cpp
+723ae9ce769dec7abf99c89d2aab7868b7f74954b5008c62fbec1e6471a9e0dc  ids.json
+aecb9d0cbb14520aa6cf34bde92b0be8e6fb9d92f5fb9cf626b79e686efabeda  src/bin/basalt
+18dff78ec456aa0638a41adc3033830c172c96b29f1d3033f2576f544ad5621a  source.tgz
+115061363b4394b0c5afc441416d1caf1adb8487acdcc9b790cca9af6411d16a  instrument.diff

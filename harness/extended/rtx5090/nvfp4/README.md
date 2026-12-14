@@ -54,3 +54,29 @@ Run from the same directory as the timing tests. The diagnostic client increases
 bash "$R/nvfp4/dispatch.sh"
 python3 "$R/nvfp4/dispatch.py" runs/nv-dispatch-{stock,patched} > dispatch.csv
 ```
+
+## Gate fusion and prompt chunks
+
+Both traces show 39 launches with [gate fusion](https://github.com/ggml-org/llama.cpp/blob/87fc32a540247fdf74e0f34ed534b6790ed2501b/ggml/src/ggml-cuda/mmq.cuh#L1702-L1711) among the 178 NVFP4 matrix-matrix launches through the first token. The other 139 have fusion disabled. The same interval contains 117 Q5_K matrix-matrix launches with Q8 activations and fusion disabled.
+
+The [symbol counts](../../../../data/extended/rtx5090/nvfp4/mmq.csv) retain the template arguments. Read the [fifth argument](https://github.com/ggml-org/llama.cpp/blob/87fc32a540247fdf74e0f34ed534b6790ed2501b/ggml/src/ggml-cuda/mmq.cuh#L1048-L1054) after the precision. `Lb1E` means fusion enabled and `Lb0E` means disabled. Weight types 40 and 13 identify NVFP4 and Q5_K. The logs contain no tensor IDs, so the counts cannot identify individual experts or layers.
+
+In the separate timing runs, both standalone servers logged `n_batch = 2048` and `n_ubatch = 2048`. The [prompt offsets](../../../../data/extended/rtx5090/nvfp4/chunks.csv) show where each step started. The last two steps processed 2,044 and 4 tokens. LocalAI reported `n_batch = 2048`. Its API log did not show the same step details.
+
+After the two runs above, use Bash to extract the launch counts and offsets. Rep 0 is the warmup.
+
+```bash
+export LC_ALL=C
+echo 'arm,launches,symbol_prefix' > mmq.csv
+echo 'arm,rep,prompt_tokens,step_starts' > chunks.csv
+for arm in stock patched; do
+  awk '/processing task,/{active=1} /n_gen = [0-9]+, n_remaining =/{exit}
+       active && /TRACE _Z9mul_mat_qIL9ggml_type(13|40)E/{print $2}' \
+      "runs/nv-dispatch-$arm/server.log" | cut -dv -f1 | sort | uniq -c |
+      awk -v arm="$arm" 'BEGIN{OFS=","} {print arm,$1,$2}' >> mmq.csv
+  awk -v arm="$arm" '/task.n_tokens = 16384/{active=1; offsets=""}
+       active && /cached n_tokens =/{sub(/,$/,"",$14); offsets=offsets " " $14}
+       active && /prompt eval time/{print arm "," rep+0 ",16384," substr(offsets,2); rep++; active=0}' \
+      "runs/nv-$arm-p1/server.log" >> chunks.csv
+done
+```

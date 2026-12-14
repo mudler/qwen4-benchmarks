@@ -13,9 +13,38 @@ The runs compare two complete systems. Both had all routed experts on the GPU an
 
 Basalt stored all routed expert projections in NVFP4. The [GGUF tensor list](../data/extended/rtx5090/nvfp4/tensors.csv) shows NVFP4 gate and up projections with Q5_K down projections. These files carry different precision even within the same expert.
 
-Basalt v0.7.3 [requires a chunk of at least 1,024 tokens](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/layout.hpp#L65) and [checks the expert formats and layout](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/experts.hpp#L98-L112) before selecting its FP4 path. The [fused implementation](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/expert_fp4.cpp#L15-L32) groups tokens by expert on the GPU and quantizes activations to FP4. Longer chunks can fill more rows per expert and spread launch costs over more tokens.
+### When Basalt uses FP4
 
-That is a plausible explanation for the change with prompt length. A 512-token prompt cannot cross that threshold. Basalt logged the fused path during warmup, so the log does not identify the kernels for each measured request. Separate [llama.cpp traces](../harness/extended/rtx5090/nvfp4/README.md) also show hardware FP4 matrix multiplication during 512-token prefill in both stock and patched builds.
+Basalt v0.7.3 [checks the expert formats](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/experts.hpp#L98-L112) and requires [at least 1,024 tokens per chunk](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/layout.hpp#L65) for FP4 expert prefill. The [flat layout](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/layout.cpp#L258-L261) also requires a chunk large enough to stream all experts. The RTX 5090 release run logged a threshold of 3,072 tokens and an automatic chunk size of 16,384. Its fused path message came during warmup.
+
+The [flat path](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/expert_fp4.cpp#L15-L74) groups tokens by expert on the GPU. It [combines the gate and up projections with SwiGLU](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/prefill/moe_fp4.cu#L1753-L1805), then packs the BF16 intermediate activations into FP4 for the down projection. The grouped FP4 path [synchronizes with the CPU](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/routing.cpp#L69-L100) to group rows. It [packs FP32 intermediates into FP4](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/prefill/moe_fp4.cu#L1716-L1751). These differences prevent isolating the effect of fusion.
+
+The fallback uses [quantized matrix multiplication (MMQ) with Q8_1 activations](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/expert_mmq.cpp#L17-L40).
+
+### One Basalt build on the RTX 5090
+
+A [separate experiment](../harness/extended/basalt-fused/README.md) recorded each layer's path for each prompt chunk. Four rounds rotated the order of four settings. Every process used the same instrumented executable, NVFP4 pack, and single-stream client.
+
+At 16,384 tokens the default flat path processed prompts **1.15× as fast as grouped FP4** and **1.55× as fast as MMQ**. The [paired ratios](../data/extended/basalt-fused/contrasts.csv) compare prompt times for the same input within each round. The default produced different text from every alternative on all 36 retained long requests.
+
+| Basalt setting | 512 prompt time, ms | 4,096 prompt time, ms | 16,384 prompt time, ms | 16,384 prefill, tokens/s | 16,384 TTFT, ms |
+|---|---:|---:|---:|---:|---:|
+| Default, flat FP4 on long prompts | 62.50 | 95.70 | 393.75 | 41,610 | 400 |
+| Grouped FP4 on long prompts | 62.45 | 125.95 | 452.75 | 36,188 | 459 |
+| MMQ at all lengths | 62.30 | 206.70 | 608.40 | 26,930 | 615 |
+| 2,048 cap, grouped FP4 on long prompts | 62.50 | 164.60 | 688.90 | 23,783 | 695 |
+
+The [layer records](../data/extended/basalt-fused/timings.jsonl) show MMQ in all 40 layers at 512 tokens for every setting. At 16,384 tokens, the first three settings processed one chunk each. The 2,048 cap split it into seven chunks of 2,048 rows and one of 2,047. With grouped FP4, one chunk ran 1.52× as fast as eight. Both grouped settings returned identical text on all retained requests. The cap also changed expert streaming and scratch space. Logging recorded 320 layer visits instead of 40, so the timings include extra instrumentation.
+
+Basalt [reserves the final prompt token](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/program/serve/request_prefill.cpp#L94-L104) for the [first decode step](https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/program/serve/decode_loop.hpp#L19-L22). The table follows the original benchmark and divides the full fresh prompt count by Basalt's prompt time. The [summary](../data/extended/basalt-fused/summary.csv) also gives the rate for the 16,383 rows that the prompt kernels processed.
+
+The [release build](../data/extended/native/rtx5090-basalt-repeat.jsonl) and the instrumented default returned matching text for all 12 original inputs in every round. Only the default repeated 115 zeros on the second measured 4,096-token prompt, in all four rounds. The diagnostic added four prompts at that length and excluded the failing input across all settings. The medians use six inputs per round at 4,096 tokens and three each at 512 and 16,384. The original comparison still excludes 4,096 tokens.
+
+### What llama.cpp ran
+
+Stock and patched llama-server both used hardware FP4 matrix multiplication on a 512-token prompt. In [separate traces](../harness/extended/rtx5090/nvfp4/README.md#gate-fusion-and-prompt-chunks), each showed gate fusion in 39 of 178 NVFP4 matrix-matrix launches through the first token. The logs do not identify individual tensors or measure kernel time.
+
+For a 16,384-token prompt, both standalone servers [processed seven steps of 2,048 tokens](../data/extended/rtx5090/nvfp4/chunks.csv), then 2,044 and 4 tokens. LocalAI reported a batch size of 2,048 without individual step sizes. With eight routes per token and 256 experts, a 2,048-token step averages 64 rows per expert. A 16,384-token step averages 512. The measurements do not show how evenly the model distributed those rows.
 
 ## Eight simultaneous requests
 

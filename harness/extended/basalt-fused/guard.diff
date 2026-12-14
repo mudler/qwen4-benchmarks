@@ -1,0 +1,21 @@
+--- a/guard.py
++++ b/guard.py
+@@ -45,7 +45,7 @@
+     if gpu_jobs():
+         sys.exit("GPU busy")
+     hz = os.sysconf("SC_CLK_TCK")
+-    prev, ticks, _ = other_cpu(None)
++    prev, ticks, last_own = other_cpu(None)
+     child = subprocess.Popen(sys.argv[2:], start_new_session=True)
+     peak = 0
+     peak_cpu = 0
+@@ -63,6 +63,9 @@
+                     pass
+             peak = max(peak, foreign)
+             busy = sum(current[k] - ticks[k] for k in current.keys() & ticks.keys())
++            top = sorted([(current[k] - ticks[k], k[0] in last_own) for k in current.keys() & ticks.keys() if current[k]>ticks[k]], reverse=True)
++            print("cpu", now, "delta", now-prev, "other_cores", busy / hz / (now - prev), "samples", top[:6], "own", len(own), file=log, flush=True)
++            last_own = own
+             peak_cpu = max(peak_cpu, busy / hz / (now - prev))
+             prev, ticks = now, current
+             if child.poll() is not None:
