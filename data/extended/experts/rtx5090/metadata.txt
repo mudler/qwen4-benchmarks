@@ -1,0 +1,15 @@
+name, memory.total [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 5090, 32607 MiB, 620.70.06, 12.0
+Cuda compilation tools, release 13.2, V13.2.86
+Build cuda_13.2.r13.2/compiler.37953736_0
+CUDA runtime 13020
+cmake version 3.31.6
+Ninja 1.12.1
+g++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+d909d4900f9a7e3539be6cd0ecf0de3d40dfd1c96373c15b0f5cdee43b74ae50  v2.gguf
+006afd016f1494f73a70b918379828757ec2eb47da13719400f25245c2911331  down.gguf
+66acfba712dc7ed36d506f745b6428c46187b522325b52ca0058f5912f38c343  down
+cc86a07637f7abee5d479b8eb072f6ce57f065dccb19f85bc16c54186896d80c  down.cpp
+f97b70939e808af4fe930ba8563f0a15f4455c839e1a85331ce5c76842b00e0a  convert.sh
+669bba111273dcec0260162f3e5e162647656c02602ce824637cac84e6bbb81a  verify.py

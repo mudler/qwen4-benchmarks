@@ -60,6 +60,8 @@ The [summary](../data/extended/rtx5090/nvfp4/chunks/summary.csv) gives medians o
 
 All 36 requests reached 128 output tokens with zero cached prompt tokens. At 2,048, all nine measured outputs matched the [earlier patched run](../data/extended/rtx5090/nvfp4/requests.jsonl). At each larger size, all nine differed from the 2,048 control. This test measures the combined effect of both limits on the standalone server. It does not isolate a kernel or predict the result for other weights.
 
+See the [Qwen4 routed expert tests](experts.md) for separate checks of expert precision, route reuse, and activation packing in patched llama-server.
+
 ## Eight simultaneous requests
 
 Each request had 512 input tokens and generated 128 tokens. Throughput includes prompt processing. TTFT measures time to the first token. TPOT measures the mean time per subsequent token within each response.

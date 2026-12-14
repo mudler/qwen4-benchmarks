@@ -1,0 +1,22 @@
+--- a/runner.py
++++ b/runner.py
+@@ -89 +89 @@
+-exe = "native" if args.arm in ["stock", "stockram"] else "build"
++exe = os.getenv("EXE","build")
+@@ -120 +120 @@
+-env = {}
++env = {name: os.environ[name] for name in ("LLAMA_LOCALAI_FP4_ROUTES", "LLAMA_LOCALAI_FP4_ROUTES_TRACE", "LLAMA_LOCALAI_FP4_GATHER", "LLAMA_LOCALAI_FP4_DOWN_BF16") if name in os.environ}
+@@ -124 +124 @@
+-    if args.model == "v2.gguf" and args.arm != "devcache":
++    if args.model in ("v2.gguf", "down.gguf") and args.arm != "devcache":
+@@ -208 +208 @@
+-        "temperature": 0,
++        "temperature": row.get("temperature", 0),
+@@ -344,0 +345,7 @@
++
++
++    if os.getenv("SAMPLE") == "1":
++        row = json.loads(Path("pp4096-p1-r1.jsonl").read_text())
++        row["temperature"] = 0.7
++        result = generate(row, threading.Barrier(1))
++        (out / "seeded.json").write_text(json.dumps(result) + "\n")

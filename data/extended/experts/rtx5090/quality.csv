@@ -1,0 +1,5 @@
+reference,arm,positions,reference_ppl,ppl,mean_kl,max_kl,same_top_percent
+mixed-off,mixed-off,4092,2.9662,2.968274,-0.0,6.3e-05,100.0
+mixed-off,down-off,4092,2.9662,2.999794,0.143043,5.269432,88.807
+down-off,down-off,4092,2.998044,2.999794,0.0,5.7e-05,100.0
+down-off,down-bf16,4092,2.998044,3.04229,0.140075,3.934659,88.465
