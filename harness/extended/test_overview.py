@@ -1,5 +1,6 @@
 """Regression tests for the per-device tables and bookmarked report sections."""
 import unittest
+from pathlib import Path
 
 from findings import APEX, PATCHED
 from overview import LEGACY, Q8, NV, baseline, detail_anchor, overview, table
@@ -19,7 +20,7 @@ class OverviewTest(unittest.TestCase):
                       ("rtx5090", Q8, "experts-ram7", "completions")]:
             self.groups[other] = [dict(self.row, decode_tps=777)]
         lines = table(baseline(self.groups, "rtx5090", Q8), name, fmt, "", set())
-        self.assertIn("100.00<br>30.00<br>99.00", lines[2])
+        self.assertIn("<b>30.00</b><br>100.00<br>99.00", lines[2])
         self.assertNotIn("777", "".join(lines))
         self.assertNotIn("999", "".join(lines))
         for index, engine in enumerate(("Stock llama.cpp", "LocalAI", "Ollama", "Strata", "PolyStrata", "Basalt")):
@@ -54,6 +55,14 @@ class OverviewTest(unittest.TestCase):
         self.assertIn("(basalt.md)", detailed)
         self.assertIn("### Thor NVFP4-GGUF", rendered)
         self.assertNotIn("memory-placement-with-nvfp4", rendered)
+
+    def test_context_and_drafting(self):
+        path = Path(__file__).resolve().parents[2] / "data/dflash2-drafting/runs.csv"
+        rendered = "\n".join(overview(self.groups, name, fmt, draft_path=path))
+        self.assertIn("Off | 32,768<br>shared", rendered)
+        self.assertIn("16,384-token context", rendered)
+        self.assertIn("| Code | 256 | 62.0 | 107.5 | 115.1 |", rendered)
+        self.assertIn("(../data/dflash2-drafting/runs.csv)", rendered)
 
     def test_legacy_link(self):
         rendered = "\n".join(overview(self.groups, name, fmt))

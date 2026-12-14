@@ -1,4 +1,7 @@
 """Show the same workloads in a fixed engine order, without pooling configurations."""
+import csv
+from statistics import median
+
 from findings import APEX, slug
 
 DEVICES = {"rtx5090": "RTX 5090", "gb10": "GB10", "thor": "Thor"}
@@ -9,7 +12,7 @@ Q8 = "Q8_0"
 NV = "NVFP4-GGUF"
 LEGACY = "rtx5090-q8-0-experts-ram-completions"
 PROMPTS = (512, 4096, 16384)
-METRICS = ("prefill_tps", "decode_tps", "ttft_ms")
+METRICS = ("decode_tps", "prefill_tps", "ttft_ms")
 
 
 def detail_anchor(*key):
@@ -44,22 +47,27 @@ def metric(row, field, fmt):
 
 
 def table(series, name, fmt, report, invalid):
-    lines = ["| Engine | Model and API | One stream | 512 | 4,096 | 16,384 | 4 streams<br>tok/s | 8 streams<br>tok/s |",
-             "|---|---|---|---:|---:|---:|---:|---:|"]
+    lines = ["| Engine | Model and API | Draft | Context<br>tokens | One stream | 512 in | 4,096 in | 16,384 in | 4 streams<br>tok/s | 8 streams<br>tok/s |",
+             "|---|---|---|---|---|---:|---:|---:|---:|---:|"]
     for engine, key, cells in series:
         label = "Stock llama.cpp" if engine == "stock" else name(engine)
         if cells:
             section = detail_anchor(*key)
             label = f"[{label}]({report}#{section})"
         model = {APEX: "APEX", PACKS["strata"]: "Balanced", PACKS["basalt"]: "NVFP4 pack"}.get(key[1], key[1])
-        units = "Prefill&nbsp;(tok/s)<br>Decode&nbsp;(tok/s)<br>TTFT&nbsp;(ms)"
-        fields = [label, f"{model}<br>{key[3]}" if cells else "—", units if cells else "—"]
+        units = "<b>Decode</b><br>Prefill<br>TTFT"
+        layout = {"completions": "shared", "generate": "per slot", "native": "max"}[key[3]]
+        if engine == "basalt":
+            layout = "per slot"
+        fields = [label, f"{model}<br>{key[3]}" if cells else "—",
+                  "Off" if cells else "—", f"32,768<br>{layout}" if cells else "—",
+                  units if cells else "—"]
         for n in PROMPTS:
             if (n, 1) not in cells and (*key, engine, n, 1) in invalid:
                 fields.append("excluded")
                 continue
             values = [metric(cells.get((n, 1)), field, fmt) for field in METRICS]
-            fields.append(values[0] if values[0] in ("—", "excluded") else "<br>".join(values))
+            fields.append(values[0] if values[0] in ("—", "excluded") else f"<b>{values[0]}</b><br>{values[1]}<br>{values[2]}")
         for p in (4, 8):
             if (512, p) not in cells and (*key, engine, 512, p) in invalid:
                 fields.append("excluded")
@@ -69,19 +77,50 @@ def table(series, name, fmt, report, invalid):
     return lines + [""]
 
 
-def overview(groups, name, fmt, report="", invalid=(), paged=False):
+def gb10_drafting(path, prefix):
+    """Keep the separate server-timed experiment out of the replay medians."""
+    with path.open(newline="") as src:
+        samples = list(csv.DictReader(src))
+    lines = ["### GB10 single-stream decode with and without drafting", "",
+             "A separate test used patched llama-server with APEX, one slot and a **16,384-token context**.",
+             "The server reported decode tokens/s for three runs per prompt and mode. The table shows medians.",
+             "Only the edit returned identical text across modes. The run records omit exact prompt lengths.", "",
+             "| Prompt | Output tokens | No drafting | MTP (auto) | DFlash2 (auto) |",
+             "|---|---:|---:|---:|---:|"]
+    for cell in ("prose", "code", "edit"):
+        rates = []
+        outputs = set()
+        for arm in ("plain", "mtp", "auto"):
+            runs = [r for r in samples if r["streams"] == "1" and r["cell"] == cell and r["arm"] == arm]
+            if sorted(r["rep"] for r in runs) != ["0", "1", "2"]:
+                raise ValueError(f"Expected three single-stream runs for {cell} {arm}")
+            outputs.update(r["output_tokens"] for r in runs)
+            rates.append(f'{median(float(r["tok_per_s"]) for r in runs):.1f}')
+        if len(outputs) != 1:
+            raise ValueError(f"Unequal output counts for {cell}")
+        lines.append(f"| {cell.title()} | {outputs.pop()} | " + " | ".join(rates) + " |")
+    return lines + ["", f"[Prompts, draft limits and ranges]({prefix}reports/dflash2-drafting.md) · "
+                    f"[Individual runs]({prefix}data/dflash2-drafting/runs.csv)", ""]
+
+
+def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=None):
+    has_draft = draft_path is not None and draft_path.is_file()
     lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
                         for device in DEVICES.values())
+             + (" · [**Drafting vs no drafting**](#gb10-single-stream-decode-with-and-without-drafting)" if has_draft else "")
              + (f" · [**35-cell paged serving**]({report.replace('extended.md', 'paged.md') or 'paged.md'})" if paged else "")
              + f" · [**Where Basalt gained time**]({report.replace('extended.md', 'basalt.md') or 'basalt.md'})"
              + f" · [**CUDA patch decisions**]({report}#cuda-patch-decisions)"
              + f" · [Comparison limits]({report}#limits-on-comparisons)"
              + f" · [Technical appendix]({report}#technical-appendix)", "",
-             "Each stream requests 128 output tokens. The tables show medians across three bursts after warmup.",
+             "**Single-stream decode** appears in bold. It measures tokens/s after the first token.",
+             "The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.", "",
+             "The multi-engine tables show runs without drafting. Each stream requests 128 output tokens.",
+             "The tables show medians across three bursts after warmup.",
+             "Context shows the configured limit in tokens. Stock llama.cpp and LocalAI share one pool across slots.",
+             "Ollama and Basalt set the limit per slot. Strata and PolyStrata report a maximum without specifying how streams share it.", "",
              "Compare runs with the same weights, interface and memory placement. Native engines receive token IDs directly.",
              "HTTP requests include text processing. Different settings and output text limit comparisons.", "",
-             "**One stream** uses 512, 4,096 or 16,384 prompt tokens. Prefill and decode use tokens/s. "
-             "TTFT is the wait for the first token in ms.",
              "**Four and eight streams** show total output tokens/s, including prefill, with 512 prompt tokens per stream.", "",
              "A dash means no measurement. **excluded** means the scenario failed the work or output checks. "
              "**n/a** means a metric was unavailable. Select an engine for request counts and charts.", "",
@@ -92,6 +131,12 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False):
         lines += [f"## {title}", ""]
         if device == "gb10":
             lines += ["The CPU and GPU share 128 GB of memory.", ""]
+            if has_draft:
+                lines += gb10_drafting(draft_path, "" if report else "../")
+            if paged:
+                article = report.replace("extended.md", "paged.md") or "paged.md"
+                lines += [f"The separate paged tests cover [no drafting]({article}#gb10-without-drafting) "
+                          f"and [MTP]({article}#gb10-with-built-in-multi-token-prediction) with one run per case.", ""]
         if device == "thor":
             lines += ["Strata reads its embedding table from disk. The Basalt release does not support Thor.", ""]
             lines += ["LocalAI and stock llama.cpp often returned different text even with one stream.",

@@ -108,19 +108,20 @@ def generate(files, root):
                 path.write_text(chart(f"{title} · 512 tokens · HTTP and native interfaces differ",
                                       sample, comparison=True))
     paged = (root / "reports" / "paged.md").is_file()
+    draft_path = root / "data" / "dflash2-drafting" / "runs.csv"
     readme = root / "README.md"
     if readme.exists():
         marker = "## Historical GB10 smoke tests"
         _, found, history = readme.read_text().partition(marker)
         if found:
             intro = ["# Qwen4-35B-A3B serving benchmarks", "",
-                     *overview(groups, name, fmt, "reports/extended.md", invalid, paged),
+                     *overview(groups, name, fmt, "reports/extended.md", invalid, paged, draft_path),
                      "[Full report](reports/extended.md) · [Request records](data/extended/) · "
                      "[Replay instructions](harness/extended/README.md)", "", marker]
             readme.write_text("\n".join(intro) + history)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
-        *overview(groups, name, fmt, invalid=invalid, paged=paged),
+        *overview(groups, name, fmt, invalid=invalid, paged=paged, draft_path=draft_path),
         *(patch_decisions() if any(r["mode"] == "hc" for r in rows) else []),
         *highlights(rows, name, fmt),
         "## Technical appendix", "",
