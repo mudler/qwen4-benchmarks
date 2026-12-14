@@ -174,12 +174,16 @@ Where available, the Basalt row repeats the separate native pack from the first 
 
 Each request uses 512 prompt tokens, a 128-token output limit and a 32,768-token context setting.
 One stream shows decode tokens/s. Four and eight show total output tokens/s including prefill.
-MTP uses multi-token prediction. Basalt does not support Thor.
+MTP uses multi-token prediction. A dash means no verified result. Strata supports MTP at one stream only.
 
 | Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |
 |---|---:|---:|---:|---:|---:|---:|
 | llama.cpp · APEX | 49.39 | 70.92 | 80.60 | 96.52 | 94.20 | 96.16 |
+| LocalAI · APEX | 56.95 | 70.68 | 88.01 | 98.20 | 106.16 | 108.89 |
+| Ollama · APEX<br>no verified run | — | — | — | — | — | — |
 | PolyStrata · APEX | 53.03 | 74.60 | 84.36 | 95.46 | 104.39 | 102.04 |
+| Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
+| Basalt · NVFP4<br>unsupported on Thor | — | — | — | — | — | — |
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#thor)
 

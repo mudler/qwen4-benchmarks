@@ -28,6 +28,10 @@ class DraftTest(unittest.TestCase):
         self.assertIn("512.00 | 512.00", "\n".join(compact(rows, "gb10", "drafting.md")))
         self.assertIn("12 / 24 | 11/12", "\n".join(details(rows, "gb10")))
         self.assertFalse(compact(rows, "rtx5090", ""))
+        thor = "\n".join(compact([dict(row, device="thor") for row in rows], "thor", ""))
+        self.assertIn("Basalt · NVFP4<br>unsupported on Thor", thor)
+        self.assertIn("Ollama · APEX<br>no verified run", thor)
+        self.assertIn("Strata · Balanced", thor)
 
     def test_reject(self):
         for patch in (dict(trial=2), dict(context_tokens=8192), dict(burst_counters=1),

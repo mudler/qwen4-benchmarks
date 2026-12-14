@@ -27,8 +27,10 @@ def validate(folder, tokenizer):
         config = (folder / "frontend/models/qwen4.yaml").read_text()
         assert "context_size: 32768" in config and f"parallel:{p}" in config
         assert ("spec_type:draft-mtp" in config) == (mode != "off")
+        assert f"n_slots = {p}, n_ctx_slot = 32768".encode() in log
         if mode == "mtp":
             assert "spec_mode:fixed" in config and "spec_max_streams:0" in config
+            assert b"spec_mode: fixed, up to 3 tokens" in log
     if engine == "ollama":
         assert (b"--spec-type draft-mtp" in log) == (mode == "mtp")
     batches = list(map(json.loads, (folder / "results.jsonl").read_text().splitlines()))
@@ -53,6 +55,9 @@ def validate(folder, tokenizer):
             assert sorted(counts) == sorted((a,d) for a,d in direct if d)
         if engine == "localai":
             assert len(prompts) == p and len(set(k for ms,k in prompts)) == 1, (folder, i, prompts)
+            outputs = [int(x) for x in re.findall(
+                r"\|\s+eval time =\s*[0-9.]+ ms /\s*(\d+) tokens", part)]
+            assert len(outputs) == p and len(set(outputs)) == 1, (folder, i, outputs)
         for k, v in enumerate(values):
             stamps, pieces = v["stamps"], v["pieces"]
             assert len(stamps) == len(pieces) and stamps == sorted(stamps)
@@ -71,7 +76,8 @@ def validate(folder, tokenizer):
                     cache = f.get("prompt_eval_cached_count")
                     ms = f["prompt_eval_duration"] / 1e6
                 else:
-                    inp, generated = prompts[0][1], u.get("completion_tokens") or len(pieces)
+                    inp, generated = prompts[0][1], outputs[0]
+                    assert u.get("completion_tokens") in (None, 0, generated)
                     cache = (u.get("prompt_tokens_details") or {}).get("cached_tokens")
                     ms = prompts[0][0] if p == 1 else None
             reason = anomaly(ids, text)
@@ -98,6 +104,8 @@ def validate(folder, tokenizer):
             if reason:
                 row["anomaly"] = reason
             if d is None and k == 0:
+                if engine == "localai":
+                    row["burst_prompt_ms"] = [duration for duration, _ in prompts]
                 row.update(burst_accepted=sum(v[0] for v in counts), burst_drafted=sum(v[1] for v in counts),
                            burst_counters=len(counts))
             yield row

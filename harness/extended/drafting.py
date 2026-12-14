@@ -79,10 +79,12 @@ def grouped(rows, device):
             if key in items:
                 raise ValueError(f"Mixed interfaces for {key}")
             items[key] = row
-    for weights in LABELS:
-        for engine in ENGINES:
-            if (weights, engine) in groups:
-                yield f"{ENGINES[engine]} · {LABELS[weights]}", groups[weights, engine]
+    for engine in ENGINES:
+        weights = {"basalt": "NVFP4", "strata": "Balanced+PLE-Q8_0"}.get(engine, "APEX-I-Balanced-v2")
+        yield engine, f"{ENGINES[engine]} · {LABELS[weights]}", groups[weights, engine]
+    if any(weights == "Q8_0" for weights, _ in groups):
+        for engine in ("stock", "localai", "ollama", "polystrata"):
+            yield engine, f"{ENGINES[engine]} · Q8_0", groups["Q8_0", engine]
 
 
 def compact(rows, device, link):
@@ -92,13 +94,20 @@ def compact(rows, device, link):
     lines = [f"### {title} drafting at one, four and eight streams", "",
              "Each request uses 512 prompt tokens, a 128-token output limit and a 32,768-token context setting.",
              "One stream shows decode tokens/s. Four and eight show total output tokens/s including prefill.",
-             "MTP uses multi-token prediction." + (" The original Basalt measurements below used no drafting."
-                                                  if device != "thor" else " Basalt does not support Thor."), "",
+             "MTP uses multi-token prediction. A dash means no verified result. Strata supports MTP at one stream only.", "",
              "| Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |",
              "|---|---:|---:|---:|---:|---:|---:|"]
-    for label, items in grouped(rows, device):
-        values = [display(items.get((512, p, mode)), "decode_tps" if p == 1 else "throughput_tps")
-                  for p in (1, 4, 8) for mode in ("off", "mtp")]
+    for engine, label, items in grouped(rows, device):
+        if not items:
+            reason = "unsupported on Thor" if device == "thor" and engine == "basalt" else "no verified run"
+            label += f"<br>{reason}"
+        values = []
+        for p in (1, 4, 8):
+            for mode in ("off", "mtp"):
+                if engine == "strata" and p > 1 and mode == "mtp":
+                    values.append("unsupported")
+                else:
+                    values.append(display(items.get((512, p, mode)), "decode_tps" if p == 1 else "throughput_tps"))
         lines.append("| " + label + " | " + " | ".join(values) + " |")
     return lines + ["", f"[Draft counts, text matches, long prompts and exclusions]({link}#{title.lower().replace(' ', '-')})", ""]
 
@@ -107,7 +116,10 @@ def details(rows, device):
     lines = [f"## {DEVICES[device]}", "",
              "| Engine · weights | Prompt | Streams | Mode | Valid bursts | Prefill | TTFT | Decode | Total | Accepted / offered | Text matches | Issues |",
              "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|"]
-    for label, items in grouped(rows, device):
+    for engine, label, items in grouped(rows, device):
+        if not items:
+            reason = "unsupported on Thor" if device == "thor" and engine == "basalt" else "no verified run"
+            lines.append(f"| {label} | " + "— | " * 10 + f"{reason} |")
         for (n, p, mode), r in sorted(items.items(), key=lambda pair: (pair[0][:2], pair[0][2] != "off")):
             rates = [display(r, k) for k in ("prefill_tps", "ttft_ms", "decode_tps", "throughput_tps")]
             counts = f'{r["accepted"]:,} / {r["drafted"]:,}' if mode == "mtp" else "—"
