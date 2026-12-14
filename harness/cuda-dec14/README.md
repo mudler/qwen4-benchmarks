@@ -102,6 +102,9 @@ Use the v5.2.0 API binary from the build script for 0109 and 0110. The later tes
 ```sh
 mkdir api-src
 git -C "$LOCALAI" archive afefec7eb9a389dea0f902e233c8cd8aa53c5e6c | tar xf - -C api-src
+(cd api-src && make protogen-go generate)
+mkdir -p api-src/core/http/react-ui/dist
+: >api-src/core/http/react-ui/dist/index.html
 (cd api-src && CGO_ENABLED=0 go build -tags nosqlite,purego_utp -ldflags '-s -w' -o ../api ./cmd/local-ai)
 export LOCALAI_BIN="$PWD/api"
 ```
