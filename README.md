@@ -2,6 +2,8 @@
 
 [**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**Drafting across engines**](reports/drafting.md) · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting) · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting) · [**35-cell paged serving**](reports/paged.md) · [**Where Basalt gained time**](reports/basalt.md) · [**CUDA patch decisions**](reports/extended.md#cuda-patch-decisions) · [Comparison limits](reports/extended.md#limits-on-comparisons) · [Technical appendix](reports/extended.md#technical-appendix)
 
+[**December 14 CUDA tests**](reports/cuda-dec14.md) compare Qwen4 prompt processing, greedy decoding, automatic Q8_0 placement and short bursts with drafting. These separate tests include the A100 and report load time and output differences.
+
 **Single-stream decode** appears in bold. It measures tokens/s after the first token.
 The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.
 
