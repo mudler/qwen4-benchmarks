@@ -1,0 +1,4 @@
+set -eu
+export TMPDIR="$PWD"
+cmake -S upstream -B native -G Ninja -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120 -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_SERVER=ON -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF
+ninja -C native -j12 llama-server

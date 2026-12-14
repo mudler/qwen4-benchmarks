@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from findings import APEX, PATCHED
-from overview import LEGACY, Q8, NV, baseline, detail_anchor, overview, table
+from overview import LEGACY, Q8, NV, baseline, detail_anchor, overview, rtx_drafting, table
 from report import fmt, name
 
 
@@ -63,6 +63,17 @@ class OverviewTest(unittest.TestCase):
         self.assertIn("16,384-token context", rendered)
         self.assertIn("| Code | 256 | 62.0 | 107.5 | 115.1 |", rendered)
         self.assertIn("(../data/dflash2-drafting/runs.csv)", rendered)
+
+    def test_rtx_draft_pairs(self):
+        off = dict(engine="stock", mode="off", prompt_tokens="512", context_tokens="32768",
+                   decode_tps="200", valid_reps="9", reps="9", drafted="", accepted="")
+        mtp = dict(off, mode="mtp", decode_tps="300", drafted="200", accepted="100", matches_off="6")
+        self.assertIn("| Stock llama.cpp | 512 | 200.000 | 300.000 | 100 / 200 | 6 / 9 |", rtx_drafting([mtp, off], ""))
+        self.assertIn("| Stock llama.cpp | 512 | — | excluded | — | — |",
+                      rtx_drafting([dict(mtp, valid_reps="2")], ""))
+        for bad in [off, dict(mtp, context_tokens="16384")]:
+            with self.assertRaises(ValueError):
+                rtx_drafting([off, bad], "")
 
     def test_legacy_link(self):
         rendered = "\n".join(overview(self.groups, name, fmt))

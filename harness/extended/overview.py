@@ -103,11 +103,52 @@ def gb10_drafting(path, prefix):
                     f"[Individual runs]({prefix}data/dflash2-drafting/runs.csv)", ""]
 
 
-def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=None):
+def rtx_drafting(samples, prefix):
+    """Show only measurements from the matched single-stream replay."""
+    pairs = {}
+    for row in samples:
+        key = row["engine"], int(row["prompt_tokens"])
+        mode = row["mode"]
+        pair = pairs.setdefault(key, {})
+        if mode not in ("off", "mtp") or mode in pair or int(row["context_tokens"]) != 32768:
+            raise ValueError(f"Unexpected draft configuration for {key} {mode}")
+        pair[mode] = row
+
+    lines = ["### RTX 5090 single-stream decode with and without drafting", "",
+             "This separate APEX test uses one slot, a **32,768-token context** and 128 output tokens.",
+             "MTP uses the model’s multi-token prediction head. Each rate is the median of three prompts repeated across three trials.",
+             "On each server, only 3 of 27 outputs matched the same prompt and trial without MTP. Different text can affect decode speed.",
+             "The patched server runs llama.cpp with LocalAI patches directly, without the LocalAI API.", "",
+             "| Server | Prompt tokens | No drafting (tok/s) | MTP (tok/s) | Accepted / proposed | Text matches |",
+             "|---|---:|---:|---:|---:|---:|"]
+    names = {"stock": "Stock llama.cpp", "patched": "Patched llama.cpp"}
+    for (engine, prompt), pair in sorted(pairs.items()):
+        rates = []
+        counts = matches = "—"
+        for mode in ("off", "mtp"):
+            row = pair.get(mode)
+            if not row:
+                rates.append("—")
+            elif int(row["reps"]) != 9 or row["valid_reps"] != row["reps"]:
+                rates.append("excluded")
+            else:
+                rates.append(f'{float(row["decode_tps"]):,.3f}')
+                if mode == "mtp" and row["drafted"] and row["accepted"]:
+                    counts = f'{int(row["accepted"]):,} / {int(row["drafted"]):,}'
+                if mode == "mtp" and rates[0] not in ("—", "excluded"):
+                    matches = f'{int(row["matches_off"])} / 9'
+        lines.append(f"| {names[engine]} | {prompt:,} | {rates[0]} | {rates[1]} | {counts} | {matches} |")
+    return lines + ["", f"[Server settings and output checks]({prefix}harness/draft/README.md) · "
+                    f"[Measurements]({prefix}data/draft/summary.csv)", ""]
+
+
+def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=None, rtx_path=None):
+    has_rtx = rtx_path is not None and rtx_path.is_file()
     has_draft = draft_path is not None and draft_path.is_file()
     lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
                         for device in DEVICES.values())
-             + (" · [**Drafting vs no drafting**](#gb10-single-stream-decode-with-and-without-drafting)" if has_draft else "")
+             + (" · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting)" if has_rtx else "")
+             + (" · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting)" if has_draft else "")
              + (f" · [**35-cell paged serving**]({report.replace('extended.md', 'paged.md') or 'paged.md'})" if paged else "")
              + f" · [**Where Basalt gained time**]({report.replace('extended.md', 'basalt.md') or 'basalt.md'})"
              + f" · [**CUDA patch decisions**]({report}#cuda-patch-decisions)"
@@ -115,7 +156,7 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=N
              + f" · [Technical appendix]({report}#technical-appendix)", "",
              "**Single-stream decode** appears in bold. It measures tokens/s after the first token.",
              "The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.", "",
-             "The multi-engine tables show runs without drafting. Each stream requests 128 output tokens.",
+             "The tables with four and eight streams show runs without drafting. Each stream requests 128 output tokens.",
              "The tables show medians across three bursts after warmup.",
              "Context shows the configured limit in tokens. Stock llama.cpp and LocalAI share one pool across slots.",
              "Ollama and Basalt set the limit per slot. Strata and PolyStrata report a maximum without specifying how streams share it.", "",
@@ -129,6 +170,9 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=N
              f"[Routed expert precision and embedding formats]({report.replace('extended.md', 'quantization.md') or 'quantization.md'})", ""]
     for device, title in DEVICES.items():
         lines += [f"## {title}", ""]
+        if device == "rtx5090" and has_rtx:
+            with rtx_path.open(newline="") as src:
+                lines += rtx_drafting(csv.DictReader(src), "" if report else "../")
         if device == "gb10":
             lines += ["The CPU and GPU share 128 GB of memory.", ""]
             if has_draft:

@@ -1,0 +1,13 @@
+engine,mode,prompt_tokens,context_tokens,decode_tps,valid_reps,reps,drafted,accepted,matches_off
+patched,off,512,32768,240.385,9,9,0,0,
+patched,off,4096,32768,233.231,9,9,0,0,
+patched,off,16384,32768,229.167,9,9,0,0,
+patched,mtp,512,32768,368.342,9,9,1137,756,3
+patched,mtp,4096,32768,279.331,9,9,1413,666,0
+patched,mtp,16384,32768,334.596,9,9,1212,735,0
+stock,off,512,32768,224.851,9,9,0,0,
+stock,off,4096,32768,218.56,9,9,0,0,
+stock,off,16384,32768,213.606,9,9,0,0,
+stock,mtp,512,32768,342.009,9,9,1137,756,3
+stock,mtp,4096,32768,251.141,9,9,1413,666,0
+stock,mtp,16384,32768,303.756,9,9,1212,735,0

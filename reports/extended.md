@@ -1,11 +1,11 @@
 # Qwen4-35B-A3B serving measurements
 
-[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**Drafting vs no drafting**](#gb10-single-stream-decode-with-and-without-drafting) · [**35-cell paged serving**](paged.md) · [**Where Basalt gained time**](basalt.md) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
+[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting) · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting) · [**35-cell paged serving**](paged.md) · [**Where Basalt gained time**](basalt.md) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
 
 **Single-stream decode** appears in bold. It measures tokens/s after the first token.
 The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.
 
-The multi-engine tables show runs without drafting. Each stream requests 128 output tokens.
+The tables with four and eight streams show runs without drafting. Each stream requests 128 output tokens.
 The tables show medians across three bursts after warmup.
 Context shows the configured limit in tokens. Stock llama.cpp and LocalAI share one pool across slots.
 Ollama and Basalt set the limit per slot. Strata and PolyStrata report a maximum without specifying how streams share it.
@@ -20,6 +20,24 @@ A dash means no measurement. **excluded** means the scenario failed the work or 
 APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. Neither pack counts as a Q8_0 model. [Routed expert precision and embedding formats](quantization.md)
 
 ## RTX 5090
+
+### RTX 5090 single-stream decode with and without drafting
+
+This separate APEX test uses one slot, a **32,768-token context** and 128 output tokens.
+MTP uses the model’s multi-token prediction head. Each rate is the median of three prompts repeated across three trials.
+On each server, only 3 of 27 outputs matched the same prompt and trial without MTP. Different text can affect decode speed.
+The patched server runs llama.cpp with LocalAI patches directly, without the LocalAI API.
+
+| Server | Prompt tokens | No drafting (tok/s) | MTP (tok/s) | Accepted / proposed | Text matches |
+|---|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 240.385 | 368.342 | 756 / 1,137 | 3 / 9 |
+| Patched llama.cpp | 4,096 | 233.231 | 279.331 | 666 / 1,413 | 0 / 9 |
+| Patched llama.cpp | 16,384 | 229.167 | 334.596 | 735 / 1,212 | 0 / 9 |
+| Stock llama.cpp | 512 | 224.851 | 342.009 | 756 / 1,137 | 3 / 9 |
+| Stock llama.cpp | 4,096 | 218.560 | 251.141 | 666 / 1,413 | 0 / 9 |
+| Stock llama.cpp | 16,384 | 213.606 | 303.756 | 735 / 1,212 | 0 / 9 |
+
+[Server settings and output checks](../harness/draft/README.md) · [Measurements](../data/draft/summary.csv)
 
 ### RTX 5090 APEX and native packs
 

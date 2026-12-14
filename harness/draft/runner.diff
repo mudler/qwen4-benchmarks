@@ -1,0 +1,11 @@
+--- a/runner.py
++++ b/runner.py
+@@ -118,6 +118,8 @@
+     str(args.port),
+ ]
+ env = {}
++if os.getenv("DRAFT") == "mtp":
++    cmd += ["--spec-type", "draft-mtp"]
+ if args.pilot == "none":
+     cmd += ["-lm", "none", "-lv", "4"]
+ elif not args.pilot:
