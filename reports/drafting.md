@@ -8,9 +8,9 @@ These are separate runs from the [single-stream RTX 5090 trial](../harness/draft
 
 ## Coverage and exclusions
 
-A row marked **no verified run** means that the replay has no verified measurement for that configuration. The earlier baseline tables remain separate.
+The replay covers [RTX 5090](#rtx-5090), [GB10](#gb10) and [Thor](#thor). It includes 834 warmups and 2,502 measured requests, plus [56 earlier RTX 5090 requests](../data/draft/http-native/rtx5090/supplemental/) outside these tables. Of 284 settings, 276 passed all three measured bursts. Eight settings had one response each that failed the repetition check. The earlier baseline tables remain separate.
 
-APEX means I-Balanced v2. The Q8_0 tests use both [pinned GGUF shards](../harness/draft/http-native/http/q8.sha) from [Unsloth](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/Q8_0). They cover stock llama.cpp, LocalAI, Ollama and PolyStrata as results become available. Strata uses Q8_0 for its per-layer embeddings and Balanced for the main model. Basalt uses its own NVFP4 pack. The Strata and Basalt serving commands used here require native model packs and cannot load the full Q8_0 GGUF. See [the weight formats](quantization.md).
+APEX means I-Balanced v2. The Q8_0 tests use both [pinned GGUF shards](../harness/draft/http-native/http/q8.sha) from [Unsloth](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/Q8_0). All three GPUs ran Q8_0 with stock llama.cpp, LocalAI, Ollama and PolyStrata. Strata uses Q8_0 for its per-layer embeddings and Balanced for the main model. Basalt uses its own NVFP4 pack. The Strata and Basalt serving commands used here require native model packs and cannot load the full Q8_0 GGUF. See [the weight formats](quantization.md).
 
 ### RTX 5090 observations
 
@@ -57,6 +57,16 @@ The [PolyStrata executable](../data/draft/http-native/gb10/native.sha256) starte
 Basalt matched all 45 outputs across modes. It repeated the same token on the second 4,096-token prompt in both modes, so the table excludes both rates for that length. At 512 tokens, MTP raised single-stream decode from 58.73 to 102.61 tokens/s and eight-stream throughput from 153.10 to 169.44 tokens/s.
 
 Strata produced identical text across both modes on all nine measured single-stream prompts. At 512 tokens, MTP raised decode from 53.77 to 76.32 tokens/s. At 16,384 tokens, the extra 2.17 seconds to first token outweighed faster decode, reducing total throughput from 9.99 to 8.82 tokens/s.
+
+#### GB10 Q8_0 observations
+
+With 512-token inputs, MTP raised single-stream decode from 51.74 to 71.78 tokens/s on stock llama.cpp and from 54.76 to 74.80 on LocalAI. Eight-stream throughput rose from 119.86 to 131.23 on stock and from 131.21 to 135.86 on LocalAI. Only three of the 24 eight-stream responses matched across modes on each server.
+
+At 16,384 tokens, time to first token increased by 696 ms on stock and 448 ms on LocalAI. Both servers decoded faster with MTP, but total throughput fell slightly, from 12.90 to 12.66 tokens/s on stock and from 13.45 to 13.25 on LocalAI.
+
+Ollama decoded 50.51 tokens/s without MTP and 75.97 with it at 512 tokens. Throughput rose from 98.35 to 112.29 tokens/s at four streams and from 119.24 to 132.58 at eight. At 16,384 tokens, time to first token rose from 7.63 to 8.33 seconds.
+
+PolyStrata started the single-stream control with [3,606 of 10,240 routed experts resident](../data/draft/http-native/gb10/residency.csv). MTP started with all 10,496. At 512 tokens, decode rose from 42.53 to 75.48 tokens/s. The different starting conditions and three different responses limit the comparison. All 36 concurrent outputs matched. With MTP, four-stream throughput fell from 90.92 to 86.62 tokens/s and eight-stream throughput fell from 113.35 to 99.98.
 
 ### Thor observations
 
@@ -253,6 +263,46 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | Basalt · NVFP4 | 4,096 | 1 | MTP | 2/3 | excluded | excluded | excluded | excluded | 231 / 350 | 3/3 | 1 degenerate |
 | Basalt · NVFP4 | 16,384 | 1 | Off | 3/3 | 7,208.41 | 2,322.04 | 57.41 | 28.23 | — | — | — |
 | Basalt · NVFP4 | 16,384 | 1 | MTP | 3/3 | 7,063.90 | 2,376.91 | 94.04 | 34.38 | 216 / 366 | 3/3 | — |
+| llama.cpp · Q8_0 | 512 | 1 | Off | 3/3 | 1,458.37 | 384.11 | 51.74 | 45.15 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 1 | MTP | 3/3 | 1,348.65 | 410.39 | 71.78 | 58.81 | 253 / 378 | 1/3 | — |
+| llama.cpp · Q8_0 | 512 | 4 | Off | 3/3 | 527.80 | 1,085.39 | 29.01 | 93.67 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 4 | MTP | 3/3 | 490.05 | 1,183.43 | 37.81 | 109.76 | 1,018 / 1,502 | 2/12 | — |
+| llama.cpp · Q8_0 | 512 | 8 | Off | 3/3 | 262.84 | 2,283.87 | 20.40 | 119.86 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 8 | MTP | 3/3 | 246.16 | 2,466.29 | 26.24 | 131.23 | 2,029 / 3,008 | 3/24 | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | Off | 3/3 | 2,233.34 | 1,900.57 | 50.90 | 29.13 | — | — | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,978.96 | 2,138.37 | 63.67 | 31.26 | 255 / 378 | 0/3 | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | Off | 3/3 | 2,293.04 | 7,377.53 | 49.85 | 12.90 | — | — | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | MTP | 3/3 | 2,097.72 | 8,073.94 | 59.93 | 12.66 | 234 / 432 | 0/3 | — |
+| LocalAI · Q8_0 | 512 | 1 | Off | 3/3 | 1,484.45 | 383.87 | 54.76 | 47.36 | — | — | — |
+| LocalAI · Q8_0 | 512 | 1 | MTP | 3/3 | 1,363.55 | 421.52 | 74.80 | 60.38 | 251 / 384 | 1/3 | — |
+| LocalAI · Q8_0 | 512 | 4 | Off | 3/3 | 552.88 | 1,068.55 | 30.48 | 98.14 | — | — | — |
+| LocalAI · Q8_0 | 512 | 4 | MTP | 3/3 | 517.39 | 1,160.40 | 39.47 | 111.45 | 1,017 / 1,498 | 1/12 | — |
+| LocalAI · Q8_0 | 512 | 8 | Off | 3/3 | 277.61 | 2,187.65 | 22.69 | 131.21 | — | — | — |
+| LocalAI · Q8_0 | 512 | 8 | MTP | 3/3 | 260.06 | 2,335.82 | 26.02 | 135.86 | 2,016 / 3,049 | 3/24 | — |
+| LocalAI · Q8_0 | 4,096 | 1 | Off | 3/3 | 2,334.26 | 1,829.35 | 53.84 | 30.55 | — | — | — |
+| LocalAI · Q8_0 | 4,096 | 1 | MTP | 3/3 | 2,214.45 | 1,925.22 | 72.26 | 34.66 | 256 / 375 | 0/3 | — |
+| LocalAI · Q8_0 | 16,384 | 1 | Off | 3/3 | 2,377.57 | 7,105.37 | 52.66 | 13.45 | — | — | — |
+| LocalAI · Q8_0 | 16,384 | 1 | MTP | 3/3 | 2,242.29 | 7,553.18 | 60.78 | 13.25 | 234 / 432 | 0/3 | — |
+| Ollama · Q8_0 | 512 | 1 | Off | 3/3 | 1,450.60 | 395.08 | 50.51 | 43.98 | — | — | — |
+| Ollama · Q8_0 | 512 | 1 | MTP | 3/3 | 1,345.69 | 417.99 | 75.97 | 61.43 | 259 / 360 | 1/3 | — |
+| Ollama · Q8_0 | 512 | 4 | Off | 3/3 | 518.81 | 1,108.42 | 31.01 | 98.35 | — | — | — |
+| Ollama · Q8_0 | 512 | 4 | MTP | 3/3 | 483.34 | 1,208.72 | 40.84 | 112.29 | 1,031 / 1,460 | 2/12 | — |
+| Ollama · Q8_0 | 512 | 8 | Off | 3/3 | 261.80 | 2,321.35 | 20.26 | 119.24 | — | — | — |
+| Ollama · Q8_0 | 512 | 8 | MTP | 3/3 | 239.54 | 2,577.61 | 25.60 | 132.58 | 2,041 / 2,976 | 2/24 | — |
+| Ollama · Q8_0 | 4,096 | 1 | Off | 3/3 | 2,173.74 | 2,007.47 | 50.44 | 28.26 | — | — | — |
+| Ollama · Q8_0 | 4,096 | 1 | MTP | 3/3 | 2,056.08 | 2,085.91 | 64.95 | 31.67 | 242 / 408 | 0/3 | — |
+| Ollama · Q8_0 | 16,384 | 1 | Off | 3/3 | 2,216.96 | 7,626.50 | 49.57 | 12.53 | — | — | — |
+| Ollama · Q8_0 | 16,384 | 1 | MTP | 3/3 | 2,028.23 | 8,328.85 | 63.97 | 12.14 | 238 / 423 | 0/3 | — |
+| PolyStrata · Q8_0 | 512 | 1 | Off | 3/3 | 1,149.27 | 479.76 | 42.53 | 36.93 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 1 | MTP | 3/3 | 1,623.34 | 343.76 | 75.48 | 63.35 | 260 / 408 | 0/3 | — |
+| PolyStrata · Q8_0 | 512 | 4 | Off | 3/3 | 1,720.83 | 787.82 | 26.18 | 90.92 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 4 | MTP | 3/3 | 1,282.22 | 1,291.04 | 27.98 | 86.62 | 700 / 819 | 12/12 | — |
+| PolyStrata · Q8_0 | 512 | 8 | Off | 3/3 | 1,745.95 | 1,446.83 | 16.75 | 113.35 | — | — | — |
+| PolyStrata · Q8_0 | 512 | 8 | MTP | 3/3 | 1,301.15 | 2,453.21 | 17.04 | 99.98 | 1,397 / 1,639 | 24/24 | — |
+| PolyStrata · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,776.62 | 2,565.29 | 43.64 | 23.60 | — | — | — |
+| PolyStrata · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,892.53 | 2,193.57 | 63.71 | 30.57 | 235 / 367 | 0/3 | — |
+| PolyStrata · Q8_0 | 16,384 | 1 | Off | 3/3 | 2,194.04 | 7,794.95 | 47.29 | 12.21 | — | — | — |
+| PolyStrata · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,814.36 | 9,212.50 | 61.24 | 11.41 | 237 / 328 | 0/3 | — |
 
 ## Thor
 

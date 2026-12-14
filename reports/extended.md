@@ -137,6 +137,10 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | PolyStrata · APEX | 56.12 | 90.26 | 104.92 | 124.70 | 140.02 | 154.09 |
 | Strata · Balanced | 53.77 | 76.32 | 87.20 | unsupported | 86.24 | unsupported |
 | Basalt · NVFP4 | 58.73 | 102.61 | 110.96 | 135.56 | 153.10 | 169.44 |
+| llama.cpp · Q8_0 | 51.74 | 71.78 | 93.67 | 109.76 | 119.86 | 131.23 |
+| LocalAI · Q8_0 | 54.76 | 74.80 | 98.14 | 111.45 | 131.21 | 135.86 |
+| Ollama · Q8_0 | 50.51 | 75.97 | 98.35 | 112.29 | 119.24 | 132.58 |
+| PolyStrata · Q8_0 | 42.53 | 75.48 | 90.92 | 86.62 | 113.35 | 99.98 |
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#gb10)
 
