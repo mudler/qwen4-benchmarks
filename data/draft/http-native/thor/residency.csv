@@ -1,0 +1,13 @@
+device,weights,mode,streams,load_seconds,resident_experts,total_experts,expert_GiB,cpu_threads
+thor,APEX-I-Balanced-v2,mtp,1,17.1,10496,10496,22.3,10
+thor,APEX-I-Balanced-v2,mtp,4,15.6,10496,10496,22.3,10
+thor,APEX-I-Balanced-v2,mtp,8,16.6,10496,10496,22.3,10
+thor,APEX-I-Balanced-v2,off,1,19.4,10240,10240,21.5,10
+thor,APEX-I-Balanced-v2,off,4,13.5,10240,10240,21.5,10
+thor,APEX-I-Balanced-v2,off,8,17.1,10240,10240,21.5,10
+thor,Q8_0,mtp,1,22.8,10496,10496,32.7,10
+thor,Q8_0,mtp,4,20.5,10496,10496,32.7,10
+thor,Q8_0,mtp,8,74.1,10496,10496,32.7,10
+thor,Q8_0,off,1,19.1,5676,10240,17.7,10
+thor,Q8_0,off,4,17.2,10240,10240,31.9,10
+thor,Q8_0,off,8,27.3,10240,10240,31.9,10

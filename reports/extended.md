@@ -18,7 +18,7 @@ HTTP requests include text processing. Different settings and output text limit 
 
 A dash means no measurement. **excluded** means the scenario failed the work or output checks. **n/a** means a metric was unavailable. Select an engine for request counts and charts.
 
-APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. Neither pack counts as a Q8_0 model. [Routed expert precision and embedding formats](quantization.md)
+APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. The Strata and Basalt serving commands used here require native model packs and cannot load the full Q8_0 GGUF. [Routed expert precision and embedding formats](quantization.md)
 
 ## RTX 5090
 
@@ -125,8 +125,8 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 
 | Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |
 |---|---:|---:|---:|---:|---:|---:|
-| llama.cpp · APEX<br>no verified run | — | — | — | — | — | — |
-| LocalAI · APEX<br>no verified run | — | — | — | — | — | — |
+| llama.cpp · APEX | 58.19 | 83.86 | 110.63 | 124.53 | 138.49 | 142.53 |
+| LocalAI · APEX | 63.57 | 91.11 | 114.95 | 124.85 | 148.62 | 145.21 |
 | Ollama · APEX<br>no verified run | — | — | — | — | — | — |
 | PolyStrata · APEX | 56.12 | 90.26 | 104.92 | 124.70 | 140.02 | 154.09 |
 | Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
@@ -218,6 +218,10 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | PolyStrata · APEX | 53.03 | 74.60 | 84.36 | 95.46 | 104.39 | 102.04 |
 | Strata · Balanced | 41.56 | 41.93 | 54.95 | unsupported | 57.35 | unsupported |
 | Basalt · NVFP4<br>unsupported on Thor | — | — | — | — | — | — |
+| llama.cpp · Q8_0 | 41.48 | 59.78 | 73.98 | 90.24 | 92.01 | 97.72 |
+| LocalAI · Q8_0<br>no verified run | — | — | — | — | — | — |
+| Ollama · Q8_0<br>no verified run | — | — | — | — | — | — |
+| PolyStrata · Q8_0 | 46.33 | 71.31 | 86.90 | 101.95 | 108.74 | 122.74 |
 
 [Draft counts, text matches, long prompts and exclusions](drafting.md#thor)
 

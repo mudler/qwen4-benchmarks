@@ -1,0 +1,7 @@
+device,weights,mode,streams,load_seconds,resident_experts,total_experts,expert_GiB,cpu_threads
+rtx5090,APEX-I-Balanced-v2,mtp,1,14.9,10496,10496,22.3,10
+rtx5090,APEX-I-Balanced-v2,mtp,4,14.0,10496,10496,22.3,10
+rtx5090,APEX-I-Balanced-v2,mtp,8,14.4,10496,10496,22.3,10
+rtx5090,APEX-I-Balanced-v2,off,1,15.2,10240,10240,21.5,10
+rtx5090,APEX-I-Balanced-v2,off,4,14.6,10240,10240,21.5,10
+rtx5090,APEX-I-Balanced-v2,off,8,13.7,10240,10240,21.5,10

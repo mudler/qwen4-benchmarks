@@ -170,7 +170,7 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=N
              "A dash means no measurement. **excluded** means the scenario failed the work or output checks. "
              "**n/a** means a metric was unavailable. Select an engine for request counts and charts.", "",
              "APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. "
-             "Basalt uses NVFP4. Neither pack counts as a Q8_0 model. "
+             "Basalt uses NVFP4. The Strata and Basalt serving commands used here require native model packs and cannot load the full Q8_0 GGUF. "
              f"[Routed expert precision and embedding formats]({report.replace('extended.md', 'quantization.md') or 'quantization.md'})", ""]
     for device, title in DEVICES.items():
         lines += [f"## {title}", ""]

@@ -1,0 +1,7 @@
+device,weights,mode,streams,load_seconds,resident_experts,total_experts,expert_GiB,cpu_threads
+gb10,APEX-I-Balanced-v2,mtp,1,101.7,10496,10496,22.3,14
+gb10,APEX-I-Balanced-v2,mtp,4,98.8,10496,10496,22.3,14
+gb10,APEX-I-Balanced-v2,mtp,8,96.9,10496,10496,22.3,14
+gb10,APEX-I-Balanced-v2,off,1,88.4,9083,10240,19.1,14
+gb10,APEX-I-Balanced-v2,off,4,93.3,10240,10240,21.5,14
+gb10,APEX-I-Balanced-v2,off,8,95.1,10240,10240,21.5,14
