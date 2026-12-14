@@ -11,7 +11,7 @@ HTTP requests include text processing. Different settings and output text limit 
 
 A dash means no measurement. **excluded** means the scenario failed the work or output checks. **n/a** means a metric was unavailable. Select an engine for request counts and charts.
 
-APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. Neither pack counts as a Q8_0 model.
+APEX means I-Balanced v2 GGUF. Strata uses its Balanced pack with a Q8_0 embedding table. Basalt uses NVFP4. Neither pack counts as a Q8_0 model. [Routed expert precision and embedding formats](quantization.md)
 
 ## RTX 5090
 
