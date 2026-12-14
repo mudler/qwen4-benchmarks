@@ -75,3 +75,5 @@ python3 "$H/experts/analyze.py" --timings "$D/timings.jsonl" --out results
 diff -u "$D/summary.csv" results/summary.csv
 diff -u "$D/contrasts.csv" results/contrasts.csv
 ```
+
+See the [GB10 gather follow-up](qualify.md) for the extra single-stream trials, concurrent prompts and dispatch probe.

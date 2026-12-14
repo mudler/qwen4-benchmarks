@@ -1,0 +1,18 @@
+[
+  {
+    "prompt_tokens": 1,
+    "cache": 0,
+    "generated": 128,
+    "marker_count": 0,
+    "fp4_scatter_launches": 0,
+    "output_sha256": "4b7fc5176c43a3d65a61fa8236318e7c74b9042c36f837c3377041befc5858d2"
+  },
+  {
+    "prompt_tokens": 4096,
+    "cache": 0,
+    "generated": 128,
+    "marker_count": 1,
+    "fp4_scatter_launches": 78,
+    "output_sha256": "861a3c6fef08480db6c4e2351e6ff62f3aef92ce535f30ad857b88aa51029d69"
+  }
+]
