@@ -22,11 +22,15 @@ The RTX 5090 stock rows use trial 2. A background download overlapped part of th
 
 On the LocalAI API, MTP raised single-stream decode at 512 tokens from 240.33 to 369.72 tokens/s. At eight streams total throughput fell from 575.84 to 495.55 despite 2,016 accepted proposals. Only two of 24 responses matched at eight streams.
 
+Ollama changed [memory placement](../data/draft/http-native/rtx5090/placement.csv) at eight streams. It reported 42 of 42 layers on the GPU in both modes. The CUDA model buffer fell from 22,571.29 MiB to 20,874.06 MiB and the number of CPU-mapped model buffers rose from 9 to 21. Guest CPU steal time covered 1.36% of sampled CPU time without MTP and 0.60% with it. These runs include loading and warmup. The drop from 172.39 to 85.59 tokens/s cannot be attributed to drafting alone.
+
 PolyStrata reported all routed experts resident at startup. Its three measured 512-token prompt times fell from 501 to 316 to 171 ms without drafting and from 615 to 439 to 323 ms with MTP. The warmup did not stabilize that measurement. The off control decoded 143.28 tokens/s here versus 208.69 in the [earlier run](../data/extended/summary.csv). Three measured prompts from one process cannot establish a stable ranking.
 
 ### GB10 observations
 
 GB10 used driver 580.173.02. The [PolyStrata executable](../data/draft/http-native/gb10/native.sha256) started the single-stream control with 9,083 of 10,240 routed experts resident. The MTP process loaded all 10,496. This difference in cache state limits the comparison at 512 tokens. Both concurrent controls started with all experts resident. At four streams all 12 measured outputs matched, and total throughput rose from 104.92 to 124.70 tokens/s.
+
+Basalt matched all 45 outputs across modes. It repeated the same token on the second 4,096-token prompt in both modes, so the table excludes both rates for that length. At 512 tokens, MTP raised single-stream decode from 58.73 to 102.61 tokens/s and eight-stream throughput from 153.10 to 169.44 tokens/s.
 
 ### Thor observations
 
@@ -76,7 +80,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | LocalAI · APEX | 4,096 | 1 | MTP | 3/3 | 11,924.66 | 392.98 | 280.97 | 151.68 | 222 / 471 | 0/3 | — |
 | LocalAI · APEX | 16,384 | 1 | Off | 3/3 | 13,713.56 | 1,328.68 | 227.22 | 68.03 | — | — | — |
 | LocalAI · APEX | 16,384 | 1 | MTP | 3/3 | 12,536.34 | 1,444.65 | 336.91 | 70.24 | 245 / 404 | 0/3 | — |
-| Ollama · APEX | — | — | — | — | — | — | — | — | — | — | no verified run |
+| Ollama · APEX | 512 | 1 | Off | 3/3 | 687.88 | 771.89 | 171.06 | 84.52 | — | — | — |
+| Ollama · APEX | 512 | 1 | MTP | 3/3 | 764.95 | 701.07 | 177.52 | 91.15 | 249 / 389 | 1/3 | — |
+| Ollama · APEX | 512 | 4 | Off | 3/3 | 611.35 | 918.60 | 78.45 | 201.60 | — | — | — |
+| Ollama · APEX | 512 | 4 | MTP | 3/3 | 613.23 | 922.03 | 106.74 | 236.17 | 1,049 / 1,409 | 2/12 | — |
+| Ollama · APEX | 512 | 8 | Off | 3/3 | 427.73 | 1,414.25 | 28.13 | 172.39 | — | — | — |
+| Ollama · APEX | 512 | 8 | MTP | 3/3 | 334.67 | 1,879.91 | 13.41 | 85.59 | 2,049 / 2,961 | 2/24 | — |
+| Ollama · APEX | 4,096 | 1 | Off | 3/3 | 957.32 | 4,328.54 | 159.30 | 25.25 | — | — | — |
+| Ollama · APEX | 4,096 | 1 | MTP | 3/3 | 890.35 | 4,663.13 | 158.60 | 23.80 | 232 / 443 | 0/3 | — |
+| Ollama · APEX | 16,384 | 1 | Off | 3/3 | 1,547.66 | 10,721.78 | 168.45 | 11.15 | — | — | — |
+| Ollama · APEX | 16,384 | 1 | MTP | 3/3 | 1,458.82 | 11,365.59 | 187.60 | 10.50 | 241 / 418 | 0/3 | — |
 | PolyStrata · APEX | 512 | 1 | Off | 3/3 | 1,621.28 | 320.52 | 143.28 | 106.05 | — | — | — |
 | PolyStrata · APEX | 512 | 1 | MTP | 3/3 | 1,167.62 | 446.48 | 169.10 | 106.89 | 220 / 289 | 0/3 | — |
 | PolyStrata · APEX | 512 | 4 | Off | 3/3 | 8,436.39 | 317.09 | 110.47 | 348.87 | — | — | — |
@@ -124,7 +137,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | PolyStrata · APEX | 16,384 | 1 | Off | 3/3 | 2,575.45 | 6,380.80 | 60.41 | 15.09 | — | — | — |
 | PolyStrata · APEX | 16,384 | 1 | MTP | 3/3 | 2,553.50 | 6,451.23 | 85.69 | 16.13 | 232 / 343 | 0/3 | — |
 | Strata · Balanced | — | — | — | — | — | — | — | — | — | — | no verified run |
-| Basalt · NVFP4 | — | — | — | — | — | — | — | — | — | — | no verified run |
+| Basalt · NVFP4 | 512 | 1 | Off | 3/3 | 2,310.47 | 243.44 | 58.73 | 53.17 | — | — | — |
+| Basalt · NVFP4 | 512 | 1 | MTP | 3/3 | 2,269.50 | 249.49 | 102.61 | 85.90 | 240 / 349 | 3/3 | — |
+| Basalt · NVFP4 | 512 | 4 | Off | 3/3 | 2,290.86 | 969.08 | 34.86 | 110.96 | — | — | — |
+| Basalt · NVFP4 | 512 | 4 | MTP | 3/3 | 2,279.64 | 969.03 | 48.66 | 135.56 | 838 / 1,202 | 12/12 | — |
+| Basalt · NVFP4 | 512 | 8 | Off | 3/3 | 2,286.75 | 1,904.08 | 26.57 | 153.10 | — | — | — |
+| Basalt · NVFP4 | 512 | 8 | MTP | 3/3 | 2,272.53 | 1,907.30 | 32.44 | 169.44 | 1,701 / 2,412 | 24/24 | — |
+| Basalt · NVFP4 | 4,096 | 1 | Off | 2/3 | excluded | excluded | excluded | excluded | — | — | 1 degenerate |
+| Basalt · NVFP4 | 4,096 | 1 | MTP | 2/3 | excluded | excluded | excluded | excluded | 231 / 350 | 3/3 | 1 degenerate |
+| Basalt · NVFP4 | 16,384 | 1 | Off | 3/3 | 7,208.41 | 2,322.04 | 57.41 | 28.23 | — | — | — |
+| Basalt · NVFP4 | 16,384 | 1 | MTP | 3/3 | 7,063.90 | 2,376.91 | 94.04 | 34.38 | 216 / 366 | 3/3 | — |
 
 ## Thor
 

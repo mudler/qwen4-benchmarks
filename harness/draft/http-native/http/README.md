@@ -55,3 +55,10 @@ The process guard rejects any competing GPU process or a sampled load of at leas
 - Ollama passes `draft_num_predict` as three or zero for both loading and generation. Its [launcher](https://github.com/ollama/ollama/blob/v0.40.21/llm/llama_server.go#L888-L931) selects the embedded MTP head and enables backend draft sampling when active.
 
 Stock counts come from the streamed response and must agree with the log. LocalAI and Ollama use the server log for the same burst. LocalAI can return zero in the streamed usage fields. Its logged prompt and generation counts must be uniform within each burst. Nonempty response fragments can contain multiple tokens. For concurrent LocalAI runs, the checker saves all prompt times on request zero to calculate median prefill for the burst. A concurrent log does not identify which client submitted each request. Request zero carries the burst totals in these cases. The checker leaves unavailable per-request counters empty. A request without evidence of proposals cannot establish active drafting.
+
+
+## Check memory placement and guest CPU time
+
+Run `python3 placement.py runs/* >placement.csv` in the HTTP working directory. The script reads GPU layer counts and model buffer sizes from the server log. Empty fields mean the server omitted these startup lines. The CPU-mapped count is the number of reported buffers. It does not count layers or measure PCIe transfers.
+
+The guard samples the aggregate Linux CPU line from `/proc/stat`. The script divides the increase in steal ticks by the increase in the first eight counters, from the first to last sample of each process. This includes model loading, warmup and generation. It does not isolate a particular request.

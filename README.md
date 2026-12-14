@@ -32,7 +32,7 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 |---|---:|---:|---:|---:|---:|---:|
 | llama.cpp · APEX | 225.05 | 341.93 | 404.83 | 433.13 | 501.69 | 470.08 |
 | LocalAI · APEX | 240.33 | 369.72 | 455.15 | 470.20 | 575.84 | 495.55 |
-| Ollama · APEX<br>no verified run | — | — | — | — | — | — |
+| Ollama · APEX | 171.06 | 177.52 | 201.60 | 236.17 | 172.39 | 85.59 |
 | PolyStrata · APEX | 143.28 | 169.10 | 348.87 | 303.90 | 553.57 | 518.66 |
 | Strata · Balanced | 165.93 | 196.98 | 236.22 | unsupported | 253.47 | unsupported |
 | Basalt · NVFP4 | 333.33 | 517.95 | 606.09 | 669.55 | 815.97 | 816.33 |
@@ -130,7 +130,7 @@ MTP uses multi-token prediction. A dash means no verified result. Strata support
 | Ollama · APEX<br>no verified run | — | — | — | — | — | — |
 | PolyStrata · APEX | 56.12 | 90.26 | 104.92 | 124.70 | 140.02 | 154.09 |
 | Strata · Balanced<br>no verified run | — | — | — | unsupported | — | unsupported |
-| Basalt · NVFP4<br>no verified run | — | — | — | — | — | — |
+| Basalt · NVFP4 | 58.73 | 102.61 | 110.96 | 135.56 | 153.10 | 169.44 |
 
 [Draft counts, text matches, long prompts and exclusions](reports/drafting.md#gb10)
 
