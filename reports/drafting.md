@@ -34,6 +34,8 @@ LocalAI initially requested CPU expert placement in the first nine layers for Q8
 
 Stock llama.cpp also failed to allocate the context at eight streams with nine CPU expert layers and MTP. The [diagnostics](../data/draft/http-native/rtx5090/diagnostics.csv) count failed allocation attempts, which can occur more than once for the same request.
 
+The stock single-stream tests used nine CPU expert layers in both trials. After seeing CPU steal in trial 1, we chose to report the second pair before measuring it. At 512 tokens, [trial 1](../data/draft/http-native/rtx5090/supplemental/stock9.jsonl) decoded 29.94 tokens/s without MTP and 32.28 with it. Trial 2 decoded 33.41 and 41.01 tokens/s. CPU steal persisted at 2.32% and 1.11% in trial 2. The rates varied by prompt length and trial, so this single retry cannot establish a stable speedup.
+
 At eight streams the stock server ran both modes again with 11 CPU expert layers. Total throughput rose from 77.17 to 132.64 tokens/s. [Guest CPU steal](../data/draft/http-native/rtx5090/placement.csv) fell from 2.81% to 0.21% of CPU time. The four-stream comparison also uses 11 layers for both stock and LocalAI. Stock throughput fell from 45.69 to 39.33 tokens/s as guest CPU steal fell from 2.43% to 0.81%. The [first stock four-stream trial](../data/draft/http-native/rtx5090/supplemental/summary.csv) with nine CPU expert layers remains separate. It measured 44.44 and 82.89 tokens/s, with [guest CPU steal](../data/draft/http-native/rtx5090/supplemental/placement.csv) of 2.71% and 0.98%.
 
 For LocalAI, both modes ran again with CPU expert placement in the first 11 layers at four and eight streams. The four-stream totals were 71.33 tokens/s without MTP and 97.19 with it. At eight streams the rates were 69.11 and 125.13. Guest CPU steal over the full server lifetime fell from 1.08% to 0.35% at four streams and from 1.88% to 0.21% at eight. These changes limit what the comparison can tell us about MTP alone.
@@ -144,16 +146,16 @@ All streams must read the full prompt, generate 128 tokens and pass the repetiti
 | Basalt · NVFP4 | 4,096 | 1 | MTP | 2/3 | excluded | excluded | excluded | excluded | 232 / 357 | 3/3 | 1 degenerate |
 | Basalt · NVFP4 | 16,384 | 1 | Off | 3/3 | 41,083.25 | 405.30 | 321.84 | 160.02 | — | — | — |
 | Basalt · NVFP4 | 16,384 | 1 | MTP | 3/3 | 40,305.04 | 413.17 | 475.73 | 188.68 | 216 / 359 | 3/3 | — |
-| llama.cpp · Q8_0 | 512 | 1 | Off | 3/3 | 606.05 | 868.83 | 29.94 | 25.61 | — | — | — |
-| llama.cpp · Q8_0 | 512 | 1 | MTP | 3/3 | 779.60 | 686.12 | 32.28 | 28.17 | 259 / 359 | 1/3 | — |
+| llama.cpp · Q8_0 | 512 | 1 | Off | 3/3 | 591.76 | 886.54 | 33.41 | 27.23 | — | — | — |
+| llama.cpp · Q8_0 | 512 | 1 | MTP | 3/3 | 560.62 | 942.26 | 41.01 | 31.69 | 259 / 359 | 1/3 | — |
 | llama.cpp · Q8_0 | 512 | 4 | Off | 3/3 | 444.26 | 1,239.15 | 12.79 | 45.69 | — | — | — |
 | llama.cpp · Q8_0 | 512 | 4 | MTP | 3/3 | 447.49 | 1,255.27 | 10.97 | 39.33 | 1,009 / 1,523 | 2/12 | — |
 | llama.cpp · Q8_0 | 512 | 8 | Off | 3/3 | 348.91 | 1,735.61 | 10.81 | 77.17 | — | — | — |
 | llama.cpp · Q8_0 | 512 | 8 | MTP | 3/3 | 341.32 | 1,797.19 | 21.97 | 132.64 | 2,042 / 2,980 | 5/24 | — |
-| llama.cpp · Q8_0 | 4,096 | 1 | Off | 3/3 | 1,063.44 | 3,904.64 | 24.03 | 13.93 | — | — | — |
-| llama.cpp · Q8_0 | 4,096 | 1 | MTP | 3/3 | 1,134.05 | 3,661.09 | 43.81 | 18.94 | 231 / 447 | 0/3 | — |
-| llama.cpp · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,879.48 | 8,873.08 | 34.71 | 9.88 | — | — | — |
-| llama.cpp · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,816.89 | 9,185.69 | 56.69 | 10.53 | 234 / 434 | 0/3 | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | Off | 3/3 | 868.98 | 4,759.13 | 25.78 | 13.21 | — | — | — |
+| llama.cpp · Q8_0 | 4,096 | 1 | MTP | 3/3 | 874.44 | 4,744.17 | 34.37 | 17.56 | 231 / 447 | 0/3 | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | Off | 3/3 | 1,940.62 | 8,583.12 | 29.40 | 9.99 | — | — | — |
+| llama.cpp · Q8_0 | 16,384 | 1 | MTP | 3/3 | 1,843.89 | 9,042.34 | 50.53 | 10.72 | 234 / 434 | 0/3 | — |
 | LocalAI · Q8_0 | 512 | 1 | Off | 3/3 | 641.63 | 821.43 | 74.96 | 49.34 | — | — | — |
 | LocalAI · Q8_0 | 512 | 1 | MTP | 3/3 | 754.45 | 705.92 | 100.50 | 65.13 | 259 / 359 | 1/3 | — |
 | LocalAI · Q8_0 | 512 | 4 | Off | 3/3 | 631.18 | 913.54 | 20.37 | 71.33 | — | — | — |
