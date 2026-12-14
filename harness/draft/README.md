@@ -10,7 +10,7 @@ Set H to this repository's harness directory and P to the generated benchmark pr
 
 ```sh
 set -euo pipefail
-cp "$H"/draft/* .
+cp "$H"/draft/{*.sh,export.py,runner.diff} .
 cp "$H"/extended/rtx5090/mmvq/guard.py .
 cp "$H"/extended/rtx5090/bench.py runner.py
 patch -p1 <runner.diff

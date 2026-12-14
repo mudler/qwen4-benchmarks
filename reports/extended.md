@@ -1,11 +1,12 @@
 # Qwen4-35B-A3B serving measurements
 
-[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting) · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting) · [**35-cell paged serving**](paged.md) · [**Where Basalt gained time**](basalt.md) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
+[**RTX 5090**](#rtx-5090) · [**GB10**](#gb10) · [**Thor**](#thor) · [**Drafting across engines**](drafting.md) · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting) · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting) · [**35-cell paged serving**](paged.md) · [**Where Basalt gained time**](basalt.md) · [**CUDA patch decisions**](#cuda-patch-decisions) · [Comparison limits](#limits-on-comparisons) · [Technical appendix](#technical-appendix)
 
 **Single-stream decode** appears in bold. It measures tokens/s after the first token.
 The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.
 
-The tables with four and eight streams show runs without drafting. Each stream requests 128 output tokens.
+Each stream requests 128 output tokens. The drafting tables pair MTP with an off control.
+Original Basalt results were measured with drafting disabled.
 The tables show medians across three bursts after warmup.
 Context shows the configured limit in tokens. Stock llama.cpp and LocalAI share one pool across slots.
 Ollama and Basalt set the limit per slot. Strata and PolyStrata report a maximum without specifying how streams share it.
@@ -168,6 +169,19 @@ Where available, the Basalt row repeats the separate native pack from the first 
 [GB10 NVFP4-GGUF · 512-token chart](../charts/extended/gb10-nvfp4-gguf-overview.svg)
 
 ## Thor
+
+### Thor drafting at one, four and eight streams
+
+Each request uses 512 prompt tokens, a 128-token output limit and a 32,768-token context setting.
+One stream shows decode tokens/s. Four and eight show total output tokens/s including prefill.
+MTP uses multi-token prediction. Basalt does not support Thor.
+
+| Engine · weights | 1 off | 1 MTP | 4 off | 4 MTP | 8 off | 8 MTP |
+|---|---:|---:|---:|---:|---:|---:|
+| llama.cpp · APEX | 49.39 | 70.92 | 80.60 | 96.52 | 94.20 | 96.16 |
+| PolyStrata · APEX | 53.03 | 74.60 | 84.36 | 95.46 | 104.39 | 102.04 |
+
+[Draft counts, text matches, long prompts and exclusions](drafting.md#thor)
 
 Strata reads its embedding table from disk. The Basalt release does not support Thor.
 

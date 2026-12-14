@@ -3,6 +3,7 @@ import csv
 from statistics import median
 
 from findings import APEX, slug
+from drafting import compact
 
 DEVICES = {"rtx5090": "RTX 5090", "gb10": "GB10", "thor": "Thor"}
 INTERFACES = {"stock": "completions", "localai": "completions", "ollama": "generate",
@@ -142,11 +143,13 @@ def rtx_drafting(samples, prefix):
                     f"[Measurements]({prefix}data/draft/summary.csv)", ""]
 
 
-def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=None, rtx_path=None):
+def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=None, rtx_path=None, paired=()):
+    comparison = report.replace("extended.md", "drafting.md") or "drafting.md"
     has_rtx = rtx_path is not None and rtx_path.is_file()
     has_draft = draft_path is not None and draft_path.is_file()
     lines = [" · ".join(f"[**{device}**](#{device.lower().replace(' ', '-')})"
                         for device in DEVICES.values())
+             + (f" · [**Drafting across engines**]({comparison})" if paired else "")
              + (" · [**RTX 5090 drafting**](#rtx-5090-single-stream-decode-with-and-without-drafting)" if has_rtx else "")
              + (" · [**GB10 drafting**](#gb10-single-stream-decode-with-and-without-drafting)" if has_draft else "")
              + (f" · [**35-cell paged serving**]({report.replace('extended.md', 'paged.md') or 'paged.md'})" if paged else "")
@@ -156,7 +159,8 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=N
              + f" · [Technical appendix]({report}#technical-appendix)", "",
              "**Single-stream decode** appears in bold. It measures tokens/s after the first token.",
              "The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.", "",
-             "The tables with four and eight streams show runs without drafting. Each stream requests 128 output tokens.",
+             "Each stream requests 128 output tokens. The drafting tables pair MTP with an off control.",
+             "Original Basalt results were measured with drafting disabled.",
              "The tables show medians across three bursts after warmup.",
              "Context shows the configured limit in tokens. Stock llama.cpp and LocalAI share one pool across slots.",
              "Ollama and Basalt set the limit per slot. Strata and PolyStrata report a maximum without specifying how streams share it.", "",
@@ -170,6 +174,7 @@ def overview(groups, name, fmt, report="", invalid=(), paged=False, draft_path=N
              f"[Routed expert precision and embedding formats]({report.replace('extended.md', 'quantization.md') or 'quantization.md'})", ""]
     for device, title in DEVICES.items():
         lines += [f"## {title}", ""]
+        lines += compact(paired, device, comparison)
         if device == "rtx5090" and has_rtx:
             with rtx_path.open(newline="") as src:
                 lines += rtx_drafting(csv.DictReader(src), "" if report else "../")
