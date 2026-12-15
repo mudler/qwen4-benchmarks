@@ -163,9 +163,9 @@ def readme(rows, lead, order, takeaway):
             tables.append(f'<details><summary>{title}</summary>\n\n{table}\n\n</details>')
         else:
             tables.append(f'### {title}\n\n{table}')
-    return f"""# Qwen4-35B-A3B serving benchmarks
+    return f"""# How fast do inference engines serve Qwen4?
 
-Serving speed and capacity of Qwen4-35B-A3B on LocalAI and other engines, measured on NVIDIA GB10, Thor and RTX 5090. The full report is [reports/release.md](reports/release.md). The website is in [docs/](docs/).
+Serving speed and capacity of Qwen4-35B-A3B on several inference engines, LocalAI among them, measured on NVIDIA GB10, Thor and RTX 5090. The full report is [reports/release.md](reports/release.md). The website is in [docs/](docs/).
 
 **Contents:** every folder and file, with its status, is listed in [docs/CONTENTS.md](docs/CONTENTS.md).
 
@@ -209,8 +209,14 @@ Earlier LocalAI builds, engine controls, and individual experiments use separate
 """
 
 
+HOME_TITLE = 'How fast do inference engines serve Qwen4?'
+DESCRIPTION = ('Speed of several inference engines on Qwen4-35B-A3B: prompt reading, generating, parallel streams '
+               'and first-token time. LocalAI is one of the engines compared.')
+
+
 def page(title, contents, home=False):
-    heading = 'Qwen4 benchmarks' if home else escape(title) + ' · Qwen4 benchmarks'
+    heading = HOME_TITLE if home else escape(title) + ' · Qwen4 benchmarks'
+    summary = DESCRIPTION if home else f'{escape(title)}. Qwen4-35B-A3B serving benchmarks of several inference engines, LocalAI among them.'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -218,6 +224,10 @@ def page(title, contents, home=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{heading}</title>
+<meta name="description" content="{summary}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{heading}">
+<meta property="og:description" content="{summary}">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -230,7 +240,7 @@ def page(title, contents, home=False):
 <main id="main">
 {contents}
 </main>
-<footer><a href="index.html">Qwen4-35B-A3B</a><a href="{REPO}/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="index.html#weights">What do APEX and NVFP4 mean?</a><a href="{REPO}/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
 <script src="site.js"></script>
 </body>
 </html>
@@ -363,7 +373,7 @@ def index(rows, data, order):
               f'<a href="https://github.com/ggml-org/llama.cpp/commit/{data["master_pin"]}">{parts["pin"]}</a>.</p>'
               f'<p>{current.VERSIONS} Raw data and scripts live in the <a href="{REPO}">repository</a>.</p></section>')
     contents += footer
-    return page('Qwen4 benchmarks', contents, home=True)
+    return page(HOME_TITLE, contents, home=True)
 
 
 def paged_page():

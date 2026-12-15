@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Qwen4 benchmarks</title>
+<title>How fast do inference engines serve Qwen4?</title>
+<meta name="description" content="Speed of several inference engines on Qwen4-35B-A3B: prompt reading, generating, parallel streams and first-token time. LocalAI is one of the engines compared.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How fast do inference engines serve Qwen4?">
+<meta property="og:description" content="Speed of several inference engines on Qwen4-35B-A3B: prompt reading, generating, parallel streams and first-token time. LocalAI is one of the engines compared.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -17,8 +21,8 @@
 <main id="main">
 <section class="hero">
   <p class="kicker">Qwen4-35B-A3B · measured December 2026</p>
-  <h1>How fast does LocalAI serve Qwen4?</h1>
-  <p class="message">Prompt reading, generating, parallel streams and first-token time, on four GPUs, next to llama.cpp, Ollama, Basalt, Strata and PolyStrata. Newest numbers only.</p>
+  <h1>How fast do inference engines serve Qwen4?</h1>
+  <p class="message">LocalAI is one of the engines compared here, next to llama.cpp, Ollama, Basalt, Strata and PolyStrata. We measure prompt reading, generating, parallel streams and first-token time, on four GPUs. Newest numbers only. Model names such as APEX and NVFP4 are explained <a href="#weights">below</a>.</p>
   <div class="selector" hidden>
     <span class="selabel" id="sel-label">Card</span>
     <div class="devices" role="group" aria-labelledby="sel-label"><button type="button" value="gb10" aria-pressed="true">GB10</button><button type="button" value="rtx5090" aria-pressed="false">RTX 5090<span class="dot" title="Current build pending"></span></button><button type="button" value="pro6000" aria-pressed="false">RTX PRO 6000</button><button type="button" value="thor" aria-pressed="false">Thor</button></div>
@@ -36,6 +40,71 @@
     <li><strong>Weights differ in two places.</strong> Basalt runs its own NVFP4 quant and Strata runs balanced weights. Every other engine runs the same APEX GGUF. Read those two rows as whole-system results, not as an engine-only comparison.</li>
     <li><strong>Pending</strong> means no verified measurement of the current build on that card yet. We do not fill the gap with older builds.</li>
   </ul>
+</section>
+<section id="weights" class="prose">
+  <h2>What do APEX and NVFP4 mean?</h2>
+  <div class="note" role="note">
+    <p><strong>In short.</strong> A weight file is a list of numbers. <strong>Quantization</strong> stores each number with fewer bits. The file is smaller and the GPU reads less memory for each token, so decoding is faster. The price is some loss of accuracy. The engines here do not all run the same weights, so read a speed difference as weight format plus runtime. <a href="basalt.html">See the Basalt comparison</a>.</p>
+  </div>
+  <h3>Bits per weight</h3>
+  <p><strong>Bits per weight (BPW)</strong> is the average number of bits that store one weight. A smaller BPW gives a smaller file and less memory traffic per token. Decode speed is limited by memory reads, so a smaller BPW usually decodes faster. A smaller BPW also tends to lower quality. How much it lowers quality depends on which tensors lose bits.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Bits per weight of storage formats"><table>
+    <thead><tr><th scope="col">Format</th><th scope="col">Layout</th><th scope="col" class="num">BPW</th><th scope="col">Figure</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">BF16</th><td>16-bit float</td><td class="num">16</td><td>Exact</td></tr>
+    <tr><th scope="row">Q8_0</th><td>32 weights, 34 bytes</td><td class="num">8.5</td><td>Exact</td></tr>
+    <tr><th scope="row">Q6_K</th><td>256 weights, 210 bytes</td><td class="num">6.56</td><td>Exact</td></tr>
+    <tr><th scope="row">Q5_K</th><td>256 weights, 176 bytes</td><td class="num">5.5</td><td>Exact</td></tr>
+    <tr><th scope="row">IQ4_NL</th><td>32 weights, 18 bytes</td><td class="num">4.5</td><td>Exact</td></tr>
+    <tr><th scope="row">NVFP4</th><td>64 weights, 36 bytes: 4-bit values plus one 8-bit scale per 16 weights</td><td class="num">4.5</td><td>Exact</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Each layout comes from the block structures in <a href="https://github.com/ggml-org/llama.cpp/blob/d6affb538d63b02a8d7166b8a0ff3a1add18d522/ggml/src/ggml-common.h">ggml-common.h</a> (llama.cpp d6affb53). BPW is bytes per block times 8, divided by weights per block.</p>
+  <p>The weight files of these tests hold 56.38 billion weights. Of these, 20.48 billion are the per-layer embedding table, which the engines read by lookup. The rest is the model that runs for each token. The table gives the average over the whole file.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Bits per weight of the files in these tests"><table>
+    <thead><tr><th scope="col">File</th><th scope="col">Used by</th><th scope="col" class="num">Size (bytes)</th><th scope="col" class="num">BPW</th><th scope="col">Figure</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">APEX I-Balanced v2 (GGUF)</th><td>LocalAI, llama.cpp, Ollama, PolyStrata</td><td class="num">38,006,269,984</td><td class="num">5.39</td><td>Exact</td></tr>
+    <tr><th scope="row">Mixed NVFP4 and Q5_K (GGUF)</th><td>RTX 5090 expert tests and the NVFP4 kernel tests</td><td class="num">33,913,089,888</td><td class="num">4.81</td><td>Rounded</td></tr>
+    <tr><th scope="row">Basalt NVFP4 pack</th><td>Basalt</td><td class="num">34,384,266,513</td><td class="num">4.88</td><td>Rounded</td></tr>
+    <tr><th scope="row">Strata Balanced pack and Q8_0 table</th><td>Strata</td><td class="num">44,396,623,728</td><td class="num">6.30</td><td>Rounded, both files</td></tr>
+    <tr><th scope="row">Q8_0 (GGUF, two shards)</th><td>Q8_0 drafting tests</td><td class="num">59,993,231,392</td><td class="num">8.51</td><td>Exact</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">BPW is size in bytes times 8, divided by 56,376,690,560 weights. <strong>Exact</strong> means the size is a file size and the weight count is read from that file. <strong>Rounded</strong> means the weight count is taken from the APEX header, or two files are added. The count comes from the tensor shapes in the header of the APEX file; the other APEX-family files have the same model layout. File sizes come from the Hugging Face file listings and the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/preflight.json">preflight records</a>. A file also holds a small amount of metadata, so the figure is slightly high. The script is <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/bpw.py">harness/extended/bpw.py</a>.</p>
+  <h3>NVFP4</h3>
+  <p><strong>NVFP4</strong> is a 4-bit floating-point format. Each value has 4 bits. Every group of 16 values shares one 8-bit scale. NVIDIA Blackwell GPUs run this format in hardware, so a kernel that uses that path can be faster than one that unpacks the values first. Quality depends on how the scales are chosen, and on which tensors use the format.</p>
+  <h3>APEX</h3>
+  <p><strong>APEX</strong> is our mixed-precision recipe. It does not use one format for the whole model. Each tensor group and layer gets its own precision, and an importance matrix decides which tensors are sensitive. A sensitive tensor keeps more bits. A tolerant tensor gets fewer. These tests use one tier, <strong>I-Balanced v2</strong>. Its file holds the following.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Contents of the APEX file"><table>
+    <thead><tr><th scope="col">Tensor group</th><th scope="col">Format</th><th scope="col" class="num">Weights</th><th scope="col" class="num">BPW</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Routed experts, 31 layers</th><td>Q5_K</td><td class="num">24,964,497,408</td><td class="num">5.5</td></tr>
+    <tr><th scope="row">Routed experts, 9 layers</th><td>Q6_K</td><td class="num">7,247,757,312</td><td class="num">6.56</td></tr>
+    <tr><th scope="row">Per-layer embedding table</th><td>IQ4_NL</td><td class="num">20,480,458,752</td><td class="num">4.5</td></tr>
+    <tr><th scope="row">Token embedding</th><td>Q5_K</td><td class="num">508,559,360</td><td class="num">5.5</td></tr>
+    <tr><th scope="row">Attention, state-space, output and per-layer projections</th><td>Q6_K</td><td class="num">1,812,725,760</td><td class="num">6.56</td></tr>
+    <tr><th scope="row">Shared experts, mixing tensors and the extra prediction layer</th><td>Q8_0</td><td class="num">1,324,941,312</td><td class="num">8.5</td></tr>
+    <tr><th scope="row">Norms, routers and small tensors</th><td>F32, BF16, F16</td><td class="num">37,750,656</td><td class="num">32 and 16</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The counts come from the tensor shapes in the file header. The first two rows are the routed experts of the 40 base layers. The Q8_0 row also holds the routed experts of the one extra prediction layer (805,306,368 weights).</p>
+  <h3>Quality</h3>
+  <p>This repository measures quality in one place only: a 4,092-token passage scored on RTX 5090 and GB10. It gives perplexity, KL divergence from a reference file, and how often the top token matches the reference. A lower perplexity and a lower KL divergence are better. KL divergence here is measured against the mixed NVFP4 and Q5_K file, not against a higher-precision model. It shows how far two files drift apart. It does not show absolute quality.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Bits per weight and quality"><table>
+    <thead><tr><th scope="col">File</th><th scope="col" class="num">BPW</th><th scope="col" class="num">Perplexity</th><th scope="col" class="num">Mean KL</th><th scope="col" class="num">Top token agrees</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Mixed NVFP4 and Q5_K (reference)</th><td class="num">4.81</td><td class="num">2.95 / 2.97</td><td class="num">0</td><td class="num">100%</td></tr>
+    <tr><th scope="row">Mixed, routed down projections converted to NVFP4</th><td class="num">Not measured</td><td class="num">3.05 / 3.00</td><td class="num">0.147 / 0.143</td><td class="num">87.9% / 88.8%</td></tr>
+    <tr><th scope="row">APEX I-Balanced v2</th><td class="num">5.39</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td></tr>
+    <tr><th scope="row">Basalt NVFP4 pack</th><td class="num">4.88</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td></tr>
+    <tr><th scope="row">Strata Balanced</th><td class="num">6.30</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td></tr>
+    <tr><th scope="row">Q8_0</th><td class="num">8.51</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td><td class="num">Not measured yet</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Two values in a cell: GB10 / RTX 5090. A single value is the same on both. Source: <a href="experts.html#output-checks">output checks</a>. The speed tests also flag simple output loops, but a clean result does not prove the text is correct. We have not measured code or prose quality for any file.</p>
+  <h3>One caveat</h3>
+  <p>The engines here do not all use the same weights. Basalt uses its own NVFP4 pack. Some LocalAI tests run mixed NVFP4 and Q5_K GGUFs. Strata uses its own balanced pack. A speed difference between two engines therefore mixes the weight format and the runtime. <a href="basalt.html">Read the Basalt comparison</a> and the <a href="quantization.html">weight formats report</a> for what each file holds.</p>
 </section>
 <section id="method" class="prose">
   <h2>Methodology</h2>
@@ -75,7 +144,7 @@
 </section>
 <section class="prose pins" id="pins"><h2>Builds and date</h2><p>Release comparison measured 2026-12-15 · LocalAI <a href="https://github.com/mudler/LocalAI/commit/16714e5e468e4a9b4dcd6c42c61d0067e1afc57b">16714e5e</a> against v5.2.0 (238b1cbd) · llama.cpp <a href="https://github.com/ggml-org/llama.cpp/commit/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb">467be7e2</a>.</p><p>Other builds · llama.cpp d6affb53, Ollama v0.40.21, PolyStrata v0.2.20-poly.14, Strata v0.2.29, and Basalt v0.7.3. Basalt does not support Thor. Raw data and scripts live in the <a href="https://github.com/mudler/qwen4-benchmarks">repository</a>.</p></section>
 </main>
-<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="index.html#weights">What do APEX and NVFP4 mean?</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
 <script src="site.js"></script>
 </body>
 </html>
