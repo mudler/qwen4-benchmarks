@@ -6,6 +6,8 @@ The [GB10 holdout](gb10-holdout.md) tested patch 0114 on integrated graphics. Th
 
 The original device check rejects this card. The [candidate change](../harness/rtx5090-direct/selector.diff) also accepts one discrete SM120 device with 170 streaming multiprocessors when `GGML_CUDA_ENABLE_UNIFIED_MEMORY` is unset. It keeps the original graph, weight, tile and memory checks. Within each revision the builds have identical `llama-server` and `libllama` hashes and distinct CUDA library hashes. The client verified which CUDA library each server loaded.
 
+[LocalAI 6a66a5ae](https://github.com/mudler/LocalAI/commit/6a66a5ae0a7d87079bb09bfd2f094a1677af4aa5) later shipped the same device check tested here on 6b8409fc and 37950c8d.
+
 ## Single-stream results
 
 | LocalAI | Prompt tokens | Prefill, original → candidate in tokens/s | Paired prefill change | Faster prefill | First-token time change | Decode change | Total rate change |
