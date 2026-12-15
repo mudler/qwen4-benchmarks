@@ -1,0 +1,11 @@
+--- client.py
++++ client.py
+@@ -118,5 +118,7 @@
+     str(args.port),
+ ]
+-env = {}
++env = {k:v for k,v in os.environ.items() if k in ["LLAMA_LOCALAI_SSM_CONV_PREFILL","PROBE_PACK","PROBE_ROWS","PROBE_GATE","PROBE_DOWN","LLAMA_ARG_BACKEND_SAMPLING","GGML_CUDA_DISABLE_GRAPHS"]}
++if os.getenv("TRACE_COST"):
++    env.update(LD_PRELOAD=os.getenv("PROFILE_LIB", "./cost.so"), Q4_COST=os.environ["TRACE_COST"])
+ if args.pilot == "none":
+     cmd += ["-lm", "none", "-lv", "4"]

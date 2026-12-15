@@ -4,6 +4,8 @@
 
 [**December 14 CUDA tests**](reports/cuda-dec14.md) compare Qwen4 prompt processing, greedy decoding, automatic Q8_0 placement and short bursts with drafting. These separate tests include the A100 and report load time and output differences.
 
+[**GB10 direct packing experiment**](reports/gb10-direct.md) measures a prototype on mixed NVFP4 weights. It reduced time to first token at 4K and 16K. Decode slowed slightly.
+
 **Single-stream decode** appears in bold. It measures tokens/s after the first token.
 The 512, 4,096 and 16,384 columns give prompt lengths in tokens. Prefill uses tokens/s. TTFT measures time to first token in milliseconds.
 
