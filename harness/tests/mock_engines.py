@@ -12,6 +12,7 @@ import http.server
 import json
 import os
 import re
+import signal
 import socketserver
 import sys
 import threading
@@ -254,5 +255,7 @@ def flush_batch(batch):
 
 
 if __name__ == '__main__':
+    # Undo the ignored SIGINT inherited from the background shell job.
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
     kind = sys.argv[1]
     {'stock': run_stock, 'localai': run_localai, 'ollama': run_ollama, 'strata': run_strata}[kind](sys.argv[2:])

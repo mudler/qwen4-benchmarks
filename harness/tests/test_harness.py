@@ -296,11 +296,16 @@ class E2ETests(unittest.TestCase):
         ch = e.d / 'charts'
         e.run([sys.executable, str(ROOT / 'charts.py'), '--data', str(agg), '--out', str(ch)])
         names = {p.name for p in ch.glob('*.svg')}
-        for n in ('throughput-4k.svg', 'ttft-4k.svg', 'prefill-4k.svg', 'speedup-4k.svg', 'memory-vs-context.svg'):
+        for n in ('throughput-4k.svg', 'decode-4k.svg', 'ttft-4k.svg', 'prefill-4k.svg',
+                  'capacity-4k.svg', 'memory-vs-context.svg'):
             self.assertIn(n, names)
         svg = (ch / 'throughput-4k.svg').read_text()
-        self.assertIn('hollow = not comparable', svg)
-        self.assertIn('stock (A)', svg)
+        self.assertIn('UNMATCHED SETTINGS', svg)
+        self.assertIn('stock llama.cpp, MTP drafting', svg)
+        self.assertNotIn('Strata (native), MTP drafting', svg)
+        capacity = (ch / 'capacity-4k.svg').read_text()
+        self.assertIn('Capacity-only', capacity)
+        self.assertIn('Strata (native), MTP drafting', capacity)
         import xml.dom.minidom
         for p in ch.glob('*.svg'):
             xml.dom.minidom.parse(str(p))

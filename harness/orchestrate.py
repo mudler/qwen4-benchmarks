@@ -200,6 +200,9 @@ def descendants(pid):
 
 def wait_memory(min_gib=85, timeout=150):
     """Wait until MemAvailable is back above min_gib (a killed server frees its memory a few seconds later)."""
+    # The test engines load no weights. Small test hosts may never have 85 GiB free.
+    if os.environ.get('MOCK_ENGINES') == str(HERE / 'tests' / 'mock_engines.py'):
+        return True
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         if memsample.read_meminfo().get('MemAvailable', 0) / 1024 >= min_gib:
