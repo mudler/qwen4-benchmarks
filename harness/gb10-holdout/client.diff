@@ -1,0 +1,33 @@
+--- release.py
++++ release.py
+@@ -118,5 +118,7 @@
+     str(args.port),
+ ]
+-env = {}
++env = {k:v for k,v in os.environ.items() if k in ["LLAMA_LOCALAI_SSM_CONV_PREFILL","LLAMA_LOCALAI_DIRECT_PACK","PROBE_ROWS","PROBE_GATE","PROBE_DOWN","LLAMA_ARG_BACKEND_SAMPLING","GGML_CUDA_DISABLE_GRAPHS"]}
++if os.getenv("TRACE_COST"):
++    env.update(LD_PRELOAD=os.getenv("PROFILE_LIB", "./cost.so"), Q4_COST=os.environ["TRACE_COST"])
+ if args.pilot == "none":
+     cmd += ["-lm", "none", "-lv", "4"]
+@@ -345,4 +347,21 @@
+
+
++    if os.getenv("ORDERED"):
++        with (out / "ordered.jsonl").open("w") as log:
++            for temp in (0,0.65):
++                for pp in args.lengths:
++                    prompts = [json.loads(v)["prompt"] for v in Path(f"pp{pp}-p{args.slots}-r3.jsonl").read_text().splitlines()]
++                    payload=dict(prompt=prompts,n_predict=128,cache_prompt=False,seed=1,temperature=temp,ignore_eos=True,return_tokens=True,stream=False)
++                    req=urllib.request.Request(url+"/completion",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
++                    with urllib.request.urlopen(req,timeout=180) as conn: data=json.load(conn)
++                    data=data if isinstance(data,list) else [data]
++                    assert len(data)==len(prompts)
++                    for item in sorted(data,key=lambda d:d.get("index",0)):
++                        record={k:item.get(k) for k in ("index","id_slot","tokens","tokens_predicted","tokens_evaluated")}
++                        assert len(record["tokens"])==128
++                        record.update(pp=pp,temp=temp,sha=hashlib.sha256(item["content"].encode()).hexdigest())
++                        print(json.dumps(record),file=log,flush=True)
++                        print("ORDERED",name,temp,pp,record["sha"][:10],flush=True)
++
+ with (out / "gpu.csv").open("w") as log, (out / "server.log").open("w") as srv:
+     watcher = subprocess.Popen(

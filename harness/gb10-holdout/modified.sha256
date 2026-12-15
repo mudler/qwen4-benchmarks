@@ -1,0 +1,6 @@
+c35fe03555890f6c1f4269e60cb929032685ffb6ce0348b374fce868933b2721  ./ggml/src/ggml-cuda/fusion.cu
+121761763209bb930342f8532c2253c39493dbf8b03d4792c91cfc95b2011d5a  ./ggml/src/ggml-cuda/localai-direct-pack.cuh
+589f48af1b0e46ae486ac108e3f3f8d4aa896b4093388247c0091c8641a360b6  ./ggml/src/ggml-cuda/localai-patch-report.cu
+414d69f6cf7c8565fc4464cc5ec12d6a56af4094424b2fcd545503f8512056c9  ./ggml/src/ggml-cuda/mmq.cu
+31cfc6c218cc6eb18552ca7505545a12a4ce21c19b8ca9297ba7a2e55740741d  ./ggml/src/ggml-cuda/mmq.cuh
+04aaf70efbaaf7950a3aa640c97c3ce7badcfe97d6a35cc4ebc70830962d1b16  ./tests/test-backend-ops.cpp
