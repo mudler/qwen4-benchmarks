@@ -14,7 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from charts import CAPS  # noqa: E402
+from charts import CAPS, REMEASURE_TEXT, under_remeasurement, unfinished_long_cells  # noqa: E402
 
 ENGINES = [('stock', 'stock llama.cpp'), ('localai', 'LocalAI'), ('ollama', 'Ollama'), ('strata', 'Strata (native)')]
 RUNS = [('off', 'no drafting'), ('A', 'MTP'), ('B', 'DFlash2')]
@@ -82,6 +82,8 @@ def cell_text(r, metric, sus, bc):
     st = r['status']
     if st != 'ok':
         return {'not supported': 'n/s', 'failed to start': 'failed', 'missing': 'pending', 'invalid': 'invalid'}.get(st, st)
+    if under_remeasurement(r, METRIC_NAME.get(metric)):
+        return REMEASURE_TEXT
     v = metric(r)
     if v in (None, ''):
         return 'no data'
@@ -131,7 +133,9 @@ M = dict(
     accept=lambda r: num(r['accept_rate_med'], 3),
 )
 
-FOOT = ('Key: `-` cell not planned for this run, `n/s` not supported in this run (reason in the table below), `invalid` the plan marks the cell invalid for this engine, `failed` server did not start, `pending` not yet run, '
+METRIC_NAME = {fn: name for name, fn in M.items()}
+
+FOOT = ('Key: `-` cell not planned for this run, `n/s` not supported in this run (reason in the table below), `invalid` the plan marks the cell invalid for this engine, `failed` server did not start, `pending` not yet run, `under re-measurement` an earlier figure that current master does not reproduce, '
         '`no data` the metric is not available for this cell. † suspect cell, see [known issues](known-issues.md); the value is shown, not charted. '
         '‡ some requests stopped before the output cap (token count by re-tokenizing the text); the work was not equal.')
 
@@ -231,7 +235,8 @@ def render_context(ctx, cells, reps, ex, servers, sus, bc, st):
         else:
             L += ['No short-request charts were produced. This snapshot has no completed short-request measurements.', '']
     # long
-    cols = [c for c in sorted({r['cell'] for r in rc if r['family'] in ('long', 'longctx')}, key=lambda c: (f(next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), 0)) or 0))]
+    unfinished = {cell for c, cell in unfinished_long_cells(rc)}
+    cols = [c for c in sorted({r['cell'] for r in rc if r['family'] in ('long', 'longctx') and r['cell'] not in unfinished}, key=lambda c: (f(next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), 0)) or 0))]
     if cols:
         plen = {c: next((r['prompt_tokens'] for r in rc if r['cell'] == c and f(r['prompt_tokens'])), '') for c in cols}
         L += ['## One long request alone (prefill and decode)', '',

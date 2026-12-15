@@ -180,6 +180,24 @@ def load(path):
         return list(csv.DictReader(fh))
 
 
+# Cells that stay out of every public table and chart. LocalAI at 200K and 400K tokens was measured once, on a build far
+# behind master, and current master does not reproduce it. Its first-token time and the figures derived from it are
+# under re-measurement. The raw files keep the measurements.
+REMEASURE_CELLS = ('longctx-200k', 'longctx-400k')
+REMEASURE_METRICS = ('ttft', 'prefill', 'e2e')
+REMEASURE_TEXT = 'under re-measurement'
+
+
+def under_remeasurement(row, metric):
+    return row['engine'] == 'localai' and row['cell'] in REMEASURE_CELLS and metric in REMEASURE_METRICS
+
+
+def unfinished_long_cells(cells):
+    """(ctx, cell) of 512K and 1M long-prompt cells that at least one engine and run did not finish."""
+    return {(r['ctx'], r['cell']) for r in cells
+            if r['family'] == 'longctx' and r['status'] == 'missing' and int(r['ctx']) >= 524288}
+
+
 def kctx(ctx):
     n = int(ctx) // 1024
     return f'{n // 1024}m' if n >= 1024 else f'{n}k'
@@ -229,9 +247,11 @@ def make_all(data, out, banner=BANNER):
         ch = Chart('Wait for the first word (lower is better)', f'Short requests. Server limit {k} tokens per request.', 'users asking at the same time (streams)', 'seconds to first token, lower is better', banner)
         add_series(ch, rc, ('stock', 'localai'), STREAMS, 'ttft_p50_ms_med', bad, fn=lambda v: v / 1000.0)
         specs.append(('ttft', ch, excl))
-        lengths = {r['cell']: f(r['prompt_tokens']) for r in rc if r['family'] in ('long', 'longctx') and f(r['prompt_tokens'])}
+        hidden = {(r['engine'], r['run'], r['ctx'], r['cell']) for r in rc if under_remeasurement(r, 'prefill')}
+        skip = {cell for c, cell in unfinished_long_cells(rc) if c == str(ctx)}
+        lengths = {r['cell']: f(r['prompt_tokens']) for r in rc if r['family'] in ('long', 'longctx') and f(r['prompt_tokens']) and r['cell'] not in skip}
         ch = Chart('How fast a long prompt is read (higher is better)', f'One request alone, no drafting. Server limit {k} tokens per request.', 'prompt length (tokens, log scale)', 'prompt tokens per second, higher is better', banner, xlog=True)
-        add_series(ch, rc, SPEED_ENGINES, lengths, 'prefill_tok_s_server_med', bad, runs=('off',))
+        add_series(ch, rc, SPEED_ENGINES, lengths, 'prefill_tok_s_server_med', bad | hidden, runs=('off',))
         specs.append(('prefill', ch, 'Speed as reported by the server. Not drawn: native-interface Strata and cells listed in known issues.'))
         for name, ch, note in specs:
             ch.notes = [note]

@@ -38,6 +38,40 @@ class LandingTest(unittest.TestCase):
         for name in ('256k', '512k'):
             self.assertIn('under re-measurement', self.outputs[f'docs/{name}.html'])
 
+    def table_rows(self, text, title):
+        """Rows of the first table that follows a heading, as lists of cells."""
+        block = text.split(title, 1)[1].split('\n###', 1)[0]
+        rows = [line for line in block.splitlines() if line.startswith('| ')]
+        return [[c.strip() for c in row.strip('|').split('|')] for row in rows]
+
+    def test_localai_first_token_cells_stay_hidden_in_every_report(self):
+        for name, cell in (('256k', 'longctx-200k'), ('512k', 'longctx-400k')):
+            text = (ROOT / f'reports/{name}.md').read_text()
+            for title in ('### Median time to first token (ms)', '### Server-reported prefill speed',
+                          '### End-to-end output tokens per second (wall time includes the whole prefill)'):
+                section = text.split('## One long request alone', 1)[1]
+                rows = self.table_rows(section, title)
+                column = rows[0].index(cell) if cell in rows[0] else None
+                if column is None:
+                    continue
+                for row in rows[2:]:
+                    if row[0].startswith('LocalAI'):
+                        self.assertEqual(row[column], 'under re-measurement', (name, title, row))
+            self.assertIn('under re-measurement', text)
+        for old in ('222426', '704357', '899.98', '568.23'):
+            for path in list((ROOT / 'reports').glob('*.md')) + [ROOT / 'README.md']:
+                self.assertNotIn(old, path.read_text(), path)
+            for page, html in self.outputs.items():
+                self.assertNotIn(old, html, page)
+
+    def test_unfinished_long_contexts_are_not_shown(self):
+        for name, cell in (('512k', 'longctx-400k'), ('1m', 'longctx-900k')):
+            text = (ROOT / f'reports/{name}.md').read_text()
+            self.assertNotIn(f'| {cell} |', text)
+            self.assertNotIn(f'= {cell}', text)
+            self.assertNotIn(f'{cell} =', text)
+            self.assertNotIn(f'<th style="text-align: right;">{cell}</th>', self.outputs[f'docs/{name}.html'])
+
     def test_pending_cards_never_borrow_other_builds(self):
         panel = re.search(r'id="panel-gb10".*?</section>', self.page, re.S).group()
         self.assertIn('Pending', panel)

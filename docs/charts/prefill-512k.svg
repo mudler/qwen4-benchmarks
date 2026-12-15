@@ -18,20 +18,16 @@
 <text x="56" y="108.0" text-anchor="end" font-size="12">3000</text>
 <line x1="62" x2="62" y1="104" y2="374" stroke="#333"/>
 <line x1="62" x2="618" y1="374" y2="374" stroke="#333"/>
-<line x1="75.3" x2="75.3" y1="374" y2="378" stroke="#333"/>
-<text x="75.3" y="392" text-anchor="middle" font-size="12">4096</text>
-<line x1="395.7" x2="395.7" y1="374" y2="378" stroke="#333"/>
-<text x="395.7" y="392" text-anchor="middle" font-size="12">65536</text>
-<line x1="604.7" x2="604.7" y1="374" y2="378" stroke="#333"/>
-<text x="604.7" y="392" text-anchor="middle" font-size="12">400000</text>
-<polyline points="75.3,147.4 395.7,162.6 604.7,243.5" fill="none" stroke="#1f77b4" stroke-width="2.5" />
-<circle cx="75.3" cy="147.4" r="4.5" fill="#1f77b4"/>
-<circle cx="395.7" cy="162.6" r="4.5" fill="#1f77b4"/>
-<circle cx="604.7" cy="243.5" r="4.5" fill="#1f77b4"/>
-<polyline points="75.3,147.5 395.7,163.0 604.7,244.2" fill="none" stroke="#d95f02" stroke-width="2.5" />
-<circle cx="75.3" cy="147.5" r="4.5" fill="#d95f02"/>
-<circle cx="395.7" cy="163.0" r="4.5" fill="#d95f02"/>
-<circle cx="604.7" cy="244.2" r="4.5" fill="#d95f02"/>
+<line x1="83.3" x2="83.3" y1="374" y2="378" stroke="#333"/>
+<text x="83.3" y="392" text-anchor="middle" font-size="12">4096</text>
+<line x1="596.7" x2="596.7" y1="374" y2="378" stroke="#333"/>
+<text x="596.7" y="392" text-anchor="middle" font-size="12">65536</text>
+<polyline points="83.3,147.4 596.7,162.6" fill="none" stroke="#1f77b4" stroke-width="2.5" />
+<circle cx="83.3" cy="147.4" r="4.5" fill="#1f77b4"/>
+<circle cx="596.7" cy="162.6" r="4.5" fill="#1f77b4"/>
+<polyline points="83.3,147.5 596.7,163.0" fill="none" stroke="#d95f02" stroke-width="2.5" />
+<circle cx="83.3" cy="147.5" r="4.5" fill="#d95f02"/>
+<circle cx="596.7" cy="163.0" r="4.5" fill="#d95f02"/>
 <text x="340" y="410" text-anchor="middle" font-size="12">prompt length (tokens, log scale)</text>
 <text transform="translate(14,239) rotate(-90)" text-anchor="middle" font-size="12">prompt tokens per second, higher is better</text>
 <text x="22" y="434" font-size="12" font-weight="bold">Legend</text>

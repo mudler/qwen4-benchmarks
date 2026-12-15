@@ -12,6 +12,8 @@ The generated pages (`docs/*.html`, `docs/*.js`, `docs/charts/`, `README.md`) co
 
 Run `python3 -B harness/site/check.py` to check that generated files are current. Run `python3 -B tools/check_links.py` to check links.
 
+To keep the site in sync after you change data, run `tools/refresh.sh`. It rebuilds the release and extended summaries, the context reports (with `harness/report-status.json`), the charts and the site, then runs the freshness check, the tests and the link checker, and prints the commands to commit and push. It changes no git state. The generators hide the LocalAI first-token figures at 200K and 400K tokens (under re-measurement) and the long-prompt columns that not every engine finished at 512K and 1M; the raw data files are not changed.
+
 ## docs/
 
 | Path | Purpose | Status |
@@ -79,6 +81,7 @@ One Markdown report for each page in `docs/`. Status follows the page, as listed
 |---|---|---|
 | `README.md` | How to reproduce each measurement | CURRENT |
 | `site/` | Site and README generator, freshness check, and its tests | CURRENT |
+| `report-status.json` | Banner, phase and date text for the context reports | CURRENT |
 | `release/` | Replay of the LocalAI comparison | CURRENT |
 | `extended/` | Report generator and tests for the extended tables (`native/` is CURRENT; `basalt-fused/` and `experts/` are UNSURE) | CURRENT |
 | `draft/http-native/` | Replay of the paired drafting runs | CURRENT |
@@ -103,6 +106,6 @@ Nothing was deleted for these items. Each one needs a decision.
 
 ## Checks
 
-- `tools/check_links.py`: 69 pages checked, 0 broken links.
+- `tools/check_links.py`: 71 pages checked, 0 broken links.
 - `harness/site/check.py`: freshness and tests pass.
 - `python3 -m unittest discover -s harness/tests`: passes.
