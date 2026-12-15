@@ -192,6 +192,7 @@ class Model:
 
 
 MODEL = Model()
+import paged_charts as charts  # noqa: E402  (reads MODEL and the constants above)
 
 
 # Cells ------------------------------------------------------------------
@@ -273,103 +274,13 @@ def matrix(card, draft, arms):
                     f'<span>{len(cases)} scenarios · {stress}</span></th></tr>')
         for case in cases:
             cells = ''.join(matrix_cell(card, draft, case, a) for a in arms)
-            body.append(f'<tr><th scope="row"><code>{case}</code><small>{describe(case)}</small></th>{cells}</tr>')
+            body.append(f'<tr id="m-{card}-{draft}-{case}"><th scope="row"><code>{case}</code><small>{describe(case)}</small></th>{cells}</tr>')
     return ('<div class="scroll matrix" tabindex="0" role="region" aria-label="Scenario matrix, scrolls sideways">'
             f'<table><thead><tr><th scope="col">Scenario</th>{head}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table></div>')
 
 
 # Charts -----------------------------------------------------------------
-def bar(arm, width, text, off):
-    cls = f'row {ARM_CLASS[arm]}' + (' off' if off else '')
-    return (f'<div class="{cls}"><span class="m">{ARM_SHORT[arm]}</span>'
-            f'<span class="track"><i style="width:{max(width, .8):.2f}%"></i></span><span class="v">{text}</span></div>')
-
-
-def nobar(arm, text):
-    return (f'<div class="row {ARM_CLASS[arm]}"><span class="m">{ARM_SHORT[arm]}</span>'
-            f'<span class="track"></span><span class="v none">{text}</span></div>')
-
-
-def reason(cell):
-    if cell is None:
-        return 'Not run'
-    return 'Not verified'
-
-
-def speed_chart(card, draft, key, title, unit, cases, metric, higher, labels):
-    values = [c['speed'][metric] for case in cases for a in THREE
-              if (c := MODEL.get(card, draft, case, a)) and c['speed'] and metric in c['speed']]
-    if not values:
-        return '', ''
-    top = max(values)
-    groups, rows = [], []
-    for case in cases:
-        bars = []
-        for a in THREE:
-            c = MODEL.get(card, draft, case, a)
-            if c and c['speed'] and metric in c['speed']:
-                v = c['speed'][metric]
-                text = f'<span class="n">{fms(v) if metric == "ttft_ms" else f1(v)}</span>'
-                rng = c['speed'].get(metric + '_range')
-                if c['runs'] == 3 and rng:
-                    text += f'<small> ({fms(rng[0])} to {fms(rng[1])})</small>' if metric == 'ttft_ms' else f'<small> ({f1(rng[0])} to {f1(rng[1])})</small>'
-                note = '3 runs' if c['runs'] == 3 else ('1 run, a repeat failed a check' if c['note'] else '1 run')
-                bars.append(bar(a, 100 * v / top, text, draft == 'none'))
-                rows.append((labels[case], ARM_NAMES[a], v, note, rng))
-            else:
-                bars.append(nobar(a, reason(c)))
-                rows.append((labels[case], ARM_NAMES[a], None, 'counts only, speed not verified', None))
-        groups.append(f'<div class="grp"><div class="gn">{labels[case]}<small>{escape(case)}</small></div><div class="rows">{"".join(bars)}</div></div>')
-    direction = 'higher is better' if higher else 'lower is better'
-    unit_text = f'{unit} · {direction}'
-    figure = (f'<figure class="chart" id="{card}-{draft}-{key}"><figcaption><h4>{title}</h4><span>{unit_text}</span></figcaption>'
-              f'{"".join(groups)}</figure>')
-    body = []
-    for label, arm, v, note, rng in rows:
-        shown = 'Not verified' if v is None else (fms(v) if metric == 'ttft_ms' else f1(v))
-        low = '' if not rng else f'{fms(rng[0]) if metric == "ttft_ms" else f1(rng[0])} to {fms(rng[1]) if metric == "ttft_ms" else f1(rng[1])}'
-        number = f'<span class="n">{shown}</span>' if v is not None else shown
-        body.append(f'<tr><th scope="row">{label}</th><td>{arm}</td><td>{number}</td><td>{low or "—"}</td><td>{note}</td></tr>')
-    table = ('<details class="tableview"><summary>Show this chart as a table</summary>'
-             '<div class="scroll" tabindex="0" role="region" aria-label="Chart data">'
-             f'<table><thead><tr><th scope="col">Scenario</th><th scope="col">Engine</th><th scope="col">{unit}</th>'
-             '<th scope="col">Range over runs</th><th scope="col">Runs</th></tr></thead>'
-             f'<tbody>{"".join(body)}</tbody></table></div></details>')
-    return figure, table
-
-
-def capacity_chart(card, draft):
-    cases = [c for c in ('4k-fit-P32', '4k-pressure-P32', 'overload-100k', 'recovery-16k') if c in MODEL.cells[card][draft]]
-    labels = {'4k-fit-P32': '32 prompts that fit', '4k-pressure-P32': '32 prompts, pool too small',
-              'overload-100k': '32 long prompts, overload', 'recovery-16k': '16 long prompts, 16K pool'}
-    groups, body = [], []
-    for case in cases:
-        rows = []
-        for a in THREE:
-            c = MODEL.get(card, draft, case, a)
-            n = c['expected']
-            segs = [('full', c['full']), ('short', c['short'] + c['partial']), ('fail', c['refused'])]
-            html = ''.join(f'<i class="seg {name}" style="width:{100 * v / n:.2f}%"></i>' for name, v in segs if v)
-            text = f'<span class="c">{c["full"]}</span> of {n}'
-            rows.append(f'<div class="row cap {ARM_CLASS[a]}"><span class="m">{ARM_SHORT[a]}</span>'
-                        f'<span class="track stack">{html}</span><span class="v">{text}</span></div>')
-            body.append(f'<tr><th scope="row">{labels[case]}</th><td>{ARM_NAMES[a]}</td><td>{c["full"]}</td>'
-                        f'<td>{c["short"]}</td><td>{c["partial"]}</td><td>{c["refused"]}</td></tr>')
-        groups.append(f'<div class="grp"><div class="gn">{labels[case]}<small>{escape(case)}</small></div><div class="rows">{"".join(rows)}</div></div>')
-    figure = (f'<figure class="chart wide" id="{card}-{draft}-capacity"><figcaption><h4>How many long requests fit in memory</h4>'
-              '<span>requests that reached full length · higher is better</span></figcaption>'
-              f'{"".join(groups)}'
-              '<p class="small capkey"><span class="swatch full"></span>Full length <span class="swatch short"></span>Stopped short or cut off '
-              '<span class="swatch fail"></span>Refused or failed</p></figure>')
-    table = ('<details class="tableview"><summary>Show this chart as a table</summary>'
-             '<div class="scroll" tabindex="0" role="region" aria-label="Chart data"><table><thead><tr>'
-             '<th scope="col">Scenario</th><th scope="col">Engine</th><th scope="col">Full length</th>'
-             '<th scope="col">Stopped short</th><th scope="col">Cut off</th><th scope="col">Refused or failed</th></tr></thead>'
-             f'<tbody>{"".join(body)}</tbody></table></div></details>')
-    return figure, table
-
-
 # Table view of the whole matrix ----------------------------------------
 def full_table(card, draft, arms):
     body = []
@@ -481,16 +392,7 @@ LEGEND = ('<div class="legend" aria-label="Legend"><span class="k"><b class="mk"
 
 
 def view(card, draft, arms, title, first_view):
-    figs = []
-    throughput = ('short-P1', 'short-P4', 'short-P8', 'short-P16', 'short-P32')
-    labels = {c: f'{c.split("P")[1]} at once' for c in throughput}
-    labels['short-P1'] = '1 request'
-    f1_, t1 = speed_chart(card, draft, 'throughput', 'Output speed by concurrent requests', 'output tokens/s, all streams together', throughput, 'tok_s', True, labels)
-    longs = ('long-4096', 'long-16384', 'long-32768', 'long-65536')
-    ll = {c: f'{int(c.split("-")[1]):,}-token prompt' for c in longs}
-    f2_, t2 = speed_chart(card, draft, 'ttft', 'First-token time by prompt length', 'milliseconds, median (range over runs)', longs, 'ttft_ms', False, ll)
-    f3_, t3 = capacity_chart(card, draft)
-    charts = ''.join(f'<div class="chartbox">{f}{t}</div>' for f, t in ((f1_, t1), (f2_, t2), (f3_, t3)) if f)
+    shown = ''.join(c for c in charts.charts(card, draft, arms) if c)
     pending = [name for name in ('Strata', 'Ollama') if name.lower() not in [ARM_NAMES[a].lower() for a in arms]]
     absent = ''
     if pending:
@@ -499,11 +401,18 @@ def view(card, draft, arms, title, first_view):
     return (f'<div class="view" data-view="{draft}"{"" if first_view else " hidden"}>'
             f'<h3 class="sub">What to take away{title}</h3><ul class="takeaway-box">{take}</ul>'
             f'{headline_cards(card, draft)}'
+            f'<h3 class="sub">At a glance{title}</h3>'
+            '<p class="intro2">How many of the 35 scenarios each engine finished, then the same result for every scenario. '
+            'Full length means the request ended normally with at least 90 percent of the tokens asked for.</p>'
+            f'<div class="charts">{charts.scoreboard(card, draft, arms)}</div>'
+            f'<div class="charts">{charts.heatmap(card, draft, arms)}</div>'
             f'<h3 class="sub" id="matrix-{card}-{draft}">Scenario matrix{title}</h3>'
             '<p class="intro2">Rows are scenarios. Columns are engines. Each cell shows how many requests reached full length, '
             'then speed where the case passed every check. First-token time shows p50/p99 when there is more than one request.</p>'
             f'{LEGEND}{matrix(card, draft, arms)}{absent}{full_table(card, draft, arms)}'
-            f'<h3 class="sub">Charts{title}</h3><div class="charts">{charts}</div></div>')
+            f'<h3 class="sub">Charts{title}</h3>'
+            '<p class="intro2">Speed charts show only scenarios that passed every check. A missing mark means not verified, not zero.</p>'
+            f'<div class="charts">{shown}</div></div>')
 
 
 def panel(card, name, selected):

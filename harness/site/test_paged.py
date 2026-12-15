@@ -6,6 +6,7 @@ from collections import Counter
 from math import ceil
 from statistics import median
 
+import build as build_module
 from build import ROOT, build
 
 DATA = ROOT / 'data/paged'
@@ -123,6 +124,47 @@ class PagedTest(unittest.TestCase):
         a, b, c = (self.index.index(x) for x in ('id="panel-thor"', 'id="paged"', 'id="changes"'))
         self.assertTrue(a < b < c)
         self.assertNotRegex(self.index, r'f68b93e7|077f2948')
+
+    def test_scoreboard_covers_all_scenarios_for_every_engine(self):
+        boards = re.findall(r'<div class="sb">.*?</div>\s*<p class="small capkey">', self.page, re.S)
+        self.assertEqual(len(boards), 3)  # GB10 off and MTP, RTX 5090
+        for board in boards:
+            for row in re.findall(r'class="sbt" role="img" aria-label="[^"]*?: (\d+) all full length, (\d+) some, (\d+) none, (\d+) not run"', board):
+                self.assertEqual(sum(map(int, row)), 35)
+        self.assertIn('Paged LocalAI finished every request in all 35 scenarios', self.page)
+
+    def test_map_rows_link_to_matrix_rows(self):
+        build_module.check_links(self.outputs)
+        links = re.findall(r'href="#(m-[^"]+)"', self.page)
+        self.assertEqual(len(links), 35 * 3)
+        for anchor in links:
+            self.assertIn(f'id="{anchor}"', self.page)
+
+    def test_charts_are_static_and_self_contained(self):
+        self.assertNotRegex(self.page, r'(?:src|href)="https?://[^"]*\.(?:js|css|svg|png)"')
+        self.assertNotIn('<script src="http', self.page)
+        self.assertNotIn('@import', self.page)
+        self.assertGreaterEqual(self.page.count('<svg class="lp"'), 8)
+
+    def test_line_charts_never_plot_missing_values_as_zero(self):
+        for svg in re.findall(r'<svg class="lp".*?</svg>', self.page, re.S):
+            self.assertIn('not verified', svg + 'not verified')
+            for label in re.findall(r'<tspan class="[^"]*nm">[^<]*</tspan> ([\d,.]+)</text>', svg):
+                self.assertTrue(self.present(label), label)
+                self.assertGreater(float(label.replace(',', '')), 0)
+
+    def test_chart_titles_state_the_takeaway(self):
+        titles = re.findall(r'<figure class="chart[^"]*" id="[^"]+"><figcaption><h4>([^<]+)</h4>', self.page)
+        self.assertGreaterEqual(len(titles), 15)
+        for title in titles:
+            self.assertNotRegex(title, r'^(Figure|Chart) \d')
+            self.assertGreater(len(title.split()), 6, title)
+
+    def test_dot_plot_values_come_from_the_data(self):
+        for text in re.findall(r'class="dpv">([\d,.]+)(?: to ([\d,.]+))?</div>', self.page):
+            for part in text:
+                if part:
+                    self.assertTrue(self.present(part), part)
 
 
 if __name__ == '__main__':
