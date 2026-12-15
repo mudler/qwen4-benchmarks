@@ -402,6 +402,7 @@ Request indices start at zero.
 | RTX 5090 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits, also seen in a [fresh process](../data/extended/native/rtx5090-basalt-repeat.jsonl) |
 | RTX 5090 | PolyStrata | Q8_0 | off | 512 | 8 | 3 | 5 | A 16-token pattern repeats across 48 tokens |
 | GB10 | Basalt | NVFP4 | off | 4,096 | 1 | 2 | 0 | 115 consecutive zero digits |
+| AMD Strix Halo (Radeon 8060S) | Patched llama.cpp | APEX-I-Balanced-v2 | off | 512 | 8 | 3 | 5 | text fragment repeated at least eight times |
 | Thor | Ollama | APEX-I-Balanced-v2 | off | 4,096 | 1 | 2 | 0 | Repeated numeric pattern in a filename |
 
 **Output text can differ even with one stream.** Each entry counts identical SHA-256 hashes of the response text from stock llama.cpp and the LocalAI HTTP API.
@@ -490,6 +491,8 @@ The mode `off` disables drafting. The other modes describe memory placement or a
 | RTX 5090 | [Ollama](#rtx5090-q8-0-off-generate) | Q8_0 | off | generate | 5/5 |
 | RTX 5090 | [PolyStrata](#rtx5090-q8-0-off-native) | Q8_0 | off | native | 4/5 |
 | RTX 5090 | [Patched llama.cpp](#rtx5090-q8-0-stream24-completions) | Q8_0 | stream24 | completions | 1/1 |
+| AMD Strix Halo (Radeon 8060S) | [Patched llama.cpp](#strix-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 4/5 |
+| AMD Strix Halo (Radeon 8060S) | [llama.cpp](#strix-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | Thor | [LocalAI](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | Thor | [llama.cpp](#thor-apex-i-balanced-v2-off-completions) | APEX-I-Balanced-v2 | off | completions | 5/5 |
 | Thor | [Ollama](#thor-apex-i-balanced-v2-off-generate) | APEX-I-Balanced-v2 | off | generate | 4/5 |
@@ -994,6 +997,27 @@ See the [memory samples](../data/extended/rtx5090/memory.csv) and [kernel checks
 | Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 114.70 | 4,480.94 | 18.73 | 53.40 | 18.66 |
 
 [Prefill and decode rates for RTX 5090 · Q8_0 · stream24 · completions](../charts/extended/rtx5090-q8-0-stream24-completions.svg)
+
+<a name="strix-apex-i-balanced-v2-off-completions"></a>
+
+## AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions
+
+| Engine | Prompt | P | Completed | Valid bursts | Prefill tok/s | TTFT ms | TPOT ms | Decode tok/s | Total tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Patched llama.cpp | 512 | 1 | 3/3 | 3/3 | 1,041.12 | 493.31 | 20.34 | 49.16 | 41.60 |
+| llama.cpp | 512 | 1 | 3/3 | 3/3 | 1,021.88 | 502.09 | 20.51 | 48.77 | 41.20 |
+| Patched llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,182.20 | 3,468.46 | 21.13 | 47.33 | 20.80 |
+| llama.cpp | 4,096 | 1 | 3/3 | 3/3 | 1,157.61 | 3,542.15 | 21.47 | 46.57 | 20.46 |
+| Patched llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 1,080.37 | 15,177.93 | 22.80 | 43.85 | 7.08 |
+| llama.cpp | 16,384 | 1 | 3/3 | 3/3 | 1,065.47 | 15,420.21 | 22.88 | 43.70 | 6.99 |
+| Patched llama.cpp | 512 | 4 | 12/12 | 3/3 | 304.24 | 1,685.36 | 32.90 | 30.40 | 87.30 |
+| llama.cpp | 512 | 4 | 12/12 | 3/3 | 277.62 | 1,914.19 | 35.67 | 28.03 | 79.42 |
+| Patched llama.cpp | 512 | 8 | 24/24 | 2/3 | — | — | — | — | — |
+| llama.cpp | 512 | 8 | 24/24 | 3/3 | 173.53 | 3,686.26 | 55.38 | 18.06 | 96.31 |
+
+[Prefill and decode rates for AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions](../charts/extended/strix-apex-i-balanced-v2-off-completions.svg)
+
+[Throughput and per-stream decode rates for AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions](../charts/extended/strix-apex-i-balanced-v2-off-completions-streams.svg)
 
 <a name="thor-apex-i-balanced-v2-off-completions"></a>
 
