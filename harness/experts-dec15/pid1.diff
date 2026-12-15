@@ -1,0 +1,25 @@
+--- guard.py
++++ guard.py
+@@ -17 +17,12 @@
+-    return {int(line) for line in pids.splitlines() if line.strip()}
++    return [int(line) for line in pids.splitlines() if line.strip()]
++
++
++def owns_gpu(own):
++    for pid in own:
++        for fd in Path(f"/proc/{pid}/fd").glob("*"):
++            try:
++                if os.readlink(fd) == "/dev/nvidia0":
++                    return True
++            except (PermissionError, FileNotFoundError, ProcessLookupError):
++                continue
++    return False
+@@ -58 +69,7 @@
+-            foreign = sum(Path(f"/proc/{pid}").exists() for pid in jobs - own)
++            # This guest reports one PID 1 row per distinct CUDA process.
++            # Require one row and a device descriptor in this process tree.
++            if jobs == [1] and not owns_gpu(own):
++                jobs = gpu_jobs()  # a process may have just exited
++                now, current, own = other_cpu(child.pid)
++            foreign = 0 if not jobs or (jobs == [1] and owns_gpu(own)) else len(jobs)
++            print("gpu", jobs, "foreign", foreign, file=log, flush=True)

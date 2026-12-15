@@ -23,7 +23,7 @@ def kernel(name, grid):
     return category(name, grid)
 
 
-def trace(file, requests, histogram=None):
+def trace(file, requests, histogram=None, *, classify=kernel):
     opener = gzip.open if file.suffix == ".gz" else open
     names, anchors = {}, []
     with opener(file, "rt") as stream:
@@ -47,7 +47,7 @@ def trace(file, requests, histogram=None):
             _, stamp, ns, key, stream_id, grid, *dims = line.split()
             if histogram is not None:
                 histogram[names[key].rstrip(), (grid, *dims)] += 1
-            kind = kernel(names[key], grid)
+            kind = classify(names[key], grid)
             if not kind:
                 continue
             t = (int(stamp) + offset) / 1e9

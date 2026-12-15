@@ -1,0 +1,68 @@
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -188,6 +188,43 @@
+     }
+ }
+
++// Each CTA finishes one 128-row tile across both Q5_K blocks. Keep the
++// producer's J64 routing, using J32 arithmetic for short final tiles.
++static __global__ void localai_q5_down(const char * __restrict__ x, const int * __restrict__ y,
++                                       const int * __restrict__ ids, const ggml_cuda_mm_id_tile_spec * __restrict__ tiles,
++                                       float * __restrict__ dst, const int n) {
++#if defined(BLACKWELL_MMA_AVAILABLE)
++    const auto t = tiles[blockIdx.x];
++    const int count = t.col_high - t.col_low;
++    if (count <= 0) {
++        return;
++    }
++
++    extern __shared__ int fixed_ids[];
++    const int tid = threadIdx.y*32 + threadIdx.x;
++    if (tid < 64) {
++        fixed_ids[tid] = tid < count ? ids[t.col_low + tid] : 0;
++    }
++    __syncthreads();
++
++    const int row = blockIdx.y*128;
++    const int weight = 2*(2048*t.expert + row);
++    const int * by = y + t.col_low*(sizeof(block_q8_1_mmq)/sizeof(int));
++    if (count <= 32) {
++        mul_mat_q_process_tile<GGML_TYPE_Q5_K, 32, false, false, GGML_PREC_Q8, false>(
++            x, nullptr, weight, by, fixed_ids, dst + row, nullptr, nullptr, GGML_GLU_OP_SWIGLU, 0.0f,
++            nullptr, nullptr, 2, n, 2048, 127, count, 0, 2);
++    } else {
++        mul_mat_q_process_tile<GGML_TYPE_Q5_K, 64, false, false, GGML_PREC_Q8, false>(
++            x, nullptr, weight, by, fixed_ids, dst + row, nullptr, nullptr, GGML_GLU_OP_SWIGLU, 0.0f,
++            nullptr, nullptr, 2, n, 2048, 127, count, 0, 2);
++    }
++#else
++    GGML_UNUSED_VARS(x, y, ids, tiles, dst, n);
++    NO_DEVICE_CODE;
++#endif
++}
++
+ static void localai_direct_project(ggml_backend_cuda_context & ctx, const mmq_args & args, const ggml_tensor * ids,
+                                    ggml_tensor * down, size_t shared, cudaStream_t stream) {
+     const int rows = args.ncols_dst;
+@@ -216,6 +253,21 @@
+         256, 1, 2048*row, sy, 8*2048,
+         1, 1, 256*2048*row, ids->ne[1]*sy, rows*2048,
+         args.ntj, 64, {}};
++    const auto & dev = ggml_cuda_info().devices[ctx.device];
++    if (dev.cc == 1200 && dev.nsm == 170 && row == 2) {
++        const auto full = ggml_cuda_mmq_get_config(GGML_TYPE_Q5_K, 64, false, dev.cc, GGML_PREC_Q8);
++        const auto tail = ggml_cuda_mmq_get_config(GGML_TYPE_Q5_K, 32, false, dev.cc, GGML_PREC_Q8);
++        const size_t mem = mmq_get_nbytes_shared(full, dev.cc);
++        if (full.I == 128 && full.nthreads == 256 && mem <= dev.smpbo &&
++            tail.I == 128 && tail.nthreads == 256 && mmq_get_nbytes_shared(tail, dev.cc) <= mem) {
++            CUDA_SET_SHARED_MEMORY_LIMIT(localai_q5_down, mem);
++            localai_q5_down<<<dim3(out.ntj, 16), dim3(32, 8), mem, stream>>>(
++                out.x, out.y, out.ids_dst, out.tile_spec, out.dst, out.ncols_y);
++            CUDA_CHECK(cudaGetLastError());
++            return;
++        }
++    }
++
+     ggml_cuda_mul_mat_q_switch_type(ctx, out, stream, GGML_PREC_Q8);
+ }
+ #endif

@@ -23,10 +23,10 @@ def resource_use(root, name, path):
                 clean=int(peak < 1 and swap == 0 and reads == 0))
 
 
-def load(root, path, mode, kind, slots, lengths, rounds, isolate):
+def load(root, path, mode, kind, slots, lengths, rounds, isolate, *, probe=None, extra_sets=None):
     name = path.name
     config = json.loads((path / "config.json").read_text())
-    tree = "build" if mode or isolate else "prior"
+    tree = "build" if mode or isolate or probe is not None else "prior"
     libraries = ast.literal_eval((path / "library.txt").read_text())
     check(len(libraries) == 1 and Path(libraries[0]).parents[1].name == tree, path)
     cmd = [
@@ -38,6 +38,8 @@ def load(root, path, mode, kind, slots, lengths, rounds, isolate):
     ]
     check(config["command"] == cmd, path)
     env = dict(config["env"])
+    if probe is not None:
+        check(env.pop("PROBE_DOWN") == str(probe), path)
     if isolate and not mode:
         check(env.pop("LLAMA_LOCALAI_DIRECT_PACK") == "0", path)
     if kind == "prof":
@@ -51,7 +53,9 @@ def load(root, path, mode, kind, slots, lengths, rounds, isolate):
     expected = [(n, rep) for n in lengths for rep in range(rounds + 1)]
     check([(r["pp"], r["rep"]) for r in rows] == expected, path)
     warm = lines(path / "warm.jsonl") if (path / "warm.jsonl").exists() else []
-    if warm:
+    if extra_sets is not None:
+        check([r["rep"] for r in warm] == [1, 2, 3] * (extra_sets if slots == 8 else 0), path)
+    elif warm:
         check(slots == 8 and [r["rep"] for r in warm] == [1, 2, 3] * (2 if isolate else 1), path)
     for r in rows + warm:
         check(r["slots"] == len(r["values"]) == slots, path)
@@ -111,8 +115,6 @@ def measure(root, out):
     check("v2.gguf: OK" in (root / "download.log").read_text(), root)
     runs = root / "runs"
     tests = [test_backend(root, mode) for mode in (0, 1)]
-    requests, profiles, checks, contention, bursts = [], [], [], [], []
-    grids = []
     cases = [
         ("prof", 1, [""], [4096, 16384], 1),
         ("timed", 1, "abcd", [4096, 16384], 3),
@@ -124,6 +126,13 @@ def measure(root, out):
     if isolate:
         cases = [("prof", 4, [""], [512], 3), ("prof", 8, [""], [512], 3),
                  ("isolate", 8, "abcdef", [512], 6)]
+    collect_pairs(root, out, cases, tests, isolate)
+
+
+def collect_pairs(root, out, cases, tests, isolate=False, *, loader=load, profiler=profile):
+    runs = root / "runs"
+    requests, profiles, checks, contention, bursts = [], [], [], [], []
+    grids = []
     for kind, slots, letters, lengths, rounds in cases:
         previous = {}
         for letter in letters:
@@ -136,9 +145,12 @@ def measure(root, out):
                 name = f"{mode}{letter}{suffix}-p{slots}"
                 old = root / "excluded" / name
                 attempts = [(old, old / name)] if old.is_dir() else []
+                first = root / "excluded" / "guard"
+                if (first / name).is_dir():
+                    attempts.insert(0, (first, first / name))
                 attempts.append((root, runs / name))
                 for attempt, (folder, path) in enumerate(attempts, start=1):
-                    rows, guard, warm = load(folder, path, mode, kind, slots, lengths, rounds, isolate)
+                    rows, guard, warm = loader(folder, path, mode, kind, slots, lengths, rounds, isolate)
                     final = int(attempt == len(attempts))
                     contention.append(dict(**guard, attempt=attempt, final=final))
                     if isolate and kind == "prof":
@@ -156,7 +168,7 @@ def measure(root, out):
                 pair.append(rows)
                 clean = clean and bool(guard["clean"])
                 if kind == "prof":
-                    profiles.extend(profile(runs / name, rows, mode))
+                    profiles.extend(profiler(runs / name, rows, mode))
             if isolate and kind == "prof":
                 continue
             for a, b in zip(*pair):
@@ -178,7 +190,8 @@ def measure(root, out):
         write(out / "grids.csv", grids)
     for name, rows in [("backend", tests), ("profile", profiles), ("ordered", checks),
                        ("contention", contention), ("attempts", bursts), ("requests", requests)]:
-        write(out / (name + ".csv"), rows)
+        if rows:
+            write(out / (name + ".csv"), rows)
 
 
 if __name__ == "__main__":

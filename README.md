@@ -55,7 +55,7 @@ These historical tests ran once per setting. The engines used different context 
 
 These tests examine changes to specific backend operations. The results apply to the listed builds and hardware.
 
-[CUDA kernels and launch counts](reports/cuda-dec14.md) · [Routed experts](reports/experts.md) · [Direct packing on GB10](reports/gb10-direct.md) · [GB10 routing checks](reports/gb10-holdout.md) · [Direct packing on RTX 5090](reports/rtx5090-direct.md)
+[Direct packing on RTX PRO 6000](reports/pro6000.md) · [Q5_K down projection on RTX 5090](reports/q5-down.md) · [CUDA kernels and launch counts](reports/cuda-dec14.md) · [Routed experts](reports/experts.md) · [Direct packing on GB10](reports/gb10-direct.md) · [GB10 routing checks](reports/gb10-holdout.md) · [Direct packing on RTX 5090](reports/rtx5090-direct.md)
 
 [Request records](data/) · [Charts](charts/) · [Reproduce a run](harness/) · [Build the interactive report](harness/site/)
 

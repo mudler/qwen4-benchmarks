@@ -1,0 +1,5 @@
+name,peak_other_cpu_cores,peak_swap_kib,measured_read_bytes,clean
+0-prof-p4,0.227,0,0,1
+0-prof-p8,0.816,0,0,1
+1-prof-p4,0.215,0,0,1
+1-prof-p8,0.878,0,0,1

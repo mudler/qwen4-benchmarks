@@ -35,6 +35,8 @@ REPORTS = {
         'settings': 'Server settings', 'method': 'Test method', 'known-issues': 'Known issues',
     },
     'Advanced experiments': {
+        'pro6000': 'Direct packing on RTX PRO 6000',
+        'q5-down': 'Q5_K down projection on RTX 5090',
         'cuda-dec14': 'CUDA kernels and launch counts',
         'experts': 'Routed experts',
         'gb10-direct': 'Direct packing on GB10',
