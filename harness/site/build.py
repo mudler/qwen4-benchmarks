@@ -17,6 +17,7 @@ from drafting import DEVICES, ENGINES, LABELS
 from overview import NV, baseline, families
 import current
 import landing
+import paged
 
 REPO = 'https://github.com/mudler/qwen4-benchmarks'
 DRAFT = 'data/draft/http-native/summary.csv'
@@ -224,7 +225,7 @@ def page(title, contents, home=False):
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Qwen4 benchmarks</a>
-<a href="index.html#results">Results</a><a href="index.html#changes">Changes</a><a href="index.html#method">Method</a><a href="index.html#reference">Reference</a>
+<a href="index.html#results">Results</a><a href="paged-serving.html">Paged serving</a><a href="index.html#changes">Changes</a><a href="index.html#method">Method</a><a href="index.html#reference">Reference</a>
 <a href="{REPO}">GitHub ↗</a><button type="button" class="theme" id="theme" hidden aria-label="Switch between light and dark theme">Theme</button></nav></header>
 <main id="main">
 {contents}
@@ -345,7 +346,7 @@ def index(rows, data, order):
     parts = landing.render(data, rows, links, order[0])
     contents = (ROOT / 'harness/site/landing.template').read_text()
     contents = contents.replace('@buttons', parts['buttons']).replace('@panels', parts['panels'])
-    contents = contents.replace('@changes', parts['changes']).replace('@release', data['release'])
+    contents = contents.replace('@changes', paged.teaser() + parts['changes']).replace('@release', data['release'])
     contents = contents.replace('@harness', repository_url('harness/'))
     reports = []
     for (group, items), note in zip(REPORTS.items(), CAPTIONS):
@@ -365,6 +366,15 @@ def index(rows, data, order):
     return page('Qwen4 benchmarks', contents, home=True)
 
 
+def paged_page():
+    parts = paged.render()
+    contents = (ROOT / 'harness/site/paged.template').read_text()
+    for key in ('buttons', 'panels', 'read', 'earlier'):
+        contents = contents.replace('@' + key, parts[key])
+    contents = contents.replace('@harness', repository_url('harness/paged/'))
+    return page('Paged serving', contents)
+
+
 def build():
     rows = measurements()
     data = json.loads((ROOT / 'data/release/summary.json').read_text())
@@ -376,6 +386,7 @@ def build():
     yield 'README.md', readme(latest, lead, order, takeaway)
     yield 'docs/index.html', index(latest, data, order)
     yield 'docs/explorer.html', explorer(latest, lead, order, takeaway)
+    yield 'docs/paged-serving.html', paged_page()
     yield 'docs/release.html', article('release', 'LocalAI release comparison')
     yield 'docs/reference.html', reference(rows, hardware_summary(rows))
     records = ',\n'.join(f'{json.dumps(key)}: {json.dumps(item, allow_nan=False)}' for key, item in sorted(latest.items()))

@@ -16,7 +16,7 @@
       theme.textContent = next === 'dark' ? 'Light' : 'Dark';
     });
   }
-  var buttons = Array.prototype.slice.call(document.querySelectorAll('.devices button'));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.selector .devices button'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   if (!panels.length) return;
   function pick(gpu, push) {
@@ -34,4 +34,16 @@
   document.querySelector('.selector').hidden = false;
   pick(start, false);
   buttons.forEach(function (b) { b.addEventListener('click', function () { pick(b.value, true); }); });
+}());
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.viewsel'), function (box) {
+    var panel = box.closest('.panel');
+    var buttons = Array.prototype.slice.call(box.querySelectorAll('button'));
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        Array.prototype.forEach.call(panel.querySelectorAll('.view'), function (v) { v.hidden = v.dataset.view !== b.value; });
+      });
+    });
+  });
 }());
