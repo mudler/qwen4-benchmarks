@@ -4,6 +4,8 @@
 
 [**December 14 CUDA tests**](reports/cuda-dec14.md) compare Qwen4 prompt processing, greedy decoding, automatic Q8_0 placement and short bursts with drafting. These separate tests include the A100 and report load time and output differences.
 
+[**RTX 5090 direct packing test**](reports/rtx5090-direct.md) checks two LocalAI revisions. The candidate improved single-stream prefill. Separate four- and eight-stream traces showed no direct packing launches.
+
 [**GB10 direct packing holdout**](reports/gb10-holdout.md) checks the updated kernel with masked experts. It cut first-token latency in all 24 single-stream pairs. The four-stream control took longer to return its first token.
 
 [**GB10 direct packing experiment**](reports/gb10-direct.md) measures a prototype on mixed NVFP4 weights. It reduced time to first token at 4K and 16K. Decode slowed slightly.

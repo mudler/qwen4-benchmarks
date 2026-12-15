@@ -1,0 +1,15 @@
+--- a/ggml/src/ggml-cuda/localai-direct-pack.cuh
++++ b/ggml/src/ggml-cuda/localai-direct-pack.cuh
+@@ -8,8 +8,11 @@
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA) && CUDART_VERSION >= 12080
+     const auto & info = ggml_cuda_info();
+     const auto & gpu  = info.devices[device];
++    const bool gb10 = gpu.cc == GGML_CUDA_CC_GB10 && gpu.type == GGML_BACKEND_DEVICE_TYPE_IGPU;
++    const bool rtx5090 = gpu.cc == 1200 && gpu.nsm == 170 && gpu.type == GGML_BACKEND_DEVICE_TYPE_GPU &&
++                         !std::getenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY");
+     return info.device_count == 1 && info.physical_device_count == 1 &&
+-           gpu.cc == GGML_CUDA_CC_GB10 && gpu.type == GGML_BACKEND_DEVICE_TYPE_IGPU && blackwell_mma_available(gpu.cc);
++           (gb10 || rtx5090) && blackwell_mma_available(gpu.cc);
+ #else
+     GGML_UNUSED(device);
+     return false;

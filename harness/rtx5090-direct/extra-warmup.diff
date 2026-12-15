@@ -1,0 +1,20 @@
+--- client.py
++++ client.py
+@@ -329,5 +329,7 @@
+     ):
+         for pp in args.lengths:
+-            for rep in range(args.rounds + 1):
++            warming = args.slots == 8
++            for rep in ([1, 2, 3] if args.slots == 8 else []) + list(range(args.rounds + 1)):
++                if rep == 0: warming = False
+                 file = Path(
+                     f"pp{pp}-p{args.slots}-r{(rep - 1) % 3 + 1 if rep else 0}.jsonl"
+@@ -354,4 +356,8 @@
+                     "read": after["read_bytes"] - before["read_bytes"],
+                 }
++                if warming:
++                    with (out / 'warm.jsonl').open('a') as warm:
++                        print(json.dumps(result),file=warm)
++                    continue
+                 print(json.dumps(result), file=f, flush=True)
+                 print(
