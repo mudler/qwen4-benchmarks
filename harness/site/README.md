@@ -44,4 +44,4 @@ Edit [styles](../../docs/style.css) and [filter behavior](../../docs/explore.js)
 Add new reports to the appropriate section of `REPORTS`. Keep historical measurements separate when the timing method, settings, or workload changes.
 Check the recorded dates and revisions whenever you replace a comparison.
 
-The [publish workflow](../../.github/workflows/pages.yml) checks the site and deploys the [docs directory](../../docs/) with the official Pages actions on every push to main. The site uses relative links, system fonts, and no external requests.
+GitHub Pages serves the [docs directory](../../docs/) of the main branch. The report check workflow runs the site checks on every push. The site uses relative links, system fonts, and no external requests.
