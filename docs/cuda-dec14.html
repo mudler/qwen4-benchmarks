@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUDA kernels and launch counts · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/cuda-dec14.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#q8_0-on-an-rtx-5090">Q8_0 on an RTX 5090</a><a href="#short-apex-bursts-on-an-rtx-5090">Short APEX bursts on an RTX 5090</a><a href="#greedy-token-selection">Greedy token selection</a><a href="#prompt-processing-with-apex-i-balanced-v2">Prompt processing with APEX I-Balanced v2</a></details>
+<article><h1 id="qwen4-35b-a3b-cuda-tests-december-14-2026">Qwen4-35B-A3B CUDA tests, December 14, 2026</h1>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/cuda-dec14/measurements.csv">Measurements</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/cuda-dec14/README.md">Reproduction and revisions</a> · <a href="index.html">Earlier comparisons</a></p>
+<p>On an RTX 5090, fitting Q8_0 experts in memory raised warm throughput at eight streams from 44–55 to 246–247 tokens/s with automatic drafting. The first request at one stream took about six seconds longer to reach the first token. With APEX weights, pausing automatic drafting for a short eight-stream burst helped the last requests finish sooner. On an A100, the faster gated delta net kernel changed greedy output.</p>
+<p>Each section compares runs within one experiment. The weights, server, prompt lengths and timing boundaries differ. Keep these runs separate from the earlier engine comparisons.</p>
+<h2 id="q8_0-on-an-rtx-5090">Q8_0 on an RTX 5090</h2>
+<p>LocalAI can map the large per-layer embedding table from the model file. Patch 0110 accounts for that mapping when deciding whether to keep experts in RAM or stream them from disk. Patch 0111 lets this placement take priority when LocalAI detects the embedded multi-token prediction (MTP) head automatically. A user who selects MTP explicitly keeps it.</p>
+<p>The table reports <strong>complete burst tokens/s</strong> through the LocalAI API. Each stream has 512 input and 128 generated tokens. Each entry is the median of three warm bursts on a fresh process with a 32,768-token shared context. Two entries in a cell give separate launches. The drafting-off and automatic comparisons use different API builds. Each comparison holds its API build fixed.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Draft setting</th>
+<th style="text-align: right;">Streams</th>
+<th style="text-align: right;">Earlier backend</th>
+<th style="text-align: right;">Updated backend</th>
+<th style="text-align: right;">Warm first token, updated (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Off · 0110</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20.53 / 22.99</td>
+<td style="text-align: right;">79.27 / 82.65</td>
+<td style="text-align: right;">804 / 788</td>
+</tr>
+<tr>
+<td>Off · 0110</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">193.76</td>
+<td style="text-align: right;">1,045</td>
+</tr>
+<tr>
+<td>Off · 0110</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">90.84 / 91.43</td>
+<td style="text-align: right;">253.07 / 245.43</td>
+<td style="text-align: right;">1,679 / 1,599</td>
+</tr>
+<tr>
+<td>Automatic · 0110 and 0111</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">42.19 / 37.75</td>
+<td style="text-align: right;">80.45 / 80.49</td>
+<td style="text-align: right;">828 / 792</td>
+</tr>
+<tr>
+<td>Automatic · 0110 and 0111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">211.08</td>
+<td style="text-align: right;">1,023</td>
+</tr>
+<tr>
+<td>Automatic · 0110 and 0111</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">44.41 / 54.50</td>
+<td style="text-align: right;">246.73 / 246.17</td>
+<td style="text-align: right;">1,732 / 1,717</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Load time matters.</strong> With automatic settings at one stream, first-token latency including model load rose from 30.79 / 30.86 to 36.64 / 37.66 seconds. Warm latency fell from 1,456 / 1,486 to 828 / 792 ms. Cold means a new process. The OS file cache was left intact. A single 16,384-token check with the updated backend took 56.27 seconds including load, then 12.61 seconds warm. It had no paired control.</p>
+<p>The standard eight-stream prompts share a body and differ in their labels. With eight different bodies, drafting off gave 53.38 → 136.99 tokens/s and first-token latency fell from 10.66 to 4.69 seconds. Automatic settings gave 133.97 tokens/s on the new backend alone.</p>
+<p><strong>Explicit and minimal configurations.</strong> In one cold request with only the model name, backend and file, automatic placement decoded at 138.43 tokens/s after the first token. With an explicit <code>spec_type:draft-mtp</code> in the 32K configuration, the server proposed 54 tokens and accepted 40. These checks use different settings and have no warm repetitions.</p>
+<p><strong>Output checks.</strong> At eight streams, 5 of 24 responses repeated across launches within each automatic backend. Only 3 of 24 matched across backends. On fixed prefixes, the new placement and a forced CUDA reference chose the same next token at all 512 positions across four 508 + 4 token prompt splits. Scores differed on two splits, with maximum KL divergence 0.002264. Holding prefixes fixed removes scheduling differences from that check.</p>
+<h2 id="short-apex-bursts-on-an-rtx-5090">Short APEX bursts on an RTX 5090</h2>
+<p>Patch 0112 can pause automatic MTP when eight short greedy requests start together. The measured device has 170 streaming multiprocessors. The model uses APEX I-Balanced v2. Each stream requests 512 input and 128 generated tokens. These are warm LocalAI API bursts with the same launch and repetition counts as above. The off control ran once on the earlier backend.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Streams</th>
+<th>Prompt bodies</th>
+<th style="text-align: right;">Earlier auto (tok/s)</th>
+<th style="text-align: right;">Updated auto (tok/s)</th>
+<th style="text-align: right;">Drafting off (tok/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Standard</td>
+<td style="text-align: right;">265 / 264</td>
+<td style="text-align: right;">258 / 258</td>
+<td style="text-align: right;">207</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Shared</td>
+<td style="text-align: right;">449 / 434</td>
+<td style="text-align: right;">452 / 449</td>
+<td style="text-align: right;">457</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Shared</td>
+<td style="text-align: right;">487 / 515</td>
+<td style="text-align: right;">579 / 574</td>
+<td style="text-align: right;">612</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Different</td>
+<td style="text-align: right;">475 / 464</td>
+<td style="text-align: right;">566 / 560</td>
+<td style="text-align: right;">598</td>
+</tr>
+</tbody>
+</table></div>
+<p>At eight streams with a shared body, the time from the first request finishing to the last fell from 420 / 384 to 9.9 / 9.7 ms. Drafting stayed active at one and four streams. A later one-stream control gave 262 tokens/s. The pause did not trigger with explicit MTP, explicit fast sampling off or log probabilities. Mixed workloads resumed drafting.</p>
+<p>In a fixed-prefix replay, all 800 selected IDs and their 8,192-element hidden states matched. The three one-stream responses also matched across configurations. Independent eight-stream bursts gave different text across launches. The earlier backend reproduced 9/24 shared-body and 6/24 varied responses. The updated backend reproduced 5/24 and 3/24.</p>
+<h2 id="greedy-token-selection">Greedy token selection</h2>
+<p>Patch 0108 selects eligible greedy tokens on the GPU and transfers the IDs to the CPU. The RTX 5090 test used <strong>mixed NVFP4 GGUF</strong>, a standalone patched llama-server and a 32,768-token context. Each cell gives the median of six warm bursts across two process starts, with 512 prompt and 128 output tokens per stream. Automatic mode uses <code>--spec-auto</code>. The decode window starts with the earliest first text and ends with the latest last text. Burst throughput includes the prompt.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Streams</th>
+<th>Drafting</th>
+<th style="text-align: right;">Decode window (tok/s)</th>
+<th style="text-align: right;">Burst (tok/s)</th>
+<th style="text-align: right;">First token (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>Off</td>
+<td style="text-align: right;">547.71 → 585.47</td>
+<td style="text-align: right;">427.10 → 448.89</td>
+<td style="text-align: right;">276.32 → 271.69</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Automatic</td>
+<td style="text-align: right;">544.49 → 588.21</td>
+<td style="text-align: right;">424.23 → 444.48</td>
+<td style="text-align: right;">274.50 → 277.28</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Off</td>
+<td style="text-align: right;">795.97 → 869.84</td>
+<td style="text-align: right;">567.69 → 604.17</td>
+<td style="text-align: right;">557.62 → 558.87</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Automatic</td>
+<td style="text-align: right;">796.67 → 870.53</td>
+<td style="text-align: right;">566.09 → 613.33</td>
+<td style="text-align: right;">560.06 → 554.40</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fixed-order batches matched the earlier build and stock llama.cpp across 3,072 greedy and 576 seeded tokens per mode. Concurrent text varied even on the same build. Five attempts failed resource checks and were retried. The CSV includes the stock reference separately.</p>
+<p>On an <strong>A100 SXM4 40 GB</strong>, the APEX test used 128 input and 96 output tokens per stream, eight slots and 8,192 context tokens. Across six paired bursts, complete throughput rose 3.50% at four streams and 4.34% at eight. Per-stream decode rose 5.57% and 10.14%. Prompt throughput fell 1.13% and 2.62%. With the same prior request history, 3,456 ordered IDs matched. Different slot assignments changed output.</p>
+<h2 id="prompt-processing-with-apex-i-balanced-v2">Prompt processing with APEX I-Balanced v2</h2>
+<p>Patch 0109 fuses the state update and convolution during prompt processing. Each measurement uses one active stream and 128 greedy output tokens. Rates are <strong>median paired percent changes</strong> from the disabled path. The A100 release comparison enabled both 0108 and 0109. The one-stream test bypasses 0108. The 128-token concurrent test above falls outside the eligible 0109 prompt sizes.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>GPU and server</th>
+<th style="text-align: right;">Pairs per length</th>
+<th>Prompt lengths</th>
+<th>Prefill</th>
+<th>Decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GB10 · llama-server</td>
+<td style="text-align: right;">12</td>
+<td>4,096 / 16,384</td>
+<td>+4.16% / +3.83%</td>
+<td>−0.23% / +0.15%</td>
+</tr>
+<tr>
+<td>RTX 5090 · LocalAI API</td>
+<td style="text-align: right;">9</td>
+<td>4,096 / 16,384</td>
+<td>+2.58% / +3.13%</td>
+<td>+0.15% / −0.12%</td>
+</tr>
+<tr>
+<td>Thor · llama-server with dispatch logging</td>
+<td style="text-align: right;">12</td>
+<td>4,096 / 16,384</td>
+<td>+2.23% / +2.19%</td>
+<td>−0.08% / −0.05%</td>
+</tr>
+<tr>
+<td>A100 · llama-server</td>
+<td style="text-align: right;">4</td>
+<td>2,048 / 4,096</td>
+<td>+1.34% / +1.23%</td>
+<td>−0.11% / −0.05%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 16,384 tokens on GB10, median first-token latency fell from 6,908 to 6,643 ms. The two modes matched 36/36 response hashes on each of GB10 and Thor including warmups, 27/27 timed hashes on the RTX 5090 including 512-token controls, and 1,152/1,152 output IDs on the A100 including seeded sampling. The Thor release build passed 25/25 operator cases in each mode. Its timing row comes from the instrumented build.</p>
+<h3 id="a100-gated-delta-net">A100 gated delta net</h3>
+<p>Patch 0107 uses tensor cores for eligible gated delta net operations. In a separate instrumented test with four paired prompts per length, prefill improved 11.06% at 4,096 tokens and 14.02% at 16,384. Decode changed by −0.30% and −0.94%. <strong>Greedy text can change.</strong> Two of four shorter outputs matched, and none of four longer outputs matched.</p>
+<p>Both modes passed 102/102 operator checks. On 16,384 fixed reference positions, 765 top choices changed. Perplexity moved from 1.824824 to 1.822791. The paired 95% interval for the relative change was −0.377% to +0.166%. Both modes scored 15/32 on newline-delimited answers and 41/44 on quoted JSON answers. These small tests cannot establish general quality equivalence. Set <code>localai_gdn_mma:false</code> to retain the recurrent path.</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

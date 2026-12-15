@@ -1,0 +1,71 @@
+<div class="intro">
+  <div>
+    <div class="kicker">Model report · December 2026</div>
+    <h1>Qwen4 <span>35B-A3B</span></h1>
+    <p>LocalAI serving speed on RTX 5090, GB10, and Thor.</p>
+  </div>
+  <div class="release">@release</div>
+</div>
+<section id="engines">
+  <div class="section-title"><h2>Engine comparison</h2>
+    <div class="devices" role="group" aria-label="Hardware">
+      <button type="button" value="rtx5090" aria-pressed="true">RTX 5090</button>
+      <button type="button" value="gb10" aria-pressed="false">GB10</button>
+      <button type="button" value="thor" aria-pressed="false">Thor</button>
+    </div>
+  </div>
+  <div class="lead" id="lead">@highlights</div>
+  <div class="provenance" id="provenance"></div>
+  <noscript><p>14 December 2026 · LocalAI backend d946572e · RTX 5090 · 512 input tokens · decode per stream and total throughput in tokens/s</p>
+  <div class="scroll">@summary</div></noscript>
+  <div id="explorer" hidden>
+    <div class="controls">
+      <label>Run<select id="series">
+        <option value="paired">Drafting replay</option>
+        <option value="earlier">Earlier baseline</option>
+      </select></label>
+      <label>Weights<select id="weights">
+        <option value="APEX">APEX + packs</option><option>Q8_0</option><option>NVFP4-GGUF</option>
+      </select></label>
+      <label>Workload<select id="work">
+        <option value="512/1">512 in · 1 stream</option>
+        <option value="4096/1">4,096 in · 1 stream</option>
+        <option value="16384/1">16,384 in · 1 stream</option>
+        <option value="512/4">512 in · 4 streams</option>
+        <option value="512/8">512 in · 8 streams</option>
+      </select></label>
+      <label>Metric<select id="metric">
+        <option value="decode_tps">Decode per stream</option>
+        <option value="throughput_tps">Total throughput</option>
+        <option value="prefill_tps">Prefill</option>
+        <option value="ttft_ms">Time to first token</option>
+      </select></label>
+    </div>
+    <div class="legend">
+      <span class="key">Drafting off</span><span class="key mtp">MTP on</span>
+      <span id="unit"></span>
+    </div>
+    <div role="status" class="sr" id="status"></div>
+    <div id="plot"></div>
+    <div class="notes">
+      <div>
+        <p id="method"></p>
+        <p id="caveat"></p>
+      </div>
+      <div class="links">
+        <a id="source" href="drafting.html">Settings and exclusions →</a>
+        <a id="csv" href="@draft" data-paired="@draft" data-earlier="@base">Source CSV ↗</a>
+      </div>
+    </div>
+    <details>
+      <summary>Show ranges and output checks</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Measurement ranges"><table id="ranges"></table></div>
+    </details>
+  </div>
+</section>
+<section id="reports">
+  <h2>Full reports</h2>
+  @reports
+</section>
+<script src="data.js"></script>
+<script src="explore.js"></script>

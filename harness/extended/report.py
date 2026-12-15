@@ -112,16 +112,6 @@ def generate(files, root):
     rtx_path = root / "data" / "draft" / "summary.csv"
     draft_path = root / "data" / "dflash2-drafting" / "runs.csv"
     paired = drafting.generate(root)
-    readme = root / "README.md"
-    if readme.exists():
-        marker = "## Historical GB10 smoke tests"
-        _, found, history = readme.read_text().partition(marker)
-        if found:
-            intro = ["# Qwen4-35B-A3B serving benchmarks", "",
-                     *overview(groups, name, fmt, "reports/extended.md", invalid, paged, draft_path, rtx_path, paired),
-                     "[Full report](reports/extended.md) · [Request records](data/extended/) · "
-                     "[Replay instructions](harness/extended/README.md)", "", marker]
-            readme.write_text("\n".join(intro) + history)
     lines = [
         "# Qwen4-35B-A3B serving measurements", "",
         *overview(groups, name, fmt, invalid=invalid, paged=paged, draft_path=draft_path, rtx_path=rtx_path, paired=paired),

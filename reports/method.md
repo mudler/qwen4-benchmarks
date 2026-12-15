@@ -12,7 +12,7 @@ The plan has more arms than this phase ran (stock with matched drafting limits, 
 
 One NVIDIA GB10 (DGX Spark class) with 128 GB unified memory. Each job had the machine to itself. Host memory is shared by the CPU and the GPU. A guard in the job script kills the servers if available memory falls under 12 GiB.
 
-The model is the Qwen4-35B-A3B APEX I-Balanced v2 GGUF. The drafter of the DFlash2 run is a BF16 GGUF. Strata uses a native pack of the Balanced weights, a separate Q8_0 GGUF with the per-layer embeddings, and its own MTP pack. Strata therefore does not load the same file as the other three engines. Hashes are in the [README](../README.md#engine-versions-and-file-hashes).
+The model is the Qwen4-35B-A3B APEX I-Balanced v2 GGUF. The drafter of the DFlash2 run is a BF16 GGUF. Strata uses a native pack of the Balanced weights, a separate Q8_0 GGUF with the per-layer embeddings, and its own MTP pack. Strata therefore does not load the same file as the other three engines. Hashes are in the [historical build records](history.md#engine-versions-and-file-hashes).
 
 ## Fairness rules
 

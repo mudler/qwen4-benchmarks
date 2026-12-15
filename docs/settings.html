@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server settings · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/settings.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#table-1-128k">Table 1: 128K</a><a href="#differences-at-256k-and-512k">Differences at 256K  and 512K</a><a href="#ollama-why-68-to-96-s-to-the-first-token-in-the-short-cells">Ollama: why 68 to 96 s to the first token in the short cells</a><a href="#strata">Strata</a><a href="#localai-are-our-options-active">LocalAI: are our options active?</a></details>
+<article><h1 id="were-the-engines-run-with-comparable-settings-audit-of-smoke-phase-1">Were the engines run with comparable settings? (audit of smoke phase 1)</h1>
+<blockquote>
+<p><strong>SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). This audit compares the settings that each engine actually ran with, read from its command line, its configuration and its server log.</strong></p>
+</blockquote>
+<p>Verdicts: MATCHED, DIFFERENT (how), UNKNOWN (not in any log or command line). "log" means a line of the server log. "argv" means the command line of the server. The settings that were started are also in <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/servers.csv">data/servers.csv</a>.</p>
+<p>Runs: off = no drafting, A = MTP drafting, B = DFlash2 drafting. Ollama and Strata have no B run. No Ollama or Strata job exists for 512k yet.</p>
+<h2 id="table-1-128k">Table 1: 128K</h2>
+<p>Columns: S = stock llama-server, L = LocalAI (grpc-server through its YAML), O = Ollama, T = Strata.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>S off / A / B</th>
+<th>L off / A / B</th>
+<th>O off / A</th>
+<th>T off / A</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model file</td>
+<td>the v2 GGUF, 38006269984 bytes, sha256 09e87cd5...30f0d0 (job config)</td>
+<td>same sha256 (job config)</td>
+<td>same sha256, imported with <code>ollama create</code> (blob name = sha256, <code>create</code> line in log)</td>
+<td>NOT the GGUF: the Strata Balanced pack sha256 8f2ee55f...bcbe7 + the PLE GGUF sha256 d40e5a44...</td>
+<td>S, L, O MATCHED. T DIFFERENT</td>
+</tr>
+<tr>
+<td>Quant</td>
+<td>GGUF file type 17 (Q5_K mix). Read from the GGUF header: experts Q5_K x31, Q6_K x9, Q8_0 x1; shared experts Q8_0; no IQ types</td>
+<td>same file</td>
+<td>log: <code>file type = Q5_K - Medium</code>, same file</td>
+<td>Strata "balanced" tier, geometry q4_lite, 894 trunk tensors (log). 10240 experts in VRAM</td>
+<td>T DIFFERENT (about 4-bit experts vs Q5_K/Q6_K)</td>
+</tr>
+<tr>
+<td>Drafter file (B)</td>
+<td>the BF16 drafter GGUF, sha256 33a8191b...614603</td>
+<td>same</td>
+<td>none (not supported)</td>
+<td>none; DFlash2 flag accepted but ignored (the run log)</td>
+<td>S, L MATCHED; O, T no B</td>
+</tr>
+<tr>
+<td>MTP source (A)</td>
+<td>head embedded in the GGUF (log: "creating MTP draft context against the target model")</td>
+<td>same GGUF (<code>[mtp]</code> line: embedded head detected)</td>
+<td>same GGUF</td>
+<td>separate file the Strata MTP pack sha256 a88c15d2...</td>
+<td>T DIFFERENT</td>
+</tr>
+<tr>
+<td>Context per request</td>
+<td>n_ctx_slot = 262144 (log, unified pool). The "128K" label only scales the prompts</td>
+<td>n_ctx_slot = 262144 (log)</td>
+<td>131072 per slot (<code>n_ctx_seq = 131072</code>, log)</td>
+<td><code>--max-context 131072</code> (argv)</td>
+<td>DIFFERENT: S, L allow 2x of O, T</td>
+</tr>
+<tr>
+<td>Pool tokens</td>
+<td><code>-c 262144</code> (argv)</td>
+<td><code>context_size</code> 262144 (log "effective runtime tuning")</td>
+<td><code>-c 786432</code> (6 x 131072, argv)</td>
+<td><code>data/servers.csv</code> says 1048576, engine takes no pool flag</td>
+<td>DIFFERENT</td>
+</tr>
+<tr>
+<td>Slots</td>
+<td>off 32; A 16 (the 32-slot MTP server was killed by the memory guard); B 32 for 6 servers, 16 for 2 (<code>data/servers.csv</code>)</td>
+<td>off 32; A 16 (7 servers); B 32 (6), 16 (2)</td>
+<td>6 (<code>-np 6</code>, argv)</td>
+<td>8 (<code>--batch 8</code>)</td>
+<td>DIFFERENT between engines AND between off and A inside S and L</td>
+</tr>
+<tr>
+<td>Batch / ubatch</td>
+<td><code>-b 2048 -ub 2048</code> (argv)</td>
+<td><code>batch: 2048</code>, <code>ubatch:2048</code> (YAML template; log n_batch=2048). Effective ubatch UNKNOWN (no <code>llama_context</code> line)</td>
+<td><code>-b 2048 -ub 2048</code> (argv)</td>
+<td>prefill chunk 1024 (log)</td>
+<td>S, O MATCHED; L matched by config only; T DIFFERENT</td>
+</tr>
+<tr>
+<td>Flash attention</td>
+<td><code>-fa on</code> (argv)</td>
+<td>log: <code>flash_attention="auto"</code>; resolved value UNKNOWN</td>
+<td><code>--flash-attn on</code> (argv); log <code>flash_attn = enabled</code></td>
+<td>n/a</td>
+<td>L UNKNOWN</td>
+</tr>
+<tr>
+<td>KV cache K / V</td>
+<td>default f16 (no flag)</td>
+<td>log <code>f16=false</code>; no cache-type option in YAML, so default f16, not shown in log</td>
+<td><code>--cache-type-k f16 --cache-type-v f16</code> (argv)</td>
+<td>UNKNOWN</td>
+<td>MATCHED by default (S, L, O)</td>
+</tr>
+<tr>
+<td>Unified KV</td>
+<td><code>--kv-unified</code> (argv; log <code>kv_unified = 'true'</code>)</td>
+<td>log <code>kv_unified = 'true'</code></td>
+<td><code>kv_unified = false</code> (log)</td>
+<td>n/a</td>
+<td>O DIFFERENT</td>
+</tr>
+<tr>
+<td>mmap / mlock / no-mmap</td>
+<td>default (no flag)</td>
+<td>default; log "localai_drop_page_cache: mmap not_used"</td>
+<td><code>--load-mode dio</code> (argv)</td>
+<td>PLE table lock failed, "reading rows from the drive" (log)</td>
+<td>O, T DIFFERENT. S vs L UNKNOWN</td>
+</tr>
+<tr>
+<td>Offload layers</td>
+<td><code>-ngl 99</code> (argv)</td>
+<td>log <code>n_gpu_layers=99999999</code>; fit says 41/41 layers on GPU</td>
+<td>log <code>offloaded 42/42 layers to GPU</code></td>
+<td>experts 10240 in VRAM, 0 in host memory</td>
+<td>MATCHED (S, L, O). Engram table 11.5 GB on host in S, L, O</td>
+</tr>
+<tr>
+<td>Threads</td>
+<td>20 (log <code>n_threads = 20</code>)</td>
+<td>20 (log)</td>
+<td>20 (log system_info)</td>
+<td>UNKNOWN</td>
+<td>MATCHED</td>
+</tr>
+<tr>
+<td>Prompt cache</td>
+<td>llama.cpp default RAM cache, no <code>-cram</code> flag; request <code>cache_prompt</code> false except prefix cells (<code>harness/bench/adapters.py</code>)</td>
+<td><code>cache_ram:4096</code> in YAML; log shows eviction lines; PLUS a disk prompt cache, limit 20480 MiB, active (log "disk prompt cache", "saved prompt with 65791 tokens to disk")</td>
+<td>built-in cache, 8192 MiB limit (log); the API request cannot turn it off. Reuse seen: <code>prompt_eval_cached_count</code> 124 (short-P4), 14336 (long-32768), 30720 (long-65536)</td>
+<td>UNKNOWN</td>
+<td>DIFFERENT: only L has a disk cache; O reuses prefixes in cells where S and L do not</td>
+</tr>
+<tr>
+<td>Context shift</td>
+<td>not enabled (default off)</td>
+<td>UNKNOWN</td>
+<td><code>--context-shift --keep 4</code> (argv); request sends <code>shift:false</code></td>
+<td>n/a</td>
+<td>O argv DIFFERENT; no shift seen (<code>truncated = 0</code> in all slot-release lines)</td>
+</tr>
+<tr>
+<td>Paged KV and preemption</td>
+<td>none (stock)</td>
+<td>paged serving ON, prefill budget adaptive (log <code>params_parse: paged serving: on, prefill budget=-1</code>); <code>paged_preempt:true</code> set in the paged-on arm (and default true in source)</td>
+<td>none</td>
+<td>none</td>
+<td>S/O/T no feature; L DIFFERENT by design</td>
+</tr>
+<tr>
+<td>Lazy mode</td>
+<td>n/a</td>
+<td>not set in the harness YAML; log has no lazy line: UNKNOWN (gallery YAML sets <code>lazy_mode:on</code>)</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>UNKNOWN</td>
+</tr>
+<tr>
+<td>Spec type</td>
+<td>off: none. A: <code>--spec-type draft-mtp</code>. B: <code>-md drafter --spec-type draft-dflash2</code> (argv)</td>
+<td>off: <code>spec_type:none</code>. A: <code>draft-mtp</code>. B: <code>draft-dflash2</code> + draft model (YAML; log "adding speculative implementation 'draft-dflash2'")</td>
+<td>off: none. A: <code>--spec-type draft-mtp --spec-draft-backend-sampling</code> (argv)</td>
+<td>A: <code>--mtp FILE --spec 4</code>; drafting only for a single stream (harness note)</td>
+<td>MATCHED in type; O and T add own flags</td>
+</tr>
+<tr>
+<td>Draft n_max / n_min / p_min</td>
+<td>A: no flag, default UNKNOWN (log has no param line). B: <code>--spec-draft-n-max 7</code>, log <code>n_max=7, n_min=0, p_min=0.00</code></td>
+<td>A: log "up to 6 tokens" (spec_mode auto). B: <code>spec_n_max:7</code>, log <code>n_max=7, n_min=0, p_min=0.00</code></td>
+<td>A: <code>--spec-draft-n-max 4</code> (argv)</td>
+<td><code>--spec 4</code></td>
+<td>A DIFFERENT (stock unknown, LocalAI 6, Ollama 4, Strata 4). B MATCHED (7)</td>
+</tr>
+<tr>
+<td>Spec auto mode, max streams</td>
+<td>none: always drafts</td>
+<td><code>spec_mode: auto (default)</code>; log "speculative drafting paused at 4 decoding streams". <code>spec_vocab_trim: auto</code> on for MTP</td>
+<td>none: always drafts</td>
+<td>single stream only</td>
+<td>DIFFERENT. Large effect, see ranking</td>
+</tr>
+<tr>
+<td>Sampling</td>
+<td>request: temperature 0, seed 1, no top_k/top_p/penalties (<code>harness/bench/adapters.py</code>); defaults apply, effectively greedy</td>
+<td>YAML <code>temperature: 0</code>, <code>top_k: 1</code>; request temperature 0, seed 1. Penalty defaults UNKNOWN</td>
+<td>Modelfile temperature 0, seed 1; log sampler: top_k 20, top_p 0.95, repeat_penalty 1.0, greedy chain</td>
+<td>native <code>temperature=0 seed=1</code></td>
+<td>Effectively greedy everywhere: MATCHED in intent. Penalty and top_k values differ (no effect at temperature 0)</td>
+</tr>
+<tr>
+<td>Repeat limit</td>
+<td>none: runs to the cap (long-4096 output is a repeating word, 256 tokens produced)</td>
+<td>none seen</td>
+<td><code>{"error":"prediction aborted, token repeat limit reached"}</code> in <code>long-4096</code> and <code>4k-fit-P1</code> at 128K and 256K, off and A</td>
+<td>n/a</td>
+<td>O DIFFERENT: stops early where S and L do not</td>
+</tr>
+<tr>
+<td>Chat template / jinja</td>
+<td><code>--jinja</code>; requests use raw <code>/v1/completions</code>, so no template is applied</td>
+<td><code>use_jinja:true</code>, <code>use_tokenizer_template</code>; same raw completions</td>
+<td><code>raw:true</code> (no template)</td>
+<td>token ids sent directly</td>
+<td>MATCHED in effect (raw prompt)</td>
+</tr>
+<tr>
+<td>max_tokens, ignore_eos</td>
+<td><code>max_tokens</code> per row, <code>ignore_eos:true</code></td>
+<td>same body; whether LocalAI honours <code>ignore_eos</code> UNKNOWN</td>
+<td><code>num_predict</code> per row; no ignore_eos in Ollama</td>
+<td>cap per row</td>
+<td>O DIFFERENT (can stop on EOS or repeat guard)</td>
+</tr>
+<tr>
+<td>Warmup</td>
+<td>harness warmup: 1 request, prompt "hello", 8 tokens (<code>harness/bench/client.py</code>)</td>
+<td>same, plus patch 0085 (a 128-token decode at load, log not shown)</td>
+<td>same 8-token warmup. Did NOT warm multi-token prefill</td>
+<td>same</td>
+<td>DIFFERENT effect, see Ollama section</td>
+</tr>
+<tr>
+<td>Env variables</td>
+<td>none set (harness env only)</td>
+<td><code>HOME</code> only; log mentions <code>LOCALAI_DISABLE_HARDWARE_DEFAULTS</code> as an option, not set. No <code>LLAMA_LOCALAI_*</code> set. Defaults on: <code>localai_mmq_stream_k_order</code>, <code>fa_ncols2</code>, <code>pdl_stage</code>, <code>mmq_few_start</code>, <code>moe_group_small</code>, <code>fast_sample</code>, <code>graph_arenas</code>, <code>moe_stream</code>, <code>moe_prefetch</code>, <code>moe_cache_preload</code>, <code>mmq_fused_iq</code>, <code>fa_q4_0_rows</code>; off: <code>split_gate</code>, <code>small_k_inclusive</code> (log "engine defaults")</td>
+<td><code>OLLAMA_NUM_PARALLEL 6</code>, <code>OLLAMA_CONTEXT_LENGTH 131072</code>, <code>OLLAMA_FLASH_ATTENTION true</code>, <code>OLLAMA_KV_CACHE_TYPE f16</code>, <code>OLLAMA_KEEP_ALIVE</code> infinite, <code>OLLAMA_MAX_LOADED_MODELS 1</code> (log "server config")</td>
+<td>none</td>
+<td>MATCHED where set</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>llama.cpp 882eca0e0, unpatched, CUDA arch 121a (README versions table; log fingerprint <code>b1-882eca0</code>)</td>
+<td>LocalAI master 2f622ad60 + 43 patches on llama.cpp 882eca0e0, arch 121a, go 1.26 (README versions table; log <code>ARCHS = 1210</code>)</td>
+<td>Ollama 0.40.21, own llama-server build, CUDA archs list includes 1210; the v12 libs were skipped, cuda_v13 used (log)</td>
+<td>strata-q4-lite 0.1.77 (<code>strata/SHA256SUMS.txt</code>); the pack README asks for 0.2.26 or newer</td>
+<td>DIFFERENT builds; T engine older than its pack requires</td>
+</tr>
+<tr>
+<td>Keep alive / resident</td>
+<td>server per run</td>
+<td>server per run, model loaded before warmup (harness change, see known issues)</td>
+<td><code>keep_alive -1</code>; model resident after the first request (<code>load_duration</code> 1-12 ms afterwards)</td>
+<td>server per run</td>
+<td>MATCHED</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="differences-at-256k-and-512k">Differences at 256K  and 512K</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>256K</th>
+<th>512K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stock and LocalAI slots, pool</td>
+<td>off 16; A 8 (5 servers); B 16. Pool 524288, n_ctx_slot 524288 (<code>data/servers.csv</code>)</td>
+<td>same as 256K (pool 524288, off 16, A 8, B 16). 256K and 512K differ only in prompt sizes</td>
+</tr>
+<tr>
+<td>Stock and LocalAI A at 256K and 512K</td>
+<td>2 servers "failed to start" (overload-100k, recovery-16k: killed with code -9 / connection closed)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td><code>-c 1048576 -np 4</code> (262144 per slot, argv in the job); same flags otherwise</td>
+<td>NOT RUN</td>
+</tr>
+<tr>
+<td>Strata</td>
+<td><code>--max-context 262144 --batch 4</code></td>
+<td>NOT RUN</td>
+</tr>
+<tr>
+<td>Memory guard</td>
+<td><code>memguard.flag</code> present in stock and LocalAI A jobs of all contexts</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ollama-why-68-to-96-s-to-the-first-token-in-the-short-cells">Ollama: why 68 to 96 s to the first token in the short cells</h2>
+<p>Evidence is the server log (+ the raw response done records) of the 128k Ollama jobs (MTP and no-drafting runs). Same pattern at 256k.</p>
+<ul>
+<li>short-P1 done record (A): <code>load_duration</code> 1.6 ms, <code>prompt_eval_count</code> 128, <code>prompt_eval_cached_count</code> 0, <code>prompt_eval_duration</code> 68.5 s (off: 96.4 s), <code>eval_duration</code> 1.9 s for 128 tokens. So the model was resident (load took 124.6 s in the warmup request, "llama-server started in 122 seconds") and the time is in prompt processing: 128 tokens at 1.9 tokens per second (slot line <code>prompt eval time = 68504 ms / 128 tokens</code>). Decode afterwards ran at 67 tokens per second.</li>
+<li>Not truncation, not context shift: <code>n_ctx_slot = 131072</code>, <code>task.n_tokens = 128</code>, <code>truncated = 0</code>, no "truncating" line, no shift line. Not a prompt-cache replay: cached count is 0, and the log says "cached n_tokens = 0, memory_seq_rm [0, end)".</li>
+<li>The warmup request (1 prompt token, 8 output tokens) took 14.4 s prompt and 32 s decode in A (4.6 s per token; off: 13.5 s prompt, decode fast). The 128-token prompt then paid a second cold start, because the 8-token warmup did not touch the multi-token prefill path and most experts. Later requests of the same shape: short-P4 members 6.6 to 9.5 s for 128 tokens (about 51 ms per token, still 20 times slower than stock at about 0.4 ms per token), and 3.7 s for 4 new tokens.</li>
+<li>Settings seen: num_ctx 131072 (<code>OLLAMA_CONTEXT_LENGTH</code>), num_parallel 6, keep_alive -1, flash attention on, KV f16, <code>--load-mode dio</code> (direct IO load, 11 GB weight buffer on host), <code>-b 2048 -ub 2048</code>. The most probable cause is lazy first-touch of weights or kernels in the dio load mode. The logs show the symptom (slow prefill on first use of a shape), not the mechanism: UNKNOWN until a rerun with a longer warmup.</li>
+<li>Conclusion: the 68 to 96 s is a cold-start cost counted inside the cell, not the steady speed of Ollama. Treat short-P1 and the first requests of every new shape as invalid for Ollama.</li>
+<li>"token repeat limit reached": Ollama aborts the stream when one token repeats many times. In <code>long-4096</code> and <code>4k-fit-P1</code> the greedy output is the word "iron" repeated (stock produced the same word for all 256 tokens, finish_reason length). The cells end early with <code>partial</code> and 0 successful tokens (summary.json: outcomes partial, unfinished 107 to 109 tokens). Property of the Ollama server, not of the prompt length. Output length differs from S and L in these cells, so their throughput is not comparable.</li>
+<li>Other Ollama-only effects: prefix reuse in long cells (<code>prompt_eval_cached_count</code> 14336 of 32768, 30720 of 65536, while S sends <code>cache_prompt:false</code>); "forcing full prompt re-processing due to lack of cache data" lines on hybrid memory (checkpointing); MTP <code>n_max</code> 4 with <code>--spec-draft-backend-sampling</code>.</li>
+</ul>
+<h2 id="strata">Strata</h2>
+<p><code>--native Balanced.strata --ple-gguf PLE-Q8_0.gguf --max-context N --batch S [--mtp MTP.strata --spec 4] --serve</code> (argv).
+Max-context 131072 (128K) and 262144 (256K), batch 8 and 4. Binary strata-q4-lite 0.1.77; its pack README requires 0.2.26 or newer.
+Weights: Balanced pack sha256 8f2ee55f... (matches the Strata checksum file), 22.64 GB, 4-bit class geometry <code>q4_lite</code>, "96.8% same next word as the original" per its README. MTP file sha256 a88c15d2.... PLE table Q8_0 (21.76 GB), not locked in RAM. Drafting only on a single stream, run B not supported.
+Not comparable: different weights (not the GGUF), different quantisation, older engine, native line protocol with token ids (no HTTP, no tokenizer on the server side), slots 8/4, max-context instead of pool, and no setting of KV type, flash attention or ubatch. Use it only for rough single-stream orientation.</p>
+<h2 id="localai-are-our-options-active">LocalAI: are our options active?</h2>
+<p>Build: staged <code>local-ai</code> and <code>lai-grpc-server</code> come from LocalAI master 2f622ad606 with 43 patches on llama.cpp 882eca0e0 (README versions table). The newer LocalAI master at the time of the audit has 43 commits since, 44 patches, pin e571a692a21a.
+Commits since 2f622ad606 that touch the backend, <code>pkg</code> or <code>core</code> and could change speed:
+- 43bfba93d6 patch 0093 (n-gram drafting by default with a self-off rule). Not applicable here: a MoE model with a draft model or MTP gets no n-gram drafter, and the commit says MoE models get the default off. No effect on off, A or B runs.
+- a184da5348 llama.cpp bump 882eca0e0 to e571a692a21a, with rebased patches 0010 (MMQ stream-k order, large rewrite), 0022, 0080, 0091. Upstream kernels and the first of these touch the MMQ path used by Q5_K/Q6_K experts: could change speed in either direction. Not measured.
+- 07dac8d9ce gallery recommends Qwen4 I-Balanced (a recommendation only, no default change). No serving-policy file (serving and draft policy sources) differs.
+A rebuild on the latest master is planned as a separate arm. The old build and its results stay in the repository. If LocalAI is rebuilt, stock llama.cpp must be rebuilt at the same llama.cpp pin, or the two cannot be compared.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Optimisation (patch list)</th>
+<th>Verdict</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paged KV, paged serving</td>
+<td>ACTIVE</td>
+<td>log <code>paged serving: on, prefill budget=-1</code> in every LocalAI server, also in off</td>
+</tr>
+<tr>
+<td>Preemption (<code>paged_preempt</code>)</td>
+<td>ACTIVE (set in the paged-on arm, default true in source)</td>
+<td>YAML arm option; no log line</td>
+</tr>
+<tr>
+<td>Prefill budget, admission groups</td>
+<td>ACTIVE as adaptive</td>
+<td>log <code>prefill budget=-1 (-1 = adaptive)</code>, <code>engine defaults: prefill_budget on, auto</code>. Admission groups: no log line, UNKNOWN</td>
+</tr>
+<tr>
+<td><code>cache_ram</code> 4096</td>
+<td>UNKNOWN</td>
+<td>in YAML, no log line with the limit. Disk prompt cache (20 GiB limit) is active</td>
+</tr>
+<tr>
+<td>Lazy mode</td>
+<td>UNKNOWN</td>
+<td>not in the harness YAML, no log line</td>
+</tr>
+<tr>
+<td>MTP auto policy (<code>spec_mode: auto</code>)</td>
+<td>ACTIVE, and it changes the result</td>
+<td>log <code>spec_mode: auto ... up to 6 tokens</code>; log <code>speculative drafting paused at 4 decoding streams</code>. the run log: LocalAI A generated 897 draft tokens against 92375 for stock in the same cell set</td>
+</tr>
+<tr>
+<td><code>spec_vocab_trim</code></td>
+<td>ACTIVE (auto) for MTP</td>
+<td>log <code>spec_vocab_trim: auto</code> in A, absent in B (no MTP head)</td>
+</tr>
+<tr>
+<td>Engram placement (0086)</td>
+<td>ACTIVE</td>
+<td>log <code>qwen4exp engram bytes=11520258048 policy=loader-default</code> (off, A); <code>policy=existing-fit: failed to create llama_context</code> in B, i.e. fell back to the plain fit</td>
+</tr>
+<tr>
+<td>Warmup prompt batch (0085), MoE cache preload (0091)</td>
+<td><code>localai_moe_cache_preload</code> listed "on" but the MoE cache is off ("moe_cache_mib" 0, status unchanged, no streaming): INACTIVE (not applicable). 0085: UNKNOWN</td>
+<td></td>
+</tr>
+<tr>
+<td>Fused gate/up MMQ for IQ experts (0092)</td>
+<td>INACTIVE, not applicable</td>
+<td>GGUF header: experts are Q5_K, Q6_K, Q8_0; no IQ2/IQ3. Switch shows "on" but no tensor matches</td>
+</tr>
+<tr>
+<td>MoE small-group MMVQ (0016)</td>
+<td>INACTIVE, not applicable</td>
+<td>switch detail <code>q5_0,mxfp4</code>; the model has neither</td>
+</tr>
+<tr>
+<td>Sparse FA for q4_0 (0094)</td>
+<td>INACTIVE, not applicable</td>
+<td>KV cache is f16</td>
+</tr>
+<tr>
+<td>MMQ stream-k order, FA ncols2, PDL stage, few-start, fast sample, graph arenas</td>
+<td>ACTIVE (switch "on", set_by default)</td>
+<td>log "engine defaults". Whether each kernel is hit by Q5_K on sm_121 UNKNOWN</td>
+</tr>
+<tr>
+<td><code>split_gate</code>, <code>small_k_inclusive</code></td>
+<td>INACTIVE, switched off by default</td>
+<td>log</td>
+</tr>
+<tr>
+<td>Qwen4-specific defaults</td>
+<td>ACTIVE: engram policy; <code>[mtp] embedded MTP head detected but spec_type already configured; leaving user choice intact</code> (our explicit <code>spec_type</code> wins)</td>
+<td>log</td>
+</tr>
+</tbody>
+</table></div>
+<p>Comparison with the LocalAI gallery YAML (the Qwen4 I-Balanced entry and its DFlash2 entry):</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Gallery YAML</th>
+<th>Our harness template</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spec_type</td>
+<td>draft-mtp (DFlash2: draft-dflash2, <code>draft_max:7</code>)</td>
+<td>off none, A draft-mtp, B draft-dflash2 with <code>spec_n_max:7</code></td>
+<td>MATCHED (A, B); off is ours</td>
+</tr>
+<tr>
+<td>paged_kv, paged_preempt</td>
+<td>true, true</td>
+<td>paged_kv default true; <code>paged_preempt:true</code> in the paged-on arm</td>
+<td>MATCHED</td>
+</tr>
+<tr>
+<td>parallel</td>
+<td>8</td>
+<td>32 / 16 / 8 by context and run</td>
+<td>DIFFERENT</td>
+</tr>
+<tr>
+<td>cache_ram, ubatch, batch</td>
+<td>4096, 2048, 2048</td>
+<td>4096, 2048, 2048</td>
+<td>MATCHED</td>
+</tr>
+<tr>
+<td>lazy_mode</td>
+<td>on</td>
+<td>absent</td>
+<td>DIFFERENT</td>
+</tr>
+<tr>
+<td>context_size</td>
+<td>131072</td>
+<td>262144 or 524288 (pool)</td>
+<td>DIFFERENT</td>
+</tr>
+<tr>
+<td>sampling</td>
+<td>temperature 1, top_k 20, top_p 0.95, min_p 0, repeat_penalty 1</td>
+<td>temperature 0, top_k 1; no penalty set</td>
+<td>DIFFERENT by design (greedy)</td>
+</tr>
+<tr>
+<td>model file</td>
+<td>the v1 file of the same quantization, 38006270240 bytes</td>
+<td>the v2 GGUF, 38006269984 bytes (v2)</td>
+<td>DIFFERENT file</td>
+</tr>
+<tr>
+<td>mmproj, function grammar</td>
+<td>set</td>
+<td>absent</td>
+<td>not relevant to speed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Options that could make LocalAI faster on this model and were not enabled: <code>spec_mode:fixed</code> or <code>adaptive</code> for MTP (auto pauses drafting at 4 streams); <code>lazy_mode:on</code> as in the gallery; <code>parallel</code> matched to real use (8) instead of 16 to 32; <code>draft_max</code> for MTP beyond the 6 chosen by auto; <code>prefill_budget</code> values 256 or 0 (arms exist in <code>harness/config/commands.json</code>, not run: the run log 18:05); <code>spec_mode</code> tuning for DFlash2 (auto up to 7). Not run yet: the paged-off arm.</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

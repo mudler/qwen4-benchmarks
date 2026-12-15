@@ -12,6 +12,8 @@ python3 -B -m unittest discover -s harness/extended
 python3 -B harness/extended/report.py
 ```
 
+To update the README and website, run the [site build](../site/) next.
+
 The report reads each `requests.jsonl` under `data/extended/`.
 It writes [the tables](../../reports/extended.md), [the charts](../../charts/extended/), and [the summary](../../data/extended/summary.csv).
 Prompt generation, replay, and decoding native IDs for output hashes require the `tokenizers` package.

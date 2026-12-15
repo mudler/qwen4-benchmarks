@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routed experts · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/experts.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#rtx-5090">RTX 5090</a><a href="#gb10">GB10</a><a href="#output-checks">Output checks</a><a href="#reproduction-limits">Reproduction limits</a></details>
+<article><h1 id="qwen4-routed-expert-tests">Qwen4 routed expert tests</h1>
+<p>The <a href="basalt.html">Basalt comparison</a> changed the weights and runtime together. These tests keep the standalone llama-server and vary one setting at a time. The original trials serve one stream. The <a href="#gb10-gather-follow-up">GB10 follow-up</a> also tests four and eight streams. All trials use a 32,768-token context with drafting disabled. The batch and microbatch limits are both 2,048 tokens.</p>
+<p><strong>Mixed</strong> uses the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/rtx5090/nvfp4/README.md">original GGUF</a> with NVFP4 gate and up projections and Q5_K down projections. <strong>NVFP4 down</strong> converts only the routed down projections to NVFP4. The converter starts from decoded Q5_K weights. Basalt calibrates its own pack from BF16 weights.</p>
+<p>The original tables show tokens/s at three prompt lengths. Each cell gives the median of nine requests across three process starts, excluding warmup. Decode covers the 127 tokens after the first token. <strong>Text matches</strong> counts identical outputs across all three lengths. Compare the disabled build with the public build, then each switch with the disabled build on the same weights.</p>
+<h2 id="rtx-5090">RTX 5090</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>Setting</th>
+<th style="text-align: right;">512 prefill</th>
+<th style="text-align: right;">4,096 prefill</th>
+<th style="text-align: right;">16,384 prefill</th>
+<th style="text-align: right;">16,384 decode</th>
+<th style="text-align: right;">Text matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixed</td>
+<td>Public build</td>
+<td style="text-align: right;">7,714</td>
+<td style="text-align: right;">13,943</td>
+<td style="text-align: right;">15,522</td>
+<td style="text-align: right;">205.57</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>All switches off</td>
+<td style="text-align: right;">7,899</td>
+<td style="text-align: right;">14,028</td>
+<td style="text-align: right;">15,507</td>
+<td style="text-align: right;">204.66</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>Reuse routes</td>
+<td style="text-align: right;">7,859</td>
+<td style="text-align: right;">14,119</td>
+<td style="text-align: right;">15,512</td>
+<td style="text-align: right;">205.93</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>Gather by token</td>
+<td style="text-align: right;">7,893</td>
+<td style="text-align: right;">14,129</td>
+<td style="text-align: right;">15,535</td>
+<td style="text-align: right;">206.02</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Public build</td>
+<td style="text-align: right;">8,207</td>
+<td style="text-align: right;">14,410</td>
+<td style="text-align: right;">16,068</td>
+<td style="text-align: right;">193.77</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>All switches off</td>
+<td style="text-align: right;">7,855</td>
+<td style="text-align: right;">14,606</td>
+<td style="text-align: right;">16,015</td>
+<td style="text-align: right;">197.22</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Reuse routes</td>
+<td style="text-align: right;">8,193</td>
+<td style="text-align: right;">14,442</td>
+<td style="text-align: right;">16,177</td>
+<td style="text-align: right;">196.75</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Gather by token</td>
+<td style="text-align: right;">7,313</td>
+<td style="text-align: right;">14,579</td>
+<td style="text-align: right;">16,045</td>
+<td style="text-align: right;">197.26</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Round to BF16</td>
+<td style="text-align: right;">8,108</td>
+<td style="text-align: right;">14,515</td>
+<td style="text-align: right;">16,013</td>
+<td style="text-align: right;">196.55</td>
+<td style="text-align: right;">0/27</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/timings.jsonl">Request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/summary.csv">All medians</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/contrasts.csv">Paired comparisons</a></p>
+<p>At 16,384 tokens, converting the down projections increased paired prefill by 3.45% on the public build. Paired decode fell 5.76%. All 27 measured responses changed. The GPU model buffer fell from 20,829.69 to 19,549.73 MiB. The converted model used the same batch limits and embedding placement.</p>
+<p>With the converted weights, route reuse gained 1.01% in paired prefill at 16,384 tokens. Gathering and BF16 rounding each changed the rate by less than 0.2%. The 512-token results varied more. For example, gathering with the converted weights ranged from 6,525 to 8,194 tokens/s. The small differences here do not establish a general speedup.</p>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/trace.csv">separate traces</a> recorded 78 route hits per 4,096-token request with the converted weights and zero with the mixed weights. Rounding produced 78 BF16 packing launches per request. The gather switch logged activation during startup. The trace cannot show how much time each kernel took.</p>
+<h2 id="gb10">GB10</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>Setting</th>
+<th style="text-align: right;">512 prefill</th>
+<th style="text-align: right;">4,096 prefill</th>
+<th style="text-align: right;">16,384 prefill</th>
+<th style="text-align: right;">16,384 decode</th>
+<th style="text-align: right;">Text matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixed</td>
+<td>Public build</td>
+<td style="text-align: right;">1,864</td>
+<td style="text-align: right;">2,605</td>
+<td style="text-align: right;">2,664</td>
+<td style="text-align: right;">57.49</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>All switches off</td>
+<td style="text-align: right;">1,888</td>
+<td style="text-align: right;">2,615</td>
+<td style="text-align: right;">2,674</td>
+<td style="text-align: right;">57.63</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>Reuse routes</td>
+<td style="text-align: right;">1,895</td>
+<td style="text-align: right;">2,614</td>
+<td style="text-align: right;">2,675</td>
+<td style="text-align: right;">57.14</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>Gather by token</td>
+<td style="text-align: right;">1,929</td>
+<td style="text-align: right;">2,726</td>
+<td style="text-align: right;">2,787</td>
+<td style="text-align: right;">57.16</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Public build</td>
+<td style="text-align: right;">1,920</td>
+<td style="text-align: right;">2,692</td>
+<td style="text-align: right;">2,755</td>
+<td style="text-align: right;">56.76</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>All switches off</td>
+<td style="text-align: right;">1,946</td>
+<td style="text-align: right;">2,698</td>
+<td style="text-align: right;">2,750</td>
+<td style="text-align: right;">57.01</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Reuse routes</td>
+<td style="text-align: right;">1,952</td>
+<td style="text-align: right;">2,696</td>
+<td style="text-align: right;">2,754</td>
+<td style="text-align: right;">56.90</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Gather by token</td>
+<td style="text-align: right;">2,021</td>
+<td style="text-align: right;">2,822</td>
+<td style="text-align: right;">2,887</td>
+<td style="text-align: right;">56.90</td>
+<td style="text-align: right;">27/27</td>
+</tr>
+<tr>
+<td>NVFP4 down</td>
+<td>Round to BF16</td>
+<td style="text-align: right;">1,949</td>
+<td style="text-align: right;">2,698</td>
+<td style="text-align: right;">2,754</td>
+<td style="text-align: right;">56.79</td>
+<td style="text-align: right;">0/27</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/timings.jsonl">Request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/summary.csv">All medians</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/contrasts.csv">Paired comparisons</a></p>
+<p>Gathering by token raised paired prefill at 16,384 tokens by 4.17% with mixed weights and 4.95% with converted weights. At 4,096 tokens the gains were 4.16% and 4.72%. Both comparisons use the disabled build on the same weights. All 54 measured outputs matched their controls.</p>
+<p>Decode varied across starts. With mixed weights and 16,384 tokens, the paired gather ratios were 0.998, 0.999 and 0.762. The third start also lost about 25% at both shorter lengths. All three starts passed the load checks. The median hides this slowdown, and the measurements do not identify its cause.</p>
+<p>On the public build, converting the down projections increased 16,384-token paired prefill by 3.18% and reduced decode by 1.67%. All 27 outputs changed. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/trace.csv">dispatch traces</a> recorded 78 route hits per converted request and zero on mixed weights. In a separate temperature 0.7 probe, the mixed control, reuse and gather runs returned the same loop of 103 identical characters. The greedy timing requests passed the repetition checks.</p>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/metadata.txt">GB10 hardware and toolchain</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/files.sha256">Build hashes</a></p>
+<h3 id="gb10-gather-follow-up">GB10 gather follow-up</h3>
+<p>We repeated the mixed-weight comparison with the public build, the experimental build with all switches off and the same build with gather enabled. The six starts include the original three. Each start used a warmup and three measured prompts at each length. All 54 measured gather outputs matched both controls.</p>
+<p>The table reports the median change from the disabled build. We paired the same prompts within each start and then took the median of the six start medians. A negative time to first token (TTFT) change means the first token arrived sooner. Total throughput includes prefill.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Prompt tokens</th>
+<th style="text-align: right;">Prefill</th>
+<th style="text-align: right;">TTFT</th>
+<th style="text-align: right;">Decode</th>
+<th style="text-align: right;">Total throughput</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">+2.88%</td>
+<td style="text-align: right;">−3.17%</td>
+<td style="text-align: right;">−0.67%</td>
+<td style="text-align: right;">−0.09%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">+4.26%</td>
+<td style="text-align: right;">−4.06%</td>
+<td style="text-align: right;">−0.42%</td>
+<td style="text-align: right;">+1.35%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">+4.45%</td>
+<td style="text-align: right;">−4.01%</td>
+<td style="text-align: right;">−0.21%</td>
+<td style="text-align: right;">+3.23%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 16,384 tokens, gather raised prefill in all six starts, with gains from 3.81% to 4.76%. The third start lost 23.84% in decode and 5.39% in total throughput. In starts four through six the largest decode loss at this length was 1.62%. The cause of the third run's slowdown remains unknown.</p>
+<p>At four and eight streams, each setting had one fresh process and three measured bursts of 512-token prompts. Total throughput changed by +0.26% and +1.51% relative to the disabled build, or −3.02% and +2.39% relative to the public build. These are paired burst changes. One start per setting gives little information about variability.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Streams</th>
+<th style="text-align: right;">Public tokens/s</th>
+<th style="text-align: right;">Disabled tokens/s</th>
+<th style="text-align: right;">Gather tokens/s</th>
+<th style="text-align: right;">Gather matches disabled</th>
+<th style="text-align: right;">Gather matches public</th>
+<th style="text-align: right;">Disabled matches public</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">120.88</td>
+<td style="text-align: right;">116.93</td>
+<td style="text-align: right;">117.23</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">0/12</td>
+<td style="text-align: right;">3/12</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">152.39</td>
+<td style="text-align: right;">152.18</td>
+<td style="text-align: right;">156.52</td>
+<td style="text-align: right;">4/24</td>
+<td style="text-align: right;">2/24</td>
+<td style="text-align: right;">2/24</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two controls often returned different text under concurrency. These results cannot establish numerical equivalence or isolate the effect of gather on output.</p>
+<p>A <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/gather/probe.json">separate dispatch check</a> disabled model warmup and CUDA graphs. A one-token prompt followed by 128 generated tokens triggered neither the gather marker nor its scatter kernel. A 4,096-token prompt followed by 128 generated tokens triggered the marker once and the kernel 78 times. This checks which path ran in those requests. It does not rule out other effects on timing.</p>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/gather/timings.jsonl">Request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/gather/summary.csv">Medians</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/gather/contrasts.csv">Paired changes by start</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/experts/qualify.md">Replay</a></p>
+<h2 id="output-checks">Output checks</h2>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/quality.csv">RTX 5090</a> and <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/quality.csv">GB10</a> runs each scored 4,092 next-token positions from the same passage. The table gives perplexity for the test run, mean KL divergence from the reference distribution in nats, and agreement on the most probable token.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>GPU</th>
+<th>Reference</th>
+<th>Test</th>
+<th style="text-align: right;">Perplexity</th>
+<th style="text-align: right;">Mean KL</th>
+<th style="text-align: right;">Top token agrees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTX 5090</td>
+<td>Mixed</td>
+<td>Mixed</td>
+<td style="text-align: right;">2.9683</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>RTX 5090</td>
+<td>Mixed</td>
+<td>NVFP4 down</td>
+<td style="text-align: right;">2.9998</td>
+<td style="text-align: right;">0.1430</td>
+<td style="text-align: right;">88.807%</td>
+</tr>
+<tr>
+<td>RTX 5090</td>
+<td>NVFP4 down</td>
+<td>NVFP4 down</td>
+<td style="text-align: right;">2.9998</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>RTX 5090</td>
+<td>NVFP4 down</td>
+<td>NVFP4 down with BF16 rounding</td>
+<td style="text-align: right;">3.0423</td>
+<td style="text-align: right;">0.1401</td>
+<td style="text-align: right;">88.465%</td>
+</tr>
+<tr>
+<td>GB10</td>
+<td>Mixed</td>
+<td>Mixed</td>
+<td style="text-align: right;">2.9475</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>GB10</td>
+<td>Mixed</td>
+<td>NVFP4 down</td>
+<td style="text-align: right;">3.0516</td>
+<td style="text-align: right;">0.1471</td>
+<td style="text-align: right;">87.879%</td>
+</tr>
+<tr>
+<td>GB10</td>
+<td>NVFP4 down</td>
+<td>NVFP4 down</td>
+<td style="text-align: right;">3.0516</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>GB10</td>
+<td>NVFP4 down</td>
+<td>NVFP4 down with BF16 rounding</td>
+<td style="text-align: right;">3.0179</td>
+<td style="text-align: right;">0.1343</td>
+<td style="text-align: right;">89.101%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The BF16 switch rounds the input to the down projection before packing it into FP4. It changed every measured response without a measurable prefill gain. The two identity checks used compressed reference log probabilities, which can introduce small differences. This passage cannot establish general model quality.</p>
+<p>The operator tests passed all 20 cases in each mode on <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/checks.csv">RTX 5090</a> and <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/gb10/checks.csv">GB10</a>. A separate test changed the expert assignments between passes and included skipped rows. With route reuse or gathering, the raw output matched the disabled build. Those checks cover specific inputs. They cannot establish exactness for every model.</p>
+<h2 id="reproduction-limits">Reproduction limits</h2>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/experts/README.md">replay instructions</a> cover the public build, weight conversion, and summary calculations. Independent conversions on both devices produced byte-identical GGUF files. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/payloads.csv">tensor hashes</a> show 40 changed projections, 40 new scale tensors, and 1,064 unchanged payloads. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/conversion.txt">conversion</a> had 9.48% relative L2 error against the decoded Q5_K down weights.</p>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/experts/experimental.sha256">experimental patches and tests</a> have published hashes only. Rebuilding the experimental binary requires those files. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/files.sha256">build hashes</a> distinguish the public and experimental CUDA libraries. <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/experts/rtx5090/metadata.txt">Hardware and toolchain details</a> include both model hashes.</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

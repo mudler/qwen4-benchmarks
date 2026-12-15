@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GB10 routing checks · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/gb10-holdout.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#single-stream-results">Single-stream results</a><a href="#concurrent-requests">Concurrent requests</a><a href="#ordered-token-comparisons">Ordered token comparisons</a><a href="#dispatch-and-masked-experts">Dispatch and masked experts</a><a href="#reproduction-and-limits">Reproduction and limits</a></details>
+<article><h1 id="gb10-holdout-for-direct-packing-of-qwen4-expert-activations">GB10 holdout for direct packing of Qwen4 expert activations</h1>
+<p>On one GB10, patch 0114 reduced time to first token in <strong>24 of 24 single-stream pairs</strong>. The median paired reduction was 1.86% at 4,096 tokens and 1.94% at 16,384 tokens. All 32 paired text hashes for those prompts matched, including warmups. The four-stream control took longer to return the first token in all six pairs.</p>
+<p>This run used the same prompts and mixed weights as the <a href="gb10-direct.html">earlier pilot</a> with a new build and fresh launches. The holdout tests whether the result repeated after the implementation changed. The prompts came from the same benchmark workload. The new implementation clears skipped expert rows and checks tensor layout, buffer reuse and device eligibility before it dispatches the direct kernel.</p>
+<h2 id="single-stream-results">Single-stream results</h2>
+<p>Both settings use the same standalone server and CUDA library. <strong>Disabled</strong> sets <code>LLAMA_LOCALAI_DIRECT_PACK=0</code>. <strong>Default</strong> leaves the variable unset. Each setting has four launches and three timed prompts per length per launch. The table shows medians for the two settings and the median and range of changes within pairs.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Prompt tokens</th>
+<th>Metric</th>
+<th style="text-align: right;">Disabled</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Paired change</th>
+<th style="text-align: right;">Paired range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>Prefill, tokens/s</td>
+<td style="text-align: right;">2,728.08</td>
+<td style="text-align: right;">2,776.42</td>
+<td style="text-align: right;">+1.82%</td>
+<td style="text-align: right;">+1.04 to +2.21%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>First token, ms</td>
+<td style="text-align: right;">1,568.06</td>
+<td style="text-align: right;">1,539.41</td>
+<td style="text-align: right;">−1.86%</td>
+<td style="text-align: right;">−2.54 to −0.98%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>Decode, tokens/s</td>
+<td style="text-align: right;">58.78</td>
+<td style="text-align: right;">58.69</td>
+<td style="text-align: right;">−0.58%</td>
+<td style="text-align: right;">−1.61 to +2.41%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>Total output, tokens/s</td>
+<td style="text-align: right;">34.32</td>
+<td style="text-align: right;">34.57</td>
+<td style="text-align: right;">+0.38%</td>
+<td style="text-align: right;">−0.04 to +2.09%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>Prefill, tokens/s</td>
+<td style="text-align: right;">2,784.11</td>
+<td style="text-align: right;">2,840.28</td>
+<td style="text-align: right;">+1.94%</td>
+<td style="text-align: right;">+1.72 to +2.31%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>First token, ms</td>
+<td style="text-align: right;">6,102.71</td>
+<td style="text-align: right;">5,978.68</td>
+<td style="text-align: right;">−1.94%</td>
+<td style="text-align: right;">−2.57 to −1.48%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>Decode, tokens/s</td>
+<td style="text-align: right;">57.33</td>
+<td style="text-align: right;">57.39</td>
+<td style="text-align: right;">−0.14%</td>
+<td style="text-align: right;">−2.04 to +1.91%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>Total output, tokens/s</td>
+<td style="text-align: right;">15.40</td>
+<td style="text-align: right;">15.62</td>
+<td style="text-align: right;">+1.38%</td>
+<td style="text-align: right;">+0.91 to +2.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each launch started a new server. The order was <code>1a 0a 0b 1b 1c 0c 0d 1d</code>, where 0 means disabled and 1 means default. Each launch ran 4,096-token prompts, then 16,384-token prompts. Each length had one warmup, followed by three timed 128-token requests. Pairs use the same letter and prompt. The 12 pairs per length reuse three prompts. The ranges describe these observations on one machine.</p>
+<p>Every timed pair improved prefill. The four launch-level median prefill changes ranged from +1.74% to +1.89% at 4,096 tokens and +1.81% to +2.20% at 16,384 tokens. Decode varied in both directions. Total output rate includes prefill. It improved in 11 of 12 pairs at 4,096 tokens and all 12 at 16,384.</p>
+<h3 id="longer-generation">Longer generation</h3>
+<p>With 4,096 prompt tokens and 512 generated tokens, total output rate barely changed. This control disabled end-of-sequence stopping and ran in order <code>0a 1a 1b 0b</code>. Each launch had a warmup and two timed requests. All six text hashes matched across settings, including warmups.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Disabled</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Paired change</th>
+<th style="text-align: right;">Paired range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prefill, tokens/s</td>
+<td style="text-align: right;">2,727.63</td>
+<td style="text-align: right;">2,776.56</td>
+<td style="text-align: right;">+2.09%</td>
+<td style="text-align: right;">+1.47 to +2.76%</td>
+</tr>
+<tr>
+<td>First token, ms</td>
+<td style="text-align: right;">1,577.12</td>
+<td style="text-align: right;">1,546.60</td>
+<td style="text-align: right;">−2.22%</td>
+<td style="text-align: right;">−3.19 to −1.22%</td>
+</tr>
+<tr>
+<td>Decode, tokens/s</td>
+<td style="text-align: right;">57.26</td>
+<td style="text-align: right;">57.09</td>
+<td style="text-align: right;">−0.34%</td>
+<td style="text-align: right;">−0.42 to −0.02%</td>
+</tr>
+<tr>
+<td>Total output, tokens/s</td>
+<td style="text-align: right;">48.79</td>
+<td style="text-align: right;">48.80</td>
+<td style="text-align: right;">+0.06%</td>
+<td style="text-align: right;">−0.18 to +0.45%</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four timed pairs reached the first token sooner and decoded slightly slower. Two completed faster overall.</p>
+<h3 id="earlier-build-comparison">Earlier build comparison</h3>
+<p>Disabling a switch leaves the new CUDA code in the binary. To check for differences from the earlier build, we restored the four original CUDA sources, removed the new header and rebuilt the server. We verified which CUDA library each process loaded. Neither build had the switch set.</p>
+<p>The order was <code>0a 1a 1b 0b</code>, with 0 for the earlier build and 1 for the candidate. Each launch used one warmup and two timed requests per length with 128 generated tokens. All 12 paired texts matched, including warmups. Each percentage below is the median of four paired changes.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Prompt tokens</th>
+<th style="text-align: right;">Earlier prefill, tokens/s</th>
+<th style="text-align: right;">Candidate prefill, tokens/s</th>
+<th style="text-align: right;">Prefill change</th>
+<th style="text-align: right;">First-token time change</th>
+<th style="text-align: right;">Decode change</th>
+<th style="text-align: right;">Total rate change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">2,736.34</td>
+<td style="text-align: right;">2,778.56</td>
+<td style="text-align: right;">+1.48%</td>
+<td style="text-align: right;">−1.81%</td>
+<td style="text-align: right;">+0.07%</td>
+<td style="text-align: right;">+0.89%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">2,804.90</td>
+<td style="text-align: right;">2,849.21</td>
+<td style="text-align: right;">+1.49%</td>
+<td style="text-align: right;">−1.69%</td>
+<td style="text-align: right;">−0.08%</td>
+<td style="text-align: right;">+1.31%</td>
+</tr>
+</tbody>
+</table></div>
+<p>All eight paired requests improved prefill and returned the first token sooner. Seven completed faster overall.</p>
+<h2 id="concurrent-requests">Concurrent requests</h2>
+<p>Each stream sent a different 512-token prompt and requested 128 output tokens. The launch order was <code>1a 0a 0b 1b</code> per stream count. Each setting had six measured bursts. The first-token metric uses the median across requests within a burst. Output rates cover the entire burst. The text counts include warmups.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Streams</th>
+<th>Metric</th>
+<th style="text-align: right;">Disabled</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Paired change</th>
+<th style="text-align: right;">Paired range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td>First token, ms</td>
+<td style="text-align: right;">963.60</td>
+<td style="text-align: right;">980.61</td>
+<td style="text-align: right;">+2.09%</td>
+<td style="text-align: right;">+1.17 to +3.01%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Total output, tokens/s</td>
+<td style="text-align: right;">118.60</td>
+<td style="text-align: right;">115.61</td>
+<td style="text-align: right;">−1.79%</td>
+<td style="text-align: right;">−4.32 to +2.73%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>First token, ms</td>
+<td style="text-align: right;">1,995.36</td>
+<td style="text-align: right;">2,005.82</td>
+<td style="text-align: right;">−0.18%</td>
+<td style="text-align: right;">−1.80 to +3.60%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Total output, tokens/s</td>
+<td style="text-align: right;">152.22</td>
+<td style="text-align: right;">153.67</td>
+<td style="text-align: right;">+0.94%</td>
+<td style="text-align: right;">−1.27 to +1.01%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four-stream output hashes matched for 7 of 32 paired requests. When the setting stayed the same across launches a and b, 6 of 16 repeated exactly with the switch disabled and 4 of 16 with the default. At eight streams the two settings matched on 18 of 64 paired requests. Repeats within one setting matched on 4 of 32 with the switch disabled and 6 of 32 with the default.</p>
+<p>At four streams the median burst output rate fell 2.68% in launch pair a and rose 1.23% in b. At eight streams it rose 1.01% and 0.92%. The scheduler can combine requests into different batches. The timed bursts had no kernel trace. They measure serving behavior with each setting and cannot identify the cause of the text differences.</p>
+<h2 id="ordered-token-comparisons">Ordered token comparisons</h2>
+<p>The streaming runs compare SHA-256 hashes of the UTF-8 completion text. A separate check sent the prompts as one array to <code>/completion</code> and compared the 128 returned token IDs per request by input index. It used seed 1 at temperatures 0 and 0.65 with end-of-sequence stopping disabled. The server could still assign an input to a different slot.</p>
+<p>In the first check, each server had already handled the timed requests. The two temperatures gave the same counts of fully matching completions.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Streams</th>
+<th style="text-align: right;">Prompt tokens</th>
+<th style="text-align: right;">Same slot, exact sequences per temperature</th>
+<th style="text-align: right;">Different slot, exact sequences per temperature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4,096 and 16,384</td>
+<td style="text-align: right;">2/2</td>
+<td style="text-align: right;">No reassignment</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">2/2</td>
+<td style="text-align: right;">0/2</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">5/5</td>
+<td style="text-align: right;">0/3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across both temperatures, all 18 requests that kept their slot matched in all 2,304 token positions. All ten reassigned requests diverged. A slot match alone cannot establish equal execution order or explain what caused a difference.</p>
+<h3 id="fresh-process-check">Fresh-process check</h3>
+<p>The second check sent grouped requests first in each new server process. At four and eight streams all 24 paired requests kept their slot and matched exactly, including all 1,536 greedy and 1,536 sampled token positions. These were scheduling controls. <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-holdout/fresh.csv">Fresh-process traces</a> showed <strong>zero direct packing launches</strong> under either setting. The two settings produced identical kernel counts by name and launch dimensions within each stream count. Each four-stream process launched 1,247,304 kernels. Each eight-stream process launched 1,345,325.</p>
+<p>The same traced processes then handled two independent bursts each. Only 3 of 8 completions matched at four streams and 2 of 16 at eight. These runs show that output can vary without the direct kernel. The published counts do not capture launch order.</p>
+<h2 id="dispatch-and-masked-experts">Dispatch and masked experts</h2>
+<p>The eligible graph has NVFP4 gate and up projections, SwiGLU and a Q5_K down projection. Patch 0114 writes the SwiGLU result directly into packed Q8_1 rows and reuses the expert order. It requires one integrated SM121 GPU, eight of 256 experts, dimensions of 2,048 and 512 and a microbatch of 2,044 or 2,048 tokens. Graph, precision and memory checks further restrict dispatch.</p>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-holdout/profile.csv">Separate traces</a> counted kernel launches from request start to first text. The counts below are per request after warmup. The warmups gave the same counts.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Tokens</th>
+<th>Setting</th>
+<th style="text-align: right;">Gate and up</th>
+<th style="text-align: right;">Separate packing</th>
+<th style="text-align: right;">Routing</th>
+<th style="text-align: right;">Direct packing</th>
+<th style="text-align: right;">Skipped-row cleanup</th>
+<th style="text-align: right;">Down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>Disabled</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td>Default</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>Disabled</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">624</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">312</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>Default</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">312</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-holdout/backend.csv">Eight backend cases</a> exercised both microbatch sizes with active IDs, partially masked IDs, all IDs masked and zero input with active IDs. The reference graph inserted a copy before the down projection to prevent direct packing. Both output buffers started with nonzero bytes. The test checked every output value against the reference and required zero rows for masked IDs and zero input. All eight cases passed under both settings. The default launched direct packing eight times. The disabled run launched it zero times.</p>
+<h2 id="reproduction-and-limits">Reproduction and limits</h2>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/gb10-holdout/README.md">replay instructions</a> include source and binary hashes, recorded <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-holdout/requests.csv">requests</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-holdout/ordered.csv">ordered checks</a> and commands to recalculate the tables. The server used <a href="https://github.com/mudler/LocalAI/commit/74907abc7924d4b26ca8ee23abb9db9f955dd5e3">LocalAI 74907abc</a> with <a href="https://github.com/mudler/LocalAI/commit/6b8409fcc6aa1d01b2f21239bc9d9302c25f9e6a">patch 0114</a> on <a href="https://github.com/ggml-org/llama.cpp/commit/d6affb538d63b02a8d7166b8a0ff3a1add18d522">llama.cpp d6affb53</a>. The <a href="https://huggingface.co/WhiskyAKM/Qwen4-35B-A3B-NVFP4-GGUF/tree/7bf7807b760670652d8f68e5255837e0e063e46a">WhiskyAKM mixed GGUF</a> had SHA-256 <code>d909d4900f9a7e3539be6cd0ecf0de3d40dfd1c96373c15b0f5cdee43b74ae50</code>.</p>
+<p>The server used a shared 32,768-token context, FP16 key and value caches, Flash Attention, 2,048-token logical and physical batches and CPU per-layer token embeddings. Drafting, weight repacking and prompt reuse were off. Rates exclude startup, warmups, profiling and token checks. One timed eight-stream burst in the default setting recorded 256 KiB of server disk reads. The table retains that burst. No other timed burst registered a read. No server process had sampled swap use.</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

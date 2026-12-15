@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known issues · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/known-issues.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#suspect-cells-not-charted">Suspect cells (not charted)</a><a href="#metrics-that-are-not-valid-everywhere">Metrics that are not valid everywhere</a><a href="#drafting-and-speed">Drafting and speed</a><a href="#stock-llamacpp-dflash2-run">Stock llama.cpp DFlash2 run</a><a href="#servers-that-did-not-start">Servers that did not start</a><a href="#harness-changes-during-the-phase">Harness changes during the phase</a><a href="#settings-that-differed-between-engines-audit-of-smoke-phase-1">Settings that differed between engines (audit of smoke phase 1)</a><a href="#limits-of-the-smoke-data">Limits of the smoke data</a></details>
+<article><h1 id="known-issues-and-suspect-cells">Known issues and suspect cells</h1>
+<blockquote>
+<p><strong>SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). The engines ran with different server shapes (see the settings audit). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.</strong></p>
+</blockquote>
+<p>This page lists cells that failed a sanity check, metrics that are not valid for some cells, and harness limits found in the smoke phase. Suspect cells are shown in the report tables with a dagger and are not drawn in the charts. Nothing here is a finding about an engine: the cause of each item is not established unless it says so.</p>
+<h2 id="suspect-cells-not-charted">Suspect cells (not charted)</h2>
+<p>Rules, applied to every cell by <code>harness/build_report.py</code>: a short cell whose median first token takes more than 5 s (the other short cells are under 3.3 s), or a speed cell where not every request completed.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run</th>
+<th>context</th>
+<th>cell</th>
+<th>rule</th>
+<th>detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ollama, no drafting</td>
+<td>128k</td>
+<td>long-4096</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td>128k</td>
+<td>short-P1</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 96.4 s; end-to-end 1.30 tok/s; decode 56.4 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td>128k</td>
+<td>short-P4</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 6.7 s; end-to-end 41.02 tok/s; decode 21.8 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>128k</td>
+<td>4k-fit-P1</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>128k</td>
+<td>long-4096</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>128k</td>
+<td>short-P1</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 68.5 s; end-to-end 1.82 tok/s; decode 67.1 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>128k</td>
+<td>short-P4</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 6.8 s; end-to-end 27.11 tok/s; decode 11.1 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td>256k</td>
+<td>long-4096</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td>256k</td>
+<td>short-P1</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 95.7 s; end-to-end 1.31 tok/s; decode 57.0 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td>256k</td>
+<td>short-P4</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 6.7 s; end-to-end 40.45 tok/s; decode 21.4 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>256k</td>
+<td>4k-fit-P1</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>256k</td>
+<td>long-4096</td>
+<td>requests did not complete</td>
+<td>0 of 1 requests completed in a speed cell</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>256k</td>
+<td>short-P1</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 68.6 s; end-to-end 1.81 tok/s; decode 64.4 tok/s per stream</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td>256k</td>
+<td>short-P4</td>
+<td>first token over 5 s for a 128-token prompt (the other cells of this family are under 3.3 s)</td>
+<td>TTFT p50 9.5 s; end-to-end 27.60 tok/s; decode 17.5 tok/s per stream</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ollama-short-cells-slow-first-token-read-only-analysis-of-the-raw-files">Ollama short cells: slow first token (read-only analysis of the raw files)</h3>
+<p>What the raw files show (128k, no drafting; the MTP run looks the same). Times are from Ollama's own response fields and from its server log. The log and the response agree.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Request (same server, in order)</th>
+<th style="text-align: right;">load_duration</th>
+<th style="text-align: right;">prompt_eval_duration</th>
+<th style="text-align: right;">prompt tokens</th>
+<th style="text-align: right;">prompt tokens from cache</th>
+<th style="text-align: right;">eval_duration</th>
+<th style="text-align: right;">output tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>warmup before <code>short-P1</code> (1-token prompt)</td>
+<td style="text-align: right;">122.5 s</td>
+<td style="text-align: right;">13.5 s</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.13 s</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>scored <code>short-P1</code> (1 request)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">96.4 s</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.25 s</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td>warmup before <code>short-P4</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.03 s</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.14 s</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>scored <code>short-P4</code>, request 0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.7 s</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">6.5 s</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td>scored <code>short-P4</code>, requests 1 to 3 (4 in parallel)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.6 s</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.8 s</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td>warmup before <code>long-65536</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.03 s</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.15 s</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>scored <code>long-65536</code> (65,536 tokens)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">27.6 s</td>
+<td style="text-align: right;">65,536</td>
+<td style="text-align: right;">2,048</td>
+<td style="text-align: right;">5.4 s</td>
+<td style="text-align: right;">256</td>
+</tr>
+</tbody>
+</table></div>
+<p>Parameters of these runs: <code>num_ctx</code> 131072 in every request and in the Modelfile; <code>OLLAMA_NUM_PARALLEL</code> 6, so the server held 6 slots of 131072 tokens (786,432 cells, f16 KV cache, 42 of 42 layers on the GPU); <code>keep_alive</code> -1; <code>num_batch</code> 2048; <code>raw</code> true; temperature 0, seed 1.</p>
+<p>What can be established:
+- The model was not loaded before the first request. <code>ollama create</code> only registers it. The load (122.5 s) happened inside the warmup request, so the model was warm for the scored request (<code>load_duration</code> is 0 there).
+- The slowness is in the prompt evaluation, not in decode. Decode of the same request ran at 56.8 tok/s, in the range of the other engines. Token counting is not involved.
+- The server log shows the first 124 prompt tokens of <code>short-P1</code> taking 83.6 s (1.48 tok/s), then 4 more tokens. The same server evaluated 65,536 tokens at about 2,370 tok/s a few cells later. The very first request (1 token) also took 13.5 s.
+- The slow evaluation shrinks with use: 96.4 s for the first 128-token prompt, 3.7 to 6.6 s per 128-token prompt in the next cell, then normal speed. Per prompt token this is about 750 ms, then about 50 ms, then under 0.5 ms. This looks like a first-use cost of the server, but the log does not say what it is.
+- Prompt caching was not bypassed. The harness has no way to turn it off through the Ollama API. The prompts share the prefix <code>Record 0:</code> and the server reused 124 of 128 tokens for <code>short-P4</code> request 0 (from the <code>short-P1</code> slot). That explains the two different <code>prompt_eval_duration</code> values inside the P4 burst. It does not explain the 96 s, because that request had no cache hit.
+- The 4 parallel prompts of <code>short-P4</code> ran at 19.4 tok/s each, which is also slow against the long-prompt rate.
+- In the log, the Ollama CUDA library list reports <code>skipping CUDA device - compute capability not in compiled architectures</code> for this GPU (compute capability 12.1) in one library directory, and then a second library is used (<code>cuda_v13</code>) with 42 of 42 layers offloaded. Whether a missing kernel build (just-in-time compilation on first use) explains the slow first requests is a hypothesis. The files cannot confirm it.</p>
+<p>What needs a new run: whether the cost is a one-time warm-up and what causes it. The smoke job had one rep and ran <code>short-P1</code> right after the load, so the cell order and the cause are mixed.</p>
+<p>Minimum rerun (Ollama only, no drafting, 128k, about 10 minutes of GPU time after the 2 minute load): start the server as in the smoke job, then send, in this order and on the same server, <code>short-P1</code> prompts of 128 tokens (distinct prefixes) five times in a row, then <code>short-P4</code> twice, then <code>long-4096</code> twice. Keep the server log. If <code>prompt_eval_duration</code> of the 128-token prompts falls from tens of seconds to well under 1 s by the second or third request, the first-token times in this phase are a warm-up effect, and the harness needs 128-token warm-up requests before scoring Ollama. If it stays slow, the cause is in the settings or the build and needs a second run with the CUDA kernel cache enabled and kept between runs. The <code>long-4096</code> runs also show whether the <code>token repeat limit reached</code> abort repeats.</p>
+<p>Until then, Ollama's short-request cells stay suspect: they are listed in the table, not charted.</p>
+<h3 id="ollama-requests-that-stopped-early">Ollama requests that stopped early</h3>
+<p><code>long-4096</code> and <code>4k-fit-P1</code> of Ollama: the server ended the stream with the error <code>prediction aborted, token repeat limit reached</code> after about 107 to 109 of the 256 output tokens. The harness counts the request as not completed (0 of 1). The cause is not established.</p>
+<h2 id="metrics-that-are-not-valid-everywhere">Metrics that are not valid everywhere</h2>
+<ul>
+<li><strong>Prefill tok/s</strong> is the speed that the server reports for the largest prompt line in its log. It is valid for cells with one request alone. For cells with several simultaneous requests the harness picks one line, and values differ by a factor of ten between runs of the same cell. Only single-request cells are charted.</li>
+<li><strong>End-to-end tok/s</strong> includes the prefill wait. For <code>long-65536</code> and the <code>longctx</code> cells almost all of the wall time is prefill, so it is not a decode speed. The reports show prefill, TTFT and decode speed as separate tables.</li>
+<li><strong>Equal-work label.</strong> The harness checks the input length that the server reports. LocalAI returns zero for the prompt token count in its stream, so the check cannot confirm the input, and the label for LocalAI cells is <code>unequal work</code> in <code>summary_cells.csv</code>. The label is a limit of the check, not a measured difference. No equal-work claim is made for LocalAI cells in this phase.</li>
+<li><strong>Acceptance rate</strong> has different sources. Stock llama.cpp and Ollama report drafted and accepted counts per request. LocalAI is read from one log line with a small denominator (for example 29 of 30 at <code>short-P1</code> MTP, against 73 of 176 for stock llama.cpp in the same cell). The rates are not comparable between engines.</li>
+<li><strong>Output below the cap.</strong> In 84 cell rows, some requests ended with a few tokens fewer than the cap (for example 254 of 256). The harness counts output tokens by tokenizing the streamed text, so a count can differ from the server count by a token or two. These cells are marked with a double dagger and are not equal work. Most of them are drafting runs. The cause is not established.</li>
+<li><strong>Drafted text differs from the no-drafting text.</strong> In most cells of the MTP and DFlash2 runs the text is not identical to the no-drafting run (see the last table of each report). The no-drafting run is not repeated in this phase, so its stability is not measured. The cause is not established.</li>
+</ul>
+<h2 id="drafting-and-speed">Drafting and speed</h2>
+<ul>
+<li><strong>Smoke phase 1 DFlash2 numbers predate a drafter fix.</strong> All DFlash2 rows of phase 1 were measured without the DFlash2 tap fix (patch <code>0095-dflash2-attn-mix-tap</code> of the LocalAI series). See the separate <a href="dflash2-drafting.html">DFlash2 drafting measurement</a>.</li>
+</ul>
+<p>Question: why does drafting (MTP and DFlash2) give little or no speedup in these tables? These are findings from the raw files of the smoke phase. They draw no conclusion about an engine. More probe runs are planned, and the results will be added here.</p>
+<ol>
+<li><strong>MTP gain is consistent with the measured acceptance.</strong> For stock llama.cpp at 128k, <code>short-P1</code>: decode takes 17.0 ms per token without drafting and 15.1 ms with MTP (+13 percent decode speed). The acceptance rate is 0.42, which is 2.23 tokens per step. The MTP step takes 33.7 ms, which is 1.98 times a plain step. Rows: <code>data/summary_cells.csv</code> (engine <code>stock</code>, runs <code>off</code> and <code>A</code>, cell <code>short-P1</code>, ctx 131072). From P4 up, the gain is gone in these tables. A verify step costs about twice a plain step on this mixture-of-experts model, so the break-even acceptance is high. On the 4K-prompt cell <code>long-4096</code> the acceptance is 0.91 and decode is 87 percent faster (same file, cell <code>long-4096</code>).</li>
+<li><strong>The short-cell prompt is hard to draft.</strong> It is a list of about 50 words (random nouns and colours): no code and no long repeats. Sampling is greedy (temperature 0, seed 1), <code>ignore_eos</code> is on and the prompt cache is off. The cells with a 4K prompt and with a 100K prompt accept more (0.91 and 0.97 for stock MTP).</li>
+<li><strong>Confounds in the smoke phase.</strong>
+   - The stock MTP run used 16 slots (<code>-np 16</code>) because its 32-slot server was killed by the memory guard. The no-drafting and DFlash2 runs used 32 slots. See <code>data/servers.csv</code> (stock, run <code>A</code>, 128k).
+   - Stock MTP used the default maximum draft length of the server (about 3 tokens). LocalAI uses an automatic maximum of 6, a minimum probability of 0.75 and one drafting stream. The stock arm with matched limits (<code>stock-matched</code>) was not run.
+   - One rep per cell, so no noise estimate.</li>
+<li><strong>Stock DFlash2 acceptance is suspect (under investigation).</strong> At <code>short-P1</code> the acceptance is 0.147 (63 of 428 drafted tokens). On <code>long-4096</code> it is 2 of 1,743 drafted tokens (0.1 percent), and the text of that cell collapsed into repeated words. LocalAI, built with the same drafter file, accepts 0.53 on <code>long-4096</code> and decodes at 49 tok/s against 42 tok/s without drafting. The stock DFlash2 rows are therefore marked as under investigation. They stay in the tables and CSV files; nothing is removed. The LocalAI DFlash2 rows are the more plausible DFlash2 numbers so far, but the two builds differ in more than one setting. A probe run with code, prose, copy-paste and long-copy prompts is in progress.</li>
+</ol>
+<h3 id="follow-up-probe-different-machine">Follow-up probe (different machine)</h3>
+<p>A separate probe ran on a different machine, an NVIDIA Thor-class device, with unpatched llama.cpp at commit e571a692, the same GGUF file (same hash), greedy decoding, 3 reps and thinking off. It compares speed with drafting off. Values are acceptance rate and speed relative to no drafting (for example 1.37x). MTP uses the draft length shown (n1, n2, n3). DFlash2 uses n3 or n7. This probe is a different machine, so its absolute speeds are not comparable with the tables above. It is not part of the smoke phase data.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>MTP</th>
+<th>DFlash2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code (48-token prompt)</td>
+<td>n1 93% / 1.37x; n2 84% / 1.44x; n3 83% / 1.65x</td>
+<td>n3 62% / 1.51x; n7 31% / 1.21x</td>
+</tr>
+<tr>
+<td>Prose (39-token prompt)</td>
+<td>n1 65% / 1.20x; n3 38% / 1.06x</td>
+<td>n3 25% / 0.95x; n7 11% / 0.71x</td>
+</tr>
+<tr>
+<td>Copy of a 1.5K-token paragraph</td>
+<td>n3 98% / 1.88x</td>
+<td>n3 58% / 1.44x; n7 32% / 1.26x</td>
+</tr>
+<tr>
+<td>4K context, copy</td>
+<td>n3 99% / 1.85x</td>
+<td>n3 47% / 1.27x; n7 24% / 1.03x</td>
+</tr>
+<tr>
+<td>4K context, prose</td>
+<td>n3 34% / 1.00x</td>
+<td>n3 22% / 0.90x</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the probe shows:
+- DFlash2 acceptance on stock llama.cpp does not fall as the prompt gets longer: 25, 27 and 22 percent at draft length 3 on prose with 39, 1.5K and 4K tokens.
+- In this probe MTP is faster than DFlash2 on every prompt.
+- A longer draft (n7) lowers speed on prose.
+- The server logs show DFlash2 set up as documented.
+- The 0.1 percent acceptance seen in one smoke cell on the GB10 (<code>long-4096</code>, whose output collapsed into one repeated word) is not reproduced here. That cell had a degenerate output. The matched rerun will recheck it. No cause is claimed.</p>
+<h2 id="stock-llamacpp-dflash2-run">Stock llama.cpp DFlash2 run</h2>
+<p>Under investigation (see the Drafting section above). Reported as measured. No explanation is given, and it may be a real property or a settings problem. In this phase the stock run with the DFlash2 drafter has lower end-to-end tok/s at P4 and P16 than the no-drafting run and the MTP run, and a low acceptance rate. LocalAI with DFlash2 shows lower values at P4 and P16 than its other runs too. The values (end-to-end tok/s, and acceptance rate in brackets):</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine</th>
+<th>context</th>
+<th>cell</th>
+<th style="text-align: right;">no drafting</th>
+<th style="text-align: right;">MTP</th>
+<th style="text-align: right;">DFlash2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp</td>
+<td>128k</td>
+<td>short-P1</td>
+<td style="text-align: right;">42.7</td>
+<td style="text-align: right;">49.8 (0.417)</td>
+<td style="text-align: right;">44.6 (0.147)</td>
+</tr>
+<tr>
+<td>stock llama.cpp</td>
+<td>128k</td>
+<td>short-P4</td>
+<td style="text-align: right;">128.4</td>
+<td style="text-align: right;">137.0 (0.556)</td>
+<td style="text-align: right;">75.9 (0.115)</td>
+</tr>
+<tr>
+<td>stock llama.cpp</td>
+<td>128k</td>
+<td>short-P16</td>
+<td style="text-align: right;">219.4</td>
+<td style="text-align: right;">194.1 (0.536)</td>
+<td style="text-align: right;">101.8 (0.076)</td>
+</tr>
+<tr>
+<td>stock llama.cpp</td>
+<td>256k</td>
+<td>short-P1</td>
+<td style="text-align: right;">39.5</td>
+<td style="text-align: right;">49.0 (0.417)</td>
+<td style="text-align: right;">40.6 (0.147)</td>
+</tr>
+<tr>
+<td>stock llama.cpp</td>
+<td>256k</td>
+<td>short-P4</td>
+<td style="text-align: right;">123.5</td>
+<td style="text-align: right;">135.9 (0.573)</td>
+<td style="text-align: right;">89.8 (0.148)</td>
+</tr>
+<tr>
+<td>stock llama.cpp</td>
+<td>256k</td>
+<td>short-P16</td>
+<td style="text-align: right;">215.7</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">97.7 (0.076)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>128k</td>
+<td>short-P1</td>
+<td style="text-align: right;">56.2</td>
+<td style="text-align: right;">57.0 (0.967)</td>
+<td style="text-align: right;">53.5 (0.200)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>128k</td>
+<td>short-P4</td>
+<td style="text-align: right;">128.5</td>
+<td style="text-align: right;">125.2</td>
+<td style="text-align: right;">90.4 (0.093)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>128k</td>
+<td>short-P16</td>
+<td style="text-align: right;">211.8</td>
+<td style="text-align: right;">205.6</td>
+<td style="text-align: right;">130.6 (0.119)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>256k</td>
+<td>short-P1</td>
+<td style="text-align: right;">55.7</td>
+<td style="text-align: right;">54.9 (0.967)</td>
+<td style="text-align: right;">52.7 (0.200)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>256k</td>
+<td>short-P4</td>
+<td style="text-align: right;">124.6</td>
+<td style="text-align: right;">121.9</td>
+<td style="text-align: right;">88.8 (0.080)</td>
+</tr>
+<tr>
+<td>LocalAI</td>
+<td>256k</td>
+<td>short-P16</td>
+<td style="text-align: right;">216.9</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">126.9 (0.083)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The DFlash2 arm uses <code>--spec-draft-n-max 7</code> and no probability floor. The planned arm with matched limits (<code>stock-matched</code>) was not run. It needs reps and a settings check before any reading.</p>
+<h2 id="servers-that-did-not-start">Servers that did not start</h2>
+<ul>
+<li><strong>Stock llama.cpp and LocalAI, MTP runs at 128k: 32 slots.</strong> The 32-slot server was killed before it was ready (exit code -9, or a closed connection during the model load in LocalAI) when MTP was on. The job guard kills servers when available memory is under 12 GiB. The flag file of the guard has entries in these jobs. The harness then started 16 slots. Cells that need 32 slots (<code>short-P32</code>, <code>4k-fit-P32</code>, <code>busy-P32-*</code>, <code>idle-P32-*</code>) are <code>n/s</code> in these runs.</li>
+<li><strong>Scaled capacity cells.</strong> <code>4k-pressure-P32-c128k</code>, <code>overload-100k-c256k</code>, <code>recovery-16k-c256k</code>, <code>overload-100k-c512k</code> and <code>recovery-16k-c512k</code> did not start for stock llama.cpp, LocalAI or both (see the <code>failed</code> rows in each report). The pool of these cells is large. The jobs that hold them have guard entries too.</li>
+<li><strong>256k and 512k.</strong> Stock and LocalAI start with 16 slots. Cells that need 32 slots are <code>n/s</code>.</li>
+<li><strong>Strata.</strong> The DFlash2 run is <code>n/s</code>: the engine accepts the drafter flags but ignores them, and a Strata DFlash2 pack was not available. Strata MTP cells with several streams are <code>invalid</code>: drafting runs only for a single stream, not under the batch command.</li>
+<li><strong>Ollama.</strong> Started with 6, 4 and 2 slots at 128k, 256k and 512k, so cells with more streams are <code>n/s</code>.</li>
+</ul>
+<h2 id="harness-changes-during-the-phase">Harness changes during the phase</h2>
+<p>Some jobs were stopped and run again after a harness change. The published data is from the final run of each job.</p>
+<ul>
+<li>LocalAI answers <code>/readyz</code> before the model is loaded, so a memory kill happened inside the warmup request and the slot fallback never ran. The harness now forces the load before it reports the server as started.</li>
+<li>After a kill, the LocalAI backend process stayed alive in another process group and kept the memory. The harness now kills the whole process tree and waits for available memory before the next slot candidate.</li>
+<li>The Strata flags were checked on the GPU against engine 0.1.77, and the parser reads the offered-draft count from the SPEC line (the DONE line has none).</li>
+<li>The tokenizer can be given as a <code>tokenizer.json</code> file. Long prompts are fitted to the exact length.</li>
+<li>A check compares the context per slot in the server log with the requested context and warns when they differ.</li>
+<li>The 1M block was added after the first three contexts, as its own subset.</li>
+</ul>
+<h2 id="settings-that-differed-between-engines-audit-of-smoke-phase-1">Settings that differed between engines (audit of smoke phase 1)</h2>
+<p>All results in this repository so far are <strong>smoke phase 1, unmatched settings</strong>. The settings audit (<a href="settings.html">reports/settings.md</a>) found that the engines ran with different server shapes. The old results stay in the repository and in <code>data/</code>, labelled this way. Facts from the audit:</p>
+<ul>
+<li><strong>Request limit and pool.</strong> Stock llama.cpp and LocalAI allowed 262,144 tokens per request in one shared pool, with 16 to 32 slots. Ollama allowed 131,072 tokens per slot with 6 slots (not a shared pool). Strata allowed 131,072 tokens with 8 slots. The "128k" label scales the prompts. It is not the same limit for every engine.</li>
+<li><strong>Slots differ between runs.</strong> In smoke phase 1 stock llama.cpp and LocalAI ran with 32 slots without drafting, 16 slots with MTP, and 32 or 16 slots with DFlash2. Comparing no drafting, MTP and DFlash2 at one stream is fair. Comparing them at several streams is not.</li>
+<li><strong>LocalAI MTP pauses drafting by design.</strong> In its default <code>auto</code> mode LocalAI pauses MTP drafting when 4 or more streams are decoding. In the same cells LocalAI drafted 897 tokens against 92,375 for stock llama.cpp. Multi-stream MTP numbers therefore compare two different drafting policies. They do not measure drafting speed.</li>
+<li><strong>Ollama first request.</strong> The first measured request of Ollama paid a cold prefill of 68 to 96 s although the model was already loaded. The cause is not proven. Ollama's first-request cells (<code>short-P1</code>, and the first requests of each new shape) are invalid. They stay in the tables with a dagger.</li>
+<li><strong>Ollama reuses prefixes and stops on repeats.</strong> Ollama reused cached prefixes in cells where stock llama.cpp and LocalAI did not, and the API cannot switch this off. It stopped with a "token repeat limit" error in <code>long-4096</code> and <code>4k-fit-P1</code>. Those two cells are invalid for Ollama.</li>
+<li><strong>LocalAI disk prompt cache.</strong> LocalAI also had a disk prompt cache on (limit 20 GiB), which stock llama.cpp did not have.</li>
+<li><strong>Strata.</strong> Strata ran different weights (a native 4-bit-class pack, not the GGUF), an older engine than its pack asks for, and a native token-ID interface. Use it for orientation only.</li>
+</ul>
+<p>What a rerun with matched shapes will fix: it adds the arms <code>stock-matched</code>, LocalAI with a fixed draft length of 6, and LocalAI with its product defaults, in new job folders, so that slots, request limit and drafting policy can be matched. These results will be added here and the old ones are kept. Not fixed by that rerun as planned: the Strata weights, the Ollama prefix reuse and repeat limit, and the LocalAI disk prompt cache (open). The cause of the Ollama cold prefill needs the longer warm-up rerun described in this page.</p>
+<h2 id="limits-of-the-smoke-data">Limits of the smoke data</h2>
+<ul>
+<li>One rep: no spread, no noise estimate. Any gap between two numbers may be noise.</li>
+<li>Slot counts differ between engines and runs, so the servers did not hold the same number of streams.</li>
+<li>Strata uses different weights and a native interface.</li>
+<li>Peak host memory is machine-wide: total memory minus available memory as the OS reports it.</li>
+</ul></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

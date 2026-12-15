@@ -1,0 +1,2987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke tests and build hashes · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/history.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#in-plain-words">In plain words</a><a href="#separate-measurement-dflash2-drafting-limits">Separate measurement: DFlash2 drafting limits</a><a href="#glossary">Glossary</a><a href="#headline-charts-128k-context-n1">Headline charts (128k context, n=1)</a><a href="#high-load-and-paged-serving">High load and paged serving</a><a href="#for-experts">For experts</a></details>
+<article><h1 id="historical-gb10-smoke-tests">Historical GB10 smoke tests</h1>
+<p>The tables below cover the first smoke tests from December 2026.
+Each configuration ran once. <a href="settings.html">Server settings</a> differ across engines, so these results cannot rank them.
+The 512K snapshot includes llama.cpp and LocalAI. Rows marked <code>pending</code> were missing from this snapshot.</p>
+<p>The 128K, 256K and 512K labels describe workload sizes. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/servers.csv">server configurations</a> show the actual context limits.
+The slot counts vary with drafting mode. The DFlash2 tests below predate the <a href="dflash2-drafting.html">drafter fix</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Stock and LocalAI shared pool (tokens)</th>
+<th style="text-align: right;">Ollama tokens per slot</th>
+<th style="text-align: right;">Strata maximum tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">262,144</td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">131,072</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">524,288</td>
+<td style="text-align: right;">262,144</td>
+<td style="text-align: right;">262,144</td>
+</tr>
+<tr>
+<td>512K</td>
+<td style="text-align: right;">524,288</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-plain-words">In plain words</h2>
+<ol>
+<li>We tested how four programs that run AI language models answer requests. We call them engines.</li>
+<li>The machine is one NVIDIA GB10 (DGX Spark class) with 128 GB of memory that the CPU and the GPU share.</li>
+<li>The model is Qwen4-35B-A3B, a large language model. The engines are stock llama.cpp, LocalAI, Ollama and Strata.</li>
+<li>Each engine got the same questions: one user alone, many users at once, very long prompts, and heavy load where the memory is too small for all the work.</li>
+<li>Each engine ran up to three ways. "No drafting" is the plain way and the baseline.</li>
+<li>"MTP" is built-in drafting: the model guesses the next few words with a small extra part of itself, and then checks the guesses in one step.</li>
+<li>"DFlash2" is drafting with a second, small model that guesses the words. The main model checks them.</li>
+<li>Every test ran once (n=1). The numbers show that the setup works and how big the values are. They cannot tell which engine is better, and this page does not say so.</li>
+<li>The high-load results are in <a href="#high-load-and-paged-serving">High load and paged serving</a> below, and in the report of each context.</li>
+<li>These are results of smoke phase 1: the engines ran with different server shapes (see <a href="settings.html">settings audit</a>). Some results are suspect or failed. They are listed in <a href="known-issues.html">known issues</a>. Nothing is hidden or removed.</li>
+</ol>
+<h2 id="separate-measurement-dflash2-drafting-limits">Separate measurement: DFlash2 drafting limits</h2>
+<p><a href="dflash2-drafting.html">DFlash2 drafting limits on GB10</a>: decode speed with different draft limits, on a newer build that has a DFlash2 drafter fix. It is not part of smoke phase 1 and its numbers are not comparable with the tables here.</p>
+<h2 id="glossary">Glossary</h2>
+<ul>
+<li><strong>Token</strong>: a piece of text, about three quarters of a word. Engines count text in tokens.</li>
+<li><strong>tok/s</strong>: tokens per second.</li>
+<li><strong>TTFT</strong> (time to first token): the wait from sending a request to seeing the first token.</li>
+<li><strong>TPOT</strong> and <strong>decode speed</strong>: TPOT is the time per output token after the first one. Decode speed is 1000 divided by TPOT in milliseconds. It is the speed one user sees while text streams in.</li>
+<li><strong>Prefill</strong>: the engine reads the prompt before it can answer. Prefill speed is prompt tokens per second.</li>
+<li><strong>p99</strong>: the value that 99 of 100 requests are below. It shows the slow cases.</li>
+<li><strong>Slot</strong>: one place in the server for one request. Eight slots mean eight requests at the same time.</li>
+<li><strong>Context</strong>: the most tokens one request may hold (prompt plus answer). We test 128k, 256k, 512k and 1M.</li>
+<li><strong>KV cache</strong>: the memory where the model keeps what it has already read. It grows with every token.</li>
+<li><strong>Paged serving</strong>: an engine feature that splits the KV cache into pages, so many requests can share a pool that is smaller than their total need. It can pause and resume requests.</li>
+<li><strong>MTP</strong>: multi-token prediction, drafting with a head that is part of the model.</li>
+<li><strong>DFlash2</strong>: drafting with a separate small model.</li>
+<li><strong>Drafting and acceptance</strong>: the draft proposes tokens, the main model checks them. The acceptance rate is the share of proposed tokens that were kept.</li>
+<li><strong>Capacity-only</strong>: a test where the engines do unequal work, for example when some requests fail. We show how many requests finished, and no speed.</li>
+</ul>
+<h2 id="headline-charts-128k-context-n1">Headline charts (128k context, n=1)</h2>
+<p>Every chart has the direction on its axis and says if lower or higher is better. Suspect tests and the native-interface engine are not drawn.</p>
+<p><img alt="How fast one user gets text" src="charts/decode-128k.svg" /></p>
+<p><em>How to read this: Each line is one engine and run. Higher means one user sees text arrive faster once it has started. More users share the machine, so the lines fall to the right.</em></p>
+<p><img alt="Total text per second for all users" src="charts/throughput-128k.svg" /></p>
+<p><em>How to read this: Each line is one engine and run. Higher means more text per second across all users together. The wait for the first word counts, so a slow start pulls the line down.</em></p>
+<p><img alt="Wait for the first word" src="charts/ttft-128k.svg" /></p>
+<p><em>How to read this: Each line is one engine and run. Lower means the first word appears sooner. Time to first token also holds the time spent reading the prompt.</em></p>
+<p><img alt="Requests finished under heavy load" src="charts/capacity-128k.svg" /></p>
+<p><em>How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.</em></p>
+<p><img alt="Memory in use at the peak" src="charts/memory-vs-context.svg" /></p>
+<p><em>How to read this: Each line is one engine and run. The height is the most host memory in use at any moment. Lower leaves more room. Slot counts differ between points.</em></p>
+<p>Other contexts: <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/capacity-256k.svg">capacity-256k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/capacity-512k.svg">capacity-512k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/decode-256k.svg">decode-256k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/decode-512k.svg">decode-512k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/memory-vs-context.svg">memory-vs-context.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/prefill-256k.svg">prefill-256k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/prefill-512k.svg">prefill-512k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/throughput-256k.svg">throughput-256k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/throughput-512k.svg">throughput-512k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/ttft-256k.svg">ttft-256k.svg</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/ttft-512k.svg">ttft-512k.svg</a></p>
+<p>More charts: <a href="https://github.com/mudler/qwen4-benchmarks/tree/main/charts">charts/</a>, one per measurement and context.</p>
+<h3 id="headline-speed-decode-only-next-to-end-to-end">Headline speed: decode-only next to end-to-end</h3>
+<p>Both speeds are labelled. Decode-only is the speed of one stream after the first token. End-to-end is output tokens over wall time and includes the wait for the first token, so it is lower. Neither is the speed on a prompt that drafting likes.</p>
+<h4 id="context-128k">Context 128k</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run</th>
+<th style="text-align: right;">short-P1 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token)</th>
+<th style="text-align: right;">long-4096 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">58.7</td>
+<td style="text-align: right;">42.7</td>
+<td style="text-align: right;">57.7</td>
+<td style="text-align: right;">42.4</td>
+</tr>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">66.2</td>
+<td style="text-align: right;">49.8</td>
+<td style="text-align: right;">107.8</td>
+<td style="text-align: right;">62.9</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">54.8</td>
+<td style="text-align: right;">44.6</td>
+<td style="text-align: right;">31.0</td>
+<td style="text-align: right;">25.8</td>
+</tr>
+<tr>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">61.5</td>
+<td style="text-align: right;">56.2</td>
+<td style="text-align: right;">58.3</td>
+<td style="text-align: right;">42.5</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">62.9</td>
+<td style="text-align: right;">57.0</td>
+<td style="text-align: right;">88.8</td>
+<td style="text-align: right;">55.4</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">58.4</td>
+<td style="text-align: right;">53.5</td>
+<td style="text-align: right;">73.3</td>
+<td style="text-align: right;">49.4</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">56.4†</td>
+<td style="text-align: right;">1.3†</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">67.1†</td>
+<td style="text-align: right;">1.8†</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">51.0</td>
+<td style="text-align: right;">48.6</td>
+<td style="text-align: right;">49.2</td>
+<td style="text-align: right;">34.0</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">57.8</td>
+<td style="text-align: right;">54.4</td>
+<td style="text-align: right;">68.1</td>
+<td style="text-align: right;">39.7</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.</p>
+<h4 id="context-256k">Context 256k</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run</th>
+<th style="text-align: right;">short-P1 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token)</th>
+<th style="text-align: right;">long-4096 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">57.1</td>
+<td style="text-align: right;">39.5</td>
+<td style="text-align: right;">57.4</td>
+<td style="text-align: right;">42.1</td>
+</tr>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">65.1</td>
+<td style="text-align: right;">49.0</td>
+<td style="text-align: right;">106.7</td>
+<td style="text-align: right;">62.2</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">53.0</td>
+<td style="text-align: right;">40.6</td>
+<td style="text-align: right;">29.7</td>
+<td style="text-align: right;">25.0</td>
+</tr>
+<tr>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">60.6</td>
+<td style="text-align: right;">55.7</td>
+<td style="text-align: right;">57.7</td>
+<td style="text-align: right;">42.2</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">60.2</td>
+<td style="text-align: right;">54.9</td>
+<td style="text-align: right;">90.0</td>
+<td style="text-align: right;">55.9</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">57.5</td>
+<td style="text-align: right;">52.7</td>
+<td style="text-align: right;">73.4</td>
+<td style="text-align: right;">49.4</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">57.0†</td>
+<td style="text-align: right;">1.3†</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">64.4†</td>
+<td style="text-align: right;">1.8†</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">50.6</td>
+<td style="text-align: right;">48.1</td>
+<td style="text-align: right;">48.9</td>
+<td style="text-align: right;">33.8</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">57.6</td>
+<td style="text-align: right;">54.3</td>
+<td style="text-align: right;">68.0</td>
+<td style="text-align: right;">39.6</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.</p>
+<h4 id="context-512k">Context 512k</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run</th>
+<th style="text-align: right;">short-P1 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token)</th>
+<th style="text-align: right;">long-4096 decode-only (tok/s, higher is better)</th>
+<th style="text-align: right;">long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">57.3</td>
+<td style="text-align: right;">39.8</td>
+<td style="text-align: right;">57.1</td>
+<td style="text-align: right;">42.0</td>
+</tr>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">66.1</td>
+<td style="text-align: right;">50.1</td>
+<td style="text-align: right;">107.4</td>
+<td style="text-align: right;">62.5</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">53.8</td>
+<td style="text-align: right;">42.3</td>
+<td style="text-align: right;">30.5</td>
+<td style="text-align: right;">25.5</td>
+</tr>
+<tr>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">60.6</td>
+<td style="text-align: right;">55.8</td>
+<td style="text-align: right;">58.0</td>
+<td style="text-align: right;">42.4</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">64.9</td>
+<td style="text-align: right;">58.9</td>
+<td style="text-align: right;">89.7</td>
+<td style="text-align: right;">55.6</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">58.6</td>
+<td style="text-align: right;">53.6</td>
+<td style="text-align: right;">71.0</td>
+<td style="text-align: right;">48.3</td>
+</tr>
+<tr>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.</p>
+<h2 id="high-load-and-paged-serving">High load and paged serving</h2>
+<p>These tests push a server past comfortable load: bursts on a server that is already busy, a memory pool smaller than the offered work, and long and short traffic mixed. This is where engines are expected to differ. Capacity-only tests show how many requests finished, and latency, never tok/s, because the engines do unequal work there. Only LocalAI with paging on ran in this phase, so there is no paging on/off comparison yet. Each value is one measurement (n=1).</p>
+<h3 id="context-128k_1">Context 128k</h3>
+<h4 id="capacity-only-cells-counts-and-latency-only-no-toks">Capacity-only cells (counts and latency only, no tok/s)</h4>
+<p>The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.</p>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">4k-pressure-P32</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">16/16‡</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">9/9‡</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">4k-pressure-P32</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">15019</td>
+<td style="text-align: right;">3602</td>
+<td style="text-align: right;">629</td>
+<td style="text-align: right;">19106</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">15317</td>
+<td style="text-align: right;">4143</td>
+<td style="text-align: right;">2599</td>
+<td style="text-align: right;">83508</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">834</td>
+<td style="text-align: right;">5426</td>
+<td style="text-align: right;">608</td>
+<td style="text-align: right;">23480</td>
+<td style="text-align: right;">505369‡</td>
+<td style="text-align: right;">412083‡</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">243105‡</td>
+<td style="text-align: right;">920‡</td>
+<td style="text-align: right;">5375</td>
+<td style="text-align: right;">1015</td>
+<td style="text-align: right;">17842</td>
+<td style="text-align: right;">529109‡</td>
+<td style="text-align: right;">398113</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">4k-pressure-P32</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">1120</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: right;">141</td>
+<td style="text-align: right;">1906</td>
+<td style="text-align: right;">6338</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">518</td>
+<td style="text-align: right;">3269‡</td>
+<td style="text-align: right;">1048‡</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">3290‡</td>
+<td style="text-align: right;">8‡</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">1390</td>
+<td style="text-align: right;">7378‡</td>
+<td style="text-align: right;">1328</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">4k-pressure-P32</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1019</td>
+<td style="text-align: right;">4212</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2389‡</td>
+<td style="text-align: right;">1048‡</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">2515‡</td>
+<td style="text-align: right;">8‡</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">3283‡</td>
+<td style="text-align: right;">1260</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="requests finished under heavy load" src="charts/capacity-128k.svg" /></p>
+<p><em>How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.</em></p>
+<h4 id="bursts-on-a-busy-server-half-the-slots-already-decoding">Bursts on a busy server (half the slots already decoding)</h4>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">16/16‡</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">128/128‡</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">128/128‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, median (TTFT p50, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">4730</td>
+<td style="text-align: right;">14825</td>
+<td style="text-align: right;">38756‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">2157‡</td>
+<td style="text-align: right;">3336‡</td>
+<td style="text-align: right;">35827‡</td>
+<td style="text-align: right;">9435‡</td>
+<td style="text-align: right;">56893‡</td>
+<td style="text-align: right;">175619‡</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">5282</td>
+<td style="text-align: right;">14872</td>
+<td style="text-align: right;">37198‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">1343</td>
+<td style="text-align: right;">2099‡</td>
+<td style="text-align: right;">20171‡</td>
+<td style="text-align: right;">9316</td>
+<td style="text-align: right;">25987‡</td>
+<td style="text-align: right;">61562‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">13326</td>
+<td style="text-align: right;">35800</td>
+<td style="text-align: right;">75137‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">2164‡</td>
+<td style="text-align: right;">29196‡</td>
+<td style="text-align: right;">107921‡</td>
+<td style="text-align: right;">61402‡</td>
+<td style="text-align: right;">159708‡</td>
+<td style="text-align: right;">368620‡</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">10767</td>
+<td style="text-align: right;">30585</td>
+<td style="text-align: right;">73778‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">1651</td>
+<td style="text-align: right;">17778‡</td>
+<td style="text-align: right;">38375‡</td>
+<td style="text-align: right;">19225</td>
+<td style="text-align: right;">52994‡</td>
+<td style="text-align: right;">124952‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">346</td>
+<td style="text-align: right;">815‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">1045‡</td>
+<td style="text-align: right;">2213‡</td>
+<td style="text-align: right;">4761‡</td>
+<td style="text-align: right;">2514‡</td>
+<td style="text-align: right;">4586‡</td>
+<td style="text-align: right;">9413‡</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">60‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">68‡</td>
+<td style="text-align: right;">130‡</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">103‡</td>
+<td style="text-align: right;">216‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">259‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">217‡</td>
+<td style="text-align: right;">781‡</td>
+<td style="text-align: right;">2697‡</td>
+<td style="text-align: right;">1010‡</td>
+<td style="text-align: right;">2574‡</td>
+<td style="text-align: right;">6152‡</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">34‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">27‡</td>
+<td style="text-align: right;">89‡</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">86‡</td>
+<td style="text-align: right;">108‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>failed</code> and <code>n/s</code> entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.</p>
+<p>Full tables and server settings: <a href="128k.html">reports/128k.md</a>.</p>
+<h3 id="context-256k_1">Context 256k</h3>
+<h4 id="capacity-only-cells-counts-and-latency-only-no-toks_1">Capacity-only cells (counts and latency only, no tok/s)</h4>
+<p>The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.</p>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">16/32‡</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">1718</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">15262</td>
+<td style="text-align: right;">4161</td>
+<td style="text-align: right;">25629</td>
+<td style="text-align: right;">104358</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">9185</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">810</td>
+<td style="text-align: right;">5370</td>
+<td style="text-align: right;">3498</td>
+<td style="text-align: right;">28811</td>
+<td style="text-align: right;">438188‡</td>
+<td style="text-align: right;">824800</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">1522</td>
+<td style="text-align: right;">3951</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">322</td>
+<td style="text-align: right;">724</td>
+<td style="text-align: right;">6142‡</td>
+<td style="text-align: right;">2532</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">877</td>
+<td style="text-align: right;">2078</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">3155‡</td>
+<td style="text-align: right;">2438</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="requests finished under heavy load" src="charts/capacity-256k.svg" /></p>
+<p><em>How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.</em></p>
+<h4 id="bursts-on-a-busy-server-half-the-slots-already-decoding_1">Bursts on a busy server (half the slots already decoding)</h4>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">16/16‡</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">16/16‡</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, median (TTFT p50, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">6443‡</td>
+<td style="text-align: right;">28595‡</td>
+<td style="text-align: right;">74476‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">5306‡</td>
+<td style="text-align: right;">15335</td>
+<td style="text-align: right;">37766‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">25166‡</td>
+<td style="text-align: right;">76174‡</td>
+<td style="text-align: right;">155094‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">10833‡</td>
+<td style="text-align: right;">31409</td>
+<td style="text-align: right;">76673‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">338‡</td>
+<td style="text-align: right;">1042‡</td>
+<td style="text-align: right;">2256‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">12‡</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">144‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">202‡</td>
+<td style="text-align: right;">598‡</td>
+<td style="text-align: right;">1018‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">1‡</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">49‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>failed</code> and <code>n/s</code> entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.</p>
+<p>Full tables and server settings: <a href="256k.html">reports/256k.md</a>.</p>
+<h3 id="context-512k_1">Context 512k</h3>
+<h4 id="capacity-only-cells-counts-and-latency-only-no-toks_2">Capacity-only cells (counts and latency only, no tok/s)</h4>
+<p>The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.</p>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">16/32</td>
+<td style="text-align: right;">13/16‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">1800</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">15223</td>
+<td style="text-align: right;">4111</td>
+<td style="text-align: right;">25482</td>
+<td style="text-align: right;">104066</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">8821</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">875</td>
+<td style="text-align: right;">5413</td>
+<td style="text-align: right;">693</td>
+<td style="text-align: right;">27883</td>
+<td style="text-align: right;">427834</td>
+<td style="text-align: right;">753915‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">227</td>
+<td style="text-align: right;">155</td>
+<td style="text-align: right;">1393</td>
+<td style="text-align: right;">3614</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">633</td>
+<td style="text-align: right;">6959</td>
+<td style="text-align: right;">2103‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">mixed-32k</th>
+<th style="text-align: right;">mixed-original</th>
+<th style="text-align: right;">osteady8</th>
+<th style="text-align: right;">osteady16</th>
+<th style="text-align: right;">overload-100k</th>
+<th style="text-align: right;">recovery-16k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">556</td>
+<td style="text-align: right;">2350</td>
+<td style="text-align: right;">no data</td>
+<td style="text-align: right;">no data</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">failed</td>
+<td style="text-align: right;">failed</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3391</td>
+<td style="text-align: right;">2060‡</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="requests finished under heavy load" src="charts/capacity-512k.svg" /></p>
+<p><em>How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.</em></p>
+<h4 id="bursts-on-a-busy-server-half-the-slots-already-decoding_2">Bursts on a busy server (half the slots already decoding)</h4>
+<p><strong>Requests finished out of requests sent (higher is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (finished/sent; higher is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">32/32‡</td>
+<td style="text-align: right;">64/64‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, median (TTFT p50, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">7813</td>
+<td style="text-align: right;">28927‡</td>
+<td style="text-align: right;">75395‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">5298</td>
+<td style="text-align: right;">15482‡</td>
+<td style="text-align: right;">37764‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (ms; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">29203</td>
+<td style="text-align: right;">72199‡</td>
+<td style="text-align: right;">151138‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">10980</td>
+<td style="text-align: right;">32196‡</td>
+<td style="text-align: right;">75402‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 200 ms between streamed chunks (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">347</td>
+<td style="text-align: right;">889‡</td>
+<td style="text-align: right;">2245‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">40‡</td>
+<td style="text-align: right;">66‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pauses over 400 ms (count, lower is better)</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>engine, run (count; lower is better)</th>
+<th style="text-align: right;">busy-P16-N16</th>
+<th style="text-align: right;">busy-P16-N32</th>
+<th style="text-align: right;">busy-P16-N64</th>
+<th style="text-align: right;">busy-P32-N32</th>
+<th style="text-align: right;">busy-P32-N64</th>
+<th style="text-align: right;">busy-P32-N128</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">238</td>
+<td style="text-align: right;">466‡</td>
+<td style="text-align: right;">1240‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">24‡</td>
+<td style="text-align: right;">40‡</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+<tr>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+<td style="text-align: right;">n/s</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>failed</code> and <code>n/s</code> entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.</p>
+<p>Full tables and server settings: <a href="512k.html">reports/512k.md</a>.</p>
+<h2 id="for-experts">For experts</h2>
+<h3 id="what-was-measured">What was measured</h3>
+<ul>
+<li><strong>Model:</strong> Qwen4-35B-A3B, APEX I-Balanced v2 quantization (GGUF, 38,006,269,984 bytes). Strata ran its own native pack of the same model.</li>
+<li><strong>Machine:</strong> one NVIDIA GB10 (DGX Spark class), 128 GB unified memory, Linux aarch64, CUDA 13.0. One job at a time owned the machine.</li>
+<li><strong>Runs:</strong> no drafting; MTP; DFlash2 (not supported for Strata).</li>
+<li><strong>Contexts:</strong> 128k, 256k and 512k tokens per request, then a 1M block (one slot, one very long prompt).</li>
+<li><strong>Fairness rules, engine settings per run, metric definitions and the list of cells:</strong> <a href="method.html">reports/method.md</a>.</li>
+</ul>
+<h3 id="engine-versions-and-file-hashes">Engine versions and file hashes</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Version</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model GGUF (APEX I-Balanced v2, 38,006,269,984 bytes)</td>
+<td>Qwen4-35B-A3B</td>
+<td><code>09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0</code></td>
+</tr>
+<tr>
+<td>DFlash2 drafter GGUF (BF16, 801,484,128 bytes)</td>
+<td></td>
+<td><code>33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603</code></td>
+</tr>
+<tr>
+<td>stock llama-server</td>
+<td>llama.cpp commit 882eca0e008e73a3f475e86416c10d59c6c0ca90, unpatched; CUDA 13.0, arch 121a</td>
+<td><code>610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d</code></td>
+</tr>
+<tr>
+<td>LocalAI frontend <code>local-ai</code></td>
+<td>master 2f622ad606f7e1ca49be02b6cd4d99d43051ea48, Go 1.26.0, tags <code>nosqlite,purego_utp</code></td>
+<td><code>dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902</code></td>
+</tr>
+<tr>
+<td>LocalAI llama.cpp backend <code>grpc-server</code></td>
+<td>same llama.cpp pin plus a 43-patch series, CUDA 13.0, arch 121a</td>
+<td><code>d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae</code></td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td>0.40.21 (release tarball sha256 <code>3c1ea88ea926ff2996ded5d2062a4fca3cccde198b2b3997603b10d121a8be67</code>)</td>
+<td><code>2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a</code></td>
+</tr>
+<tr>
+<td>Strata <code>strata-q4-lite</code></td>
+<td>0.1.77</td>
+<td><code>1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0</code></td>
+</tr>
+<tr>
+<td>Strata native pack (Balanced) (22,636,199,936 bytes)</td>
+<td></td>
+<td><code>8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7</code></td>
+</tr>
+<tr>
+<td>Strata PLE GGUF (Q8_0) (21,760,423,792 bytes)</td>
+<td></td>
+<td><code>d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56</code></td>
+</tr>
+<tr>
+<td>Strata MTP pack (375,226,368 bytes)</td>
+<td></td>
+<td><code>a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All other hashes, sizes and version output of each job: <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/preflight.json">data/preflight.json</a>. Every job checked them before it started.</p>
+<h3 id="historical-coverage">Historical coverage</h3>
+<p>Cell rows per context, engine and run. <code>pending</code> marks a missing row in this snapshot. Job list with exit codes and peak memory: <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/jobs.csv">data/jobs.csv</a>. Servers that were started: <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/servers.csv">data/servers.csv</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>context</th>
+<th>engine, run</th>
+<th style="text-align: right;">ok</th>
+<th style="text-align: right;">not supported</th>
+<th style="text-align: right;">failed to start</th>
+<th style="text-align: right;">pending</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128k</td>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>128k</td>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>stock llama.cpp, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>LocalAI, no drafting</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>Ollama, no drafting</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>Strata (native), no drafting</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>Strata (native), DFlash2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>stock llama.cpp, MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>stock llama.cpp, DFlash2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>LocalAI, MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>LocalAI, DFlash2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>Ollama, MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>1m</td>
+<td>Strata (native), MTP</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="reports-and-data">Reports and data</h3>
+<ul>
+<li>Reports: <a href="128k.html">128k</a> | <a href="256k.html">256k</a> | <a href="512k.html">512k</a> | <a href="1m.html">1M</a> | <a href="method.html">method</a> | <a href="settings.html">settings audit</a> | <a href="known-issues.html">known issues</a></li>
+<li><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/data">data/</a>: <code>summary_cells.csv</code> (one row per cell, engine and run, with min, median and max), <code>summary_reps.csv</code> (one row per planned row), <code>exactness.csv</code> (text identity of drafting runs), <code>suspects.csv</code>, <code>plan.json</code>, <code>jobs.csv</code>, <code>servers.csv</code>, <code>preflight.json</code>.</li>
+<li><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/charts">charts/</a>: SVG charts. <a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">harness/</a>: the code that produced the data.</li>
+</ul>
+<h3 id="how-to-re-run">How to re-run</h3>
+<pre><code>python3 harness/make_plan.py --out plan.json
+bash harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
+python3 harness/aggregate.py --plan data/plan.json --results RESULTS_DIR --out data
+python3 harness/build_report.py --data data --root . --status-file STATUS.json
+python3 harness/charts.py --data data --out charts
+</code></pre>
+<p>The historical base traces are absent (see <a href="method.html#what-is-not-published-here">method</a>).</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Routed expert precision in the Qwen4 benchmarks
 
-The [APEX and native pack tables](../README.md#rtx-5090-apex-and-native-packs) compare three weight files. Bits per weight (BPW) below cover the routed experts' gate, up, and down projections in the 40 base layers. The per-layer embedding table (PLE) is separate.
+The [APEX and native pack tables](extended.md#rtx-5090-apex-and-native-packs) compare three weight files. Bits per weight (BPW) below cover the routed experts' gate, up, and down projections in the 40 base layers. The per-layer embedding table (PLE) is separate.
 
 | File | Routed expert storage | Mean routed BPW | PLE |
 |---|---|---:|---|

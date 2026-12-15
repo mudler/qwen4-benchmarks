@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basalt and LocalAI on long prompts · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/basalt.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#long-prompts">Long prompts</a><a href="#eight-simultaneous-requests">Eight simultaneous requests</a><a href="#how-much-changes-on-gb10">How much changes on GB10?</a><a href="#evidence-and-limits">Evidence and limits</a></details>
+<article><h1 id="where-basalt-gained-time-on-qwen4-35b-a3b">Where Basalt gained time on Qwen4-35B-A3B</h1>
+<p>On the RTX 5090, Basalt and the LocalAI API processed a single 512-token prompt at nearly the same rate. <strong>Basalt pulled ahead on long prompts and delivered subsequent tokens faster at eight streams.</strong> At eight streams, LocalAI returned the first token sooner for the median request.</p>
+<p>The runs compare two complete systems. Both had all routed experts on the GPU and drafting disabled. Basalt received token IDs through its native interface. LocalAI received text through HTTP and used its patched llama.cpp backend. The weights, runtime and request handling all changed together. These measurements cannot isolate the effect of quantization.</p>
+<h2 id="long-prompts">Long prompts</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>RTX 5090, one stream</th>
+<th style="text-align: right;">512 prefill, tokens/s</th>
+<th style="text-align: right;">512 TTFT, ms</th>
+<th style="text-align: right;">16,384 prefill, tokens/s</th>
+<th style="text-align: right;">16,384 TTFT, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basalt NVFP4 pack</td>
+<td style="text-align: right;">8,038</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">39,652</td>
+<td style="text-align: right;">420</td>
+</tr>
+<tr>
+<td>LocalAI mixed NVFP4 GGUF</td>
+<td style="text-align: right;">7,947</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">15,562</td>
+<td style="text-align: right;">1,160</td>
+</tr>
+</tbody>
+</table></div>
+<p>Basalt stored all routed expert projections in NVFP4. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/tensors.csv">GGUF tensor list</a> shows NVFP4 gate and up projections with Q5_K down projections. These files carry different precision even within the same expert.</p>
+<h3 id="when-basalt-uses-fp4">When Basalt uses FP4</h3>
+<p>Basalt v0.7.3 <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/experts.hpp#L98-L112">checks the expert formats</a> and requires <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/layout.hpp#L65">at least 1,024 tokens per chunk</a> for FP4 expert prefill. The <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/layout.cpp#L258-L261">flat layout</a> also requires a chunk large enough to stream all experts. The RTX 5090 release run logged a threshold of 3,072 tokens and an automatic chunk size of 16,384. Its fused path message came during warmup.</p>
+<p>The <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/expert_fp4.cpp#L15-L74">flat path</a> groups tokens by expert on the GPU. It <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/prefill/moe_fp4.cu#L1753-L1805">combines the gate and up projections with SwiGLU</a>, then packs the BF16 intermediate activations into FP4 for the down projection. The grouped FP4 path <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/routing.cpp#L69-L100">synchronizes with the CPU</a> to group rows. It <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/prefill/moe_fp4.cu#L1716-L1751">packs FP32 intermediates into FP4</a>. These differences prevent isolating the effect of fusion.</p>
+<p>The fallback uses <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/models/qwen4exp/prefill/expert_mmq.cpp#L17-L40">quantized matrix multiplication (MMQ) with Q8_1 activations</a>.</p>
+<h3 id="one-basalt-build-on-the-rtx-5090">One Basalt build on the RTX 5090</h3>
+<p>A <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/basalt-fused/README.md">separate experiment</a> recorded each layer's path for each prompt chunk. Four rounds rotated the order of four settings. Every process used the same instrumented executable, NVFP4 pack, and single-stream client.</p>
+<p>At 16,384 tokens the default flat path processed prompts <strong>1.15× as fast as grouped FP4</strong> and <strong>1.55× as fast as MMQ</strong>. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/basalt-fused/contrasts.csv">paired ratios</a> compare prompt times for the same input within each round. The default produced different text from every alternative on all 36 retained long requests.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Basalt setting</th>
+<th style="text-align: right;">512 prompt time, ms</th>
+<th style="text-align: right;">4,096 prompt time, ms</th>
+<th style="text-align: right;">16,384 prompt time, ms</th>
+<th style="text-align: right;">16,384 prefill, tokens/s</th>
+<th style="text-align: right;">16,384 TTFT, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default, flat FP4 on long prompts</td>
+<td style="text-align: right;">62.50</td>
+<td style="text-align: right;">95.70</td>
+<td style="text-align: right;">393.75</td>
+<td style="text-align: right;">41,610</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr>
+<td>Grouped FP4 on long prompts</td>
+<td style="text-align: right;">62.45</td>
+<td style="text-align: right;">125.95</td>
+<td style="text-align: right;">452.75</td>
+<td style="text-align: right;">36,188</td>
+<td style="text-align: right;">459</td>
+</tr>
+<tr>
+<td>MMQ at all lengths</td>
+<td style="text-align: right;">62.30</td>
+<td style="text-align: right;">206.70</td>
+<td style="text-align: right;">608.40</td>
+<td style="text-align: right;">26,930</td>
+<td style="text-align: right;">615</td>
+</tr>
+<tr>
+<td>2,048 cap, grouped FP4 on long prompts</td>
+<td style="text-align: right;">62.50</td>
+<td style="text-align: right;">164.60</td>
+<td style="text-align: right;">688.90</td>
+<td style="text-align: right;">23,783</td>
+<td style="text-align: right;">695</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/basalt-fused/timings.jsonl">layer records</a> show MMQ in all 40 layers at 512 tokens for every setting. At 16,384 tokens, the first three settings processed one chunk each. The 2,048 cap split it into seven chunks of 2,048 rows and one of 2,047. With grouped FP4, one chunk ran 1.52× as fast as eight. Both grouped settings returned identical text on all retained requests. The cap also changed expert streaming and scratch space. Logging recorded 320 layer visits instead of 40, so the timings include extra instrumentation.</p>
+<p>Basalt <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/program/serve/request_prefill.cpp#L94-L104">reserves the final prompt token</a> for the <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/src/program/serve/decode_loop.hpp#L19-L22">first decode step</a>. The table follows the original benchmark and divides the full fresh prompt count by Basalt's prompt time. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/basalt-fused/summary.csv">summary</a> also gives the rate for the 16,383 rows that the prompt kernels processed.</p>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/native/rtx5090-basalt-repeat.jsonl">release build</a> and the instrumented default returned matching text for all 12 original inputs in every round. Only the default repeated 115 zeros on the second measured 4,096-token prompt, in all four rounds. The diagnostic added four prompts at that length and excluded the failing input across all settings. The medians use six inputs per round at 4,096 tokens and three each at 512 and 16,384. The original comparison still excludes 4,096 tokens.</p>
+<h3 id="what-llamacpp-ran">What llama.cpp ran</h3>
+<p>Stock and patched llama-server both used hardware FP4 matrix multiplication on a 512-token prompt. In <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/rtx5090/nvfp4/README.md#gate-fusion-and-prompt-chunks">separate traces</a>, each showed gate fusion in 39 of 178 NVFP4 matrix-matrix launches through the first token. The logs do not identify individual tensors or measure kernel time.</p>
+<p>For a 16,384-token prompt, both standalone servers <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/chunks.csv">processed seven steps of 2,048 tokens</a>, then 2,044 and 4 tokens. LocalAI reported a batch size of 2,048 without individual step sizes. With eight routes per token and 256 experts, a 2,048-token step averages 64 rows per expert. A 16,384-token step averages 512. The measurements do not show how evenly the model distributed those rows.</p>
+<h3 id="larger-batches-in-the-patched-llama-server">Larger batches in the patched llama-server</h3>
+<p>Increasing the batch limits did not speed up the 16,384-token prompt on the RTX 5090. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/rtx5090/nvfp4/chunks/README.md">follow-up</a> varied <code>-b</code> and <code>-ub</code> together in one standalone llama-server build with LocalAI's patches. Every run used the same mixed NVFP4 GGUF and one slot.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Both limits</th>
+<th>Tokens per step</th>
+<th style="text-align: right;">Prefill, tokens/s</th>
+<th style="text-align: right;">TTFT, ms</th>
+<th style="text-align: right;">Peak GPU memory, MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2,048</td>
+<td>7 × 2,048 then 2,044 and 4</td>
+<td style="text-align: right;">15,533</td>
+<td style="text-align: right;">1,157</td>
+<td style="text-align: right;">23,217</td>
+</tr>
+<tr>
+<td style="text-align: right;">8,192</td>
+<td>8,192 then 8,188 and 4</td>
+<td style="text-align: right;">15,160</td>
+<td style="text-align: right;">1,182</td>
+<td style="text-align: right;">25,707</td>
+</tr>
+<tr>
+<td style="text-align: right;">16,384</td>
+<td>16,380 then 4</td>
+<td style="text-align: right;">14,553</td>
+<td style="text-align: right;">1,223</td>
+<td style="text-align: right;">29,011</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/chunks/summary.csv">summary</a> gives medians over nine measured requests per setting after warmup. Peak memory is the highest sample across three process starts. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/chunks/timings.jsonl">request records</a> show a checkpoint at 16,380 tokens in every run. Even at the largest limit, the server processed the final four tokens separately.</p>
+<p>All 36 requests reached 128 output tokens with zero cached prompt tokens. At 2,048, all nine measured outputs matched the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/requests.jsonl">earlier patched run</a>. At each larger size, all nine differed from the 2,048 control. This test measures the combined effect of both limits on the standalone server. It does not isolate a kernel or predict the result for other weights.</p>
+<p>See the <a href="experts.html">Qwen4 routed expert tests</a> for separate checks of expert precision, route reuse, and activation packing in patched llama-server.</p>
+<h2 id="eight-simultaneous-requests">Eight simultaneous requests</h2>
+<p>Each request had 512 input tokens and generated 128 tokens. Throughput includes prompt processing. TTFT measures time to the first token. TPOT measures the mean time per subsequent token within each response.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>RTX 5090</th>
+<th style="text-align: right;">One stream, output tokens/s</th>
+<th style="text-align: right;">Eight streams, total output tokens/s</th>
+<th style="text-align: right;">Scaling</th>
+<th style="text-align: right;">Eight streams, TTFT ms</th>
+<th style="text-align: right;">Eight streams, TPOT ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basalt NVFP4 pack</td>
+<td style="text-align: right;">283.73</td>
+<td style="text-align: right;">819.71</td>
+<td style="text-align: right;">2.89×</td>
+<td style="text-align: right;">507</td>
+<td style="text-align: right;">5.86</td>
+</tr>
+<tr>
+<td>LocalAI mixed NVFP4 GGUF</td>
+<td style="text-align: right;">189.65</td>
+<td style="text-align: right;">591.16</td>
+<td style="text-align: right;">3.12×</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">10.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Basalt already led at one stream. LocalAI gained slightly more in proportion as concurrency rose. With APEX I-Balanced v2, LocalAI reached 598.43 output tokens/s at eight streams.</p>
+<p>For each burst, divide <strong>1,024 output tokens by elapsed seconds</strong>. The three Basalt bursts took 1.217, 1.249 and 1.281 seconds. LocalAI took 1.737, 1.732 and 1.707 seconds with the mixed GGUF. Basalt saved enough time after the first token to finish the burst sooner despite the higher median TTFT.</p>
+<p>The reported prompt rates of 8,325 and 1,477 tokens/s are per request. Basalt admitted prompts in sequence, spending about 62 ms per prompt. In the first burst one request got a token at 68 ms and seven waited about 525 ms. LocalAI processed overlapping prompts and returned first tokens between 373 and 446 ms. Multiplying either prompt rate by eight would misstate total prefill throughput.</p>
+<p>Basalt documents <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/docs/architecture/continuous.md">batched decode windows</a> and <a href="https://github.com/jesdga95/basalt/blob/fc721dec25adfb0ea7fb1dcbc2bd05c6508599af/docs/precision/qwen4-35b-a3b.md#activations">16-bit activations for GPU experts in decode</a>. The runs do not separate the contributions of batching, GPU scheduling, CUDA graphs or the interface.</p>
+<h2 id="how-much-changes-on-gb10">How much changes on GB10?</h2>
+<p>On GB10, eight-stream throughput differed by <strong>5.8%</strong>, compared with <strong>38.7%</strong> on the RTX 5090. Basalt reached 153.50 output tokens/s and <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/gb10/nv/localai/requests.jsonl">LocalAI with the mixed GGUF</a> reached 145.03. LocalAI APEX reached 139.27. With one 512-token prompt the two NVFP4 runs delivered almost the same end-to-end rate, 52.48 and 52.70 output tokens/s respectively.</p>
+<p>The long-prompt result persisted. At 16,384 tokens, Basalt processed 7,272 prompt tokens/s and returned the first token in 2.31 seconds. LocalAI processed 2,574 prompt tokens/s and took 6.43 seconds. Both then decoded at 56.60 tokens/s.</p>
+<h2 id="evidence-and-limits">Evidence and limits</h2>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/summary.csv">summary</a> uses three measured bursts per scenario after warmup. For latency it takes the median across requests within each burst, then across bursts. Check the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/native/requests.jsonl">Basalt records</a>, <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/nvfp4/requests.jsonl">LocalAI mixed GGUF records</a> and <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/extended/rtx5090/frontend/requests.jsonl">LocalAI APEX records</a>.</p>
+<p>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/native/README.md">native checks</a> found 115 consecutive zeros in Basalt's second measured 4,096-token response on both devices. A fresh RTX 5090 process reproduced the same output. The tables exclude that scenario. These speed tests establish no quality ranking.</p>
+<p><a href="extended.html">All hardware and engine tables</a></p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

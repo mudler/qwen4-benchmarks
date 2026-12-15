@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test method · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/method.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#scope-of-this-phase">Scope of this phase</a><a href="#machine-and-model">Machine and model</a><a href="#fairness-rules">Fairness rules</a><a href="#cells">Cells</a><a href="#metric-definitions">Metric definitions</a><a href="#engine-settings">Engine settings</a><a href="#settings-that-differed-between-engines-audit-of-smoke-phase-1">Settings that differed between engines (audit of smoke phase 1)</a><a href="#what-is-not-published-here">What is not published here</a></details>
+<article><h1 id="method">Method</h1>
+<blockquote>
+<p><strong>SMOKE PHASE 1, UNMATCHED SETTINGS. One run per cell (n=1). The engines ran with different server shapes (see the settings audit). These are measurements, not conclusions: do not read any row or chart as a ranking of engines.</strong></p>
+</blockquote>
+<h2 id="scope-of-this-phase">Scope of this phase</h2>
+<p>The smoke phase runs every cell once per engine and run (rep 0 of the plan). It checks the harness and the settings. It gives one value per cell, so it cannot show noise. The planned full phase repeats each cell three times, one rep per job, with the arm order rotated.</p>
+<p>The plan has more arms than this phase ran (stock with matched drafting limits, LocalAI with paging off, and LocalAI batch and prefill-budget arms). They were not run. <code>data/plan.json</code> keeps only the rows of this phase.</p>
+<h2 id="machine-and-model">Machine and model</h2>
+<p>One NVIDIA GB10 (DGX Spark class) with 128 GB unified memory. Each job had the machine to itself. Host memory is shared by the CPU and the GPU. A guard in the job script kills the servers if available memory falls under 12 GiB.</p>
+<p>The model is the Qwen4-35B-A3B APEX I-Balanced v2 GGUF. The drafter of the DFlash2 run is a BF16 GGUF. Strata uses a native pack of the Balanced weights, a separate Q8_0 GGUF with the per-layer embeddings, and its own MTP pack. Strata therefore does not load the same file as the other three engines. Hashes are in the <a href="history.html#engine-versions-and-file-hashes">historical build records</a>.</p>
+<h2 id="fairness-rules">Fairness rules</h2>
+<ol>
+<li><strong>Same input.</strong> Every engine gets the same prompt text. Token counts are made with the model tokenizer (<code>tokenizer.json</code>), the same for all engines.</li>
+<li><strong>Same sampling.</strong> Temperature 0, seed 1, fixed output cap, <code>ignore_eos</code> on, prompt cache off (on only for prefix cells). Ollama has no <code>ignore_eos</code>, so its output can stop early.</li>
+<li><strong>Same file, checked.</strong> The job hashes the model, the drafter and the binaries before it starts and stops on a mismatch (exit code 3).</li>
+<li><strong>Same KV layout.</strong> Stock llama.cpp runs with <code>--kv-unified</code> so that its context pool is shared like the LocalAI pool. The harness reads the effective slot count and context per slot from the server log and warns if they differ from the request.</li>
+<li><strong>Equal work is labelled, not assumed.</strong> A cell is comparable only if all engines completed all requests, reached the output cap, and the server confirmed the input length. Otherwise it is labelled <code>unequal work</code>. Capacity-only cells and native-interface cells are never compared by speed.</li>
+<li><strong>The first request is a warmup.</strong> It is not scored. Only the trace phase counts.</li>
+<li><strong>One server per run.</strong> A fresh server starts for each run and context. If the planned slot count does not start, the harness tries a smaller count and records it. Cells that need more slots are then <code>n/s</code> (not supported).</li>
+<li><strong>Failures are shown.</strong> A server that does not start gives <code>failed</code> rows with the reason. Nothing is retried and nothing is replaced with a result from another context.</li>
+<li><strong>Counts, not only percentiles.</strong> The harness stores counts of chunk gaps over 100, 150, 200 and 400 ms.</li>
+<li><strong>Text identity is checked.</strong> The text of each drafting run is compared with the no-drafting run of the same engine, cell and context.</li>
+</ol>
+<h2 id="cells">Cells</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Cells</th>
+<th>What it asks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>short</td>
+<td><code>short-P1</code>, <code>P4</code>, <code>P8</code>, <code>P16</code>, <code>P32</code></td>
+<td>P simultaneous requests, 128 tokens in, 128 out, into P slots</td>
+</tr>
+<tr>
+<td>idle, busy</td>
+<td><code>idle-P16-N16</code> to <code>idle-P32-N128</code>, <code>busy-...</code></td>
+<td>N requests arrive at once on an idle server, or on a server where half the slots already decode</td>
+</tr>
+<tr>
+<td>long</td>
+<td><code>long-4096</code> to <code>long-65536</code></td>
+<td>one request alone, 256 output tokens: prefill speed, TTFT, decode</td>
+</tr>
+<tr>
+<td>longctx</td>
+<td><code>longctx-100k</code> and similar</td>
+<td>one request with a prompt that fills about 76% of the context, 128 output tokens</td>
+</tr>
+<tr>
+<td>4k-fit</td>
+<td><code>4k-fit-P1</code>, <code>P16</code>, <code>P32</code></td>
+<td>4K prompts, pool large enough</td>
+</tr>
+<tr>
+<td>prefix</td>
+<td><code>prefix-{shared,unique}-{cold,warm}</code></td>
+<td>prefix cache</td>
+</tr>
+<tr>
+<td>capacity-only</td>
+<td><code>4k-pressure</code>, <code>overload</code>, <code>recovery</code>, <code>mixed-*</code>, <code>osteady*</code></td>
+<td>pool smaller than the offered work, or mixed long and short traffic. Engines do unequal work: counts only</td>
+</tr>
+<tr>
+<td>1M block</td>
+<td><code>short-P1</code>, <code>longctx-900k</code>, <code>longctx-turn2</code></td>
+<td>one slot, a 900,000-token prompt, then a second turn on the same prompt</td>
+</tr>
+</tbody>
+</table></div>
+<p>The scaled pressure cells (<code>4k-pressure-P32</code>, <code>overload-100k</code>, <code>recovery-16k</code>) have one version per context (<code>-c128k</code> and so on). Their prompts and request counts are scaled to the pool of that context.</p>
+<h2 id="metric-definitions">Metric definitions</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Definition</th>
+<th>Valid for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End-to-end tok/s</td>
+<td>successful output tokens over the wall time from release of the burst to the last response; output tokens are counted by tokenizing the streamed text</td>
+<td>cells where all requests completed; includes the prefill wait, so a slow first token lowers it</td>
+</tr>
+<tr>
+<td>Decode tok/s per stream</td>
+<td>1000 / median interval time per output token (first to last chunk)</td>
+<td>any cell with at least 2 chunks</td>
+</tr>
+<tr>
+<td>TTFT</td>
+<td>send time to first non-empty streamed text, client side</td>
+<td>all HTTP cells</td>
+</tr>
+<tr>
+<td>Prefill tok/s</td>
+<td>prompt tokens over the server-reported prompt evaluation time</td>
+<td>cells with one request alone (<code>long-*</code>, <code>longctx-*</code>, <code>short-P1</code>). For cells with several requests the harness takes one log line and the value is not meaningful.</td>
+</tr>
+<tr>
+<td>Acceptance rate</td>
+<td>accepted over drafted tokens. Stock llama.cpp and Ollama give counts per request. LocalAI is read from the server log.</td>
+<td>MTP and DFlash2 runs; sources differ, so not comparable between engines</td>
+</tr>
+<tr>
+<td>Peak host memory</td>
+<td>highest <code>MemTotal - MemAvailable</code> sampled during a cell</td>
+<td>whole machine, not one process</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="engine-settings">Engine settings</h2>
+<p>Placeholders: <code>POOL</code> is the total KV pool in tokens, <code>SLOTS</code> the parallel slots. They depend on the context.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Context</th>
+<th>stock and LocalAI pool</th>
+<th>stock and LocalAI slots</th>
+<th>Ollama slots</th>
+<th>Strata slots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128k</td>
+<td>262,144</td>
+<td>32 (16 when the 32-slot server did not start)</td>
+<td>6</td>
+<td>8</td>
+</tr>
+<tr>
+<td>256k</td>
+<td>524,288</td>
+<td>16</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>512k</td>
+<td>524,288</td>
+<td>16</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1M</td>
+<td>1,048,576</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The values come from a stepped memory test of the stock server. The Ollama and Strata values were not measured and the harness tries smaller counts when a server does not start. The slots that did start are in <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/servers.csv">data/servers.csv</a> and in each report.</p>
+<p><strong>Stock llama.cpp</strong> (<code>llama-server</code>, one process per run):</p>
+<pre><code>llama-server -m MODEL.gguf -ngl 99 -fa on --kv-unified -b 2048 -ub 2048 -c POOL -np SLOTS --jinja --no-webui -s 1
+  no drafting: (nothing added)
+  MTP:         --spec-type draft-mtp
+  DFlash2:     -md DRAFTER.gguf --spec-type draft-dflash2 --spec-draft-n-max 7
+</code></pre>
+<p><strong>LocalAI</strong> (the frontend with its llama.cpp backend; the model file is a YAML):</p>
+<pre><code>context_size: POOL          # the unified pool
+parameters: {model: MODEL.gguf, batch: 2048, temperature: 0, top_k: 1}
+options:
+  - use_jinja:true
+  - parallel:SLOTS
+  - ubatch:2048
+  - cache_ram:4096
+  - spec_type:none | draft-mtp | draft-dflash2   # DFlash2 also: spec_n_max:7 and draft_model: DRAFTER.gguf
+  - paged_preempt:true       # arm &quot;localai-paged-on&quot;
+</code></pre>
+<p><strong>Ollama</strong>: <code>OLLAMA_NUM_PARALLEL=SLOTS</code>, <code>OLLAMA_CONTEXT_LENGTH=ctx</code>, f16 KV cache, flash attention on, keep-alive forever. A Modelfile sets <code>num_ctx</code>, <code>num_batch 2048</code>, temperature 0 and seed 1. Each request sets <code>num_predict</code>, <code>num_ctx</code>, <code>num_batch</code>, <code>raw: true</code>, <code>truncate: false</code>, <code>shift: false</code> and <code>draft_num_predict</code> (0 for no drafting, 4 for MTP). Ollama has no DFlash2 run. Ollama gives each slot its own context, so its pool is <code>SLOTS x ctx</code>.</p>
+<p><strong>Strata</strong> (<code>strata-q4-lite --serve</code>, token IDs over a line protocol, no HTTP):</p>
+<pre><code>strata-q4-lite --native BALANCED.strata --ple-gguf PLE.gguf --max-context CTX --batch SLOTS
+  no drafting: --serve
+  MTP:         --mtp MTP.strata --spec 4 --serve
+</code></pre>
+<p>Strata drafts only for a single stream. Its times are measured at the native line protocol, not over HTTP. Its speed is therefore not compared with the HTTP engines.</p>
+<h2 id="settings-that-differed-between-engines-audit-of-smoke-phase-1">Settings that differed between engines (audit of smoke phase 1)</h2>
+<p>All results in this repository so far are <strong>smoke phase 1, unmatched settings</strong>. The settings audit (<a href="settings.html">settings</a>) found that the engines ran with different server shapes. The old results stay in the repository and in <code>data/</code>, labelled this way. Facts from the audit:</p>
+<ul>
+<li><strong>Request limit and pool.</strong> Stock llama.cpp and LocalAI allowed 262,144 tokens per request in one shared pool, with 16 to 32 slots. Ollama allowed 131,072 tokens per slot with 6 slots (not a shared pool). Strata allowed 131,072 tokens with 8 slots. The "128k" label scales the prompts. It is not the same limit for every engine.</li>
+<li><strong>Slots differ between runs.</strong> In smoke phase 1 stock llama.cpp and LocalAI ran with 32 slots without drafting, 16 slots with MTP, and 32 or 16 slots with DFlash2. Comparing no drafting, MTP and DFlash2 at one stream is fair. Comparing them at several streams is not.</li>
+<li><strong>LocalAI MTP pauses drafting by design.</strong> In its default <code>auto</code> mode LocalAI pauses MTP drafting when 4 or more streams are decoding. In the same cells LocalAI drafted 897 tokens against 92,375 for stock llama.cpp. Multi-stream MTP numbers therefore compare two different drafting policies. They do not measure drafting speed.</li>
+<li><strong>Ollama first request.</strong> The first measured request of Ollama paid a cold prefill of 68 to 96 s although the model was already loaded. The cause is not proven. Ollama's first-request cells (<code>short-P1</code>, and the first requests of each new shape) are invalid. They stay in the tables with a dagger.</li>
+<li><strong>Ollama reuses prefixes and stops on repeats.</strong> Ollama reused cached prefixes in cells where stock llama.cpp and LocalAI did not, and the API cannot switch this off. It stopped with a "token repeat limit" error in <code>long-4096</code> and <code>4k-fit-P1</code>. Those two cells are invalid for Ollama.</li>
+<li><strong>LocalAI disk prompt cache.</strong> LocalAI also had a disk prompt cache on (limit 20 GiB), which stock llama.cpp did not have.</li>
+<li><strong>Strata.</strong> Strata ran different weights (a native 4-bit-class pack, not the GGUF), an older engine than its pack asks for, and a native token-ID interface. Use it for orientation only.</li>
+</ul>
+<p>What a rerun with matched shapes will fix: it adds the arms <code>stock-matched</code>, LocalAI with a fixed draft length of 6, and LocalAI with its product defaults, in new job folders, so that slots, request limit and drafting policy can be matched. These results will be added here and the old ones are kept. Not fixed by that rerun as planned: the Strata weights, the Ollama prefix reuse and repeat limit, and the LocalAI disk prompt cache (open). The cause of the Ollama cold prefill needs the longer warm-up rerun described in the known issues.</p>
+<h2 id="what-is-not-published-here">What is not published here</h2>
+<p>The base trace files of the short, burst and mixed cells and the long-prompt workloads are not part of this repository yet. <code>harness/make_workload.py</code> builds the long prompts from the Python standard library text with the model tokenizer; the corpus hash is recorded with the workload.</p></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

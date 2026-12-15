@@ -1,4 +1,17 @@
-# Serving benchmark harness
+# Reproduce the Qwen4 measurements
+
+Choose the harness that matches the report. Each test uses its own prompt set, settings, and timing boundaries.
+
+| Question | Report | Harness |
+|---|---|---|
+| How does drafting affect throughput? | [Paired replay](../reports/drafting.md) | [HTTP](draft/http-native/http/) and [native](draft/http-native/native/) |
+| What changes with prompt length and placement? | [Serving measurements](../reports/extended.md) | [Extended replay](extended/) |
+| How does the server handle bursts and overload? | [35 workloads](../reports/paged.md) | [Paged serving](paged/) |
+| What happens at 128K through 1M? | [Historical smoke tests](../reports/history.md) | [Smoke test harness](#smoke-test-harness) |
+
+[Rebuild the README and website](site/) from the published summaries. For individual experiments, follow the reproduction links in the [report guide](../README.md#report-guide).
+
+## Smoke test harness
 
 This harness measures LLM serving speed and capacity for four engines: stock llama.cpp, LocalAI, Ollama and Strata.
 It uses Python 3 (standard library only, plus the `tokenizers` package when a `tokenizer.json` file is the tokenizer).

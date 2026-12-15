@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paged serving under 35 workloads · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
+<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<main id="main">
+<div class="crumb"><a href="index.html#reports">← All reports</a>
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/paged.md">Markdown source ↗</a></div>
+<details class="contents"><summary>On this page</summary><a href="#rtx-5090">RTX 5090</a><a href="#gb10">GB10</a><a href="#reading-the-results">Reading the results</a></details>
+<article><h1 id="qwen4-on-the-original-35-paged-serving-cases">Qwen4 on the original 35 paged-serving cases</h1>
+<p>These runs use Qwen4-35B-A3B APEX I-Balanced v2 and the synthetic prompts from the Ornith serving benchmark.
+Each case keeps its original slots, token pool, arrival times and output limits.
+<a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/config/base-cells.json">Case definitions</a> and <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/paged/traces.sha256">trace hashes</a> identify the workload.</p>
+<p>Each full sweep shows <strong>one run per configuration (n=1)</strong>. Use it to identify cases to repeat. A single run cannot establish a speed advantage.
+Stock means unmodified llama.cpp. LocalAI on and off refer to paged serving.
+All three use streamed HTTP completions, a unified KV cache and a logical batch of 2,048.
+The client sets seed 1, temperature 0 and <code>ignore_eos</code>. Only prefix cases request prompt caching.</p>
+<h2 id="rtx-5090">RTX 5090</h2>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090.csv">Case results</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-requests.csv">Request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-startups.csv">Startup checks</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-files.json">File hashes</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/paged/README.md#run-the-three-configurations-on-an-rtx-5090">Replay instructions</a></p>
+<p>Stock uses <a href="https://github.com/ggml-org/llama.cpp/commit/87fc32a540247fdf74e0f34ed534b6790ed2501b">llama.cpp 87fc32a</a>.
+LocalAI uses the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/rtx5090/README.md">patched build</a> with the same base revision.
+The model keeps its per-layer embedding table in host RAM. The servers disable drafting.
+Both LocalAI configurations set the prefill budget to zero. Only the on configuration enables paging with preemption.
+The runner rotates engine order across groups of cases with the same slot count and pool.
+The first burst after startup can include kernel initialization.
+For example, stock's median first-token latency was 1,023 ms on <code>short-P16</code> and 518 ms on the same prompts later in <code>idle-P16-N16</code>.
+The monitor detected no overlapping GPU jobs during the sweep.</p>
+<p><strong>† Cases with 16 or 32 slots</strong> use a physical microbatch of 256 on all three configurations.
+Other cases use 2,048. The first 16-slot stock launch with a 100,000-token pool ran out of GPU memory before any request.
+It tried to allocate a 5,161.62 MiB compute buffer. With the smaller microbatch, the same backend allocated 1,225.25 MiB.</p>
+<p><strong>‡ The 139,264-token pool in <code>4k-fit-P32</code> uses a different placement.</strong>
+With all experts on the GPU, LocalAI with paging on could not allocate the 3,357.09 MiB compute buffer.
+The runner stopped before the other two configurations attempted that placement.
+The separate run placed five layers of experts in host RAM across all three configurations.
+It retained 32 slots, a 256-token microbatch and the full pool.</p>
+<p>On the 16,384-token recovery test, stock returned eight partial streams, five stream errors and three HTTP rejections.
+All 16 reported context exhaustion. The follow-up probe succeeded after 61 ms.
+LocalAI with paging off logged a full KV cache. It completed 13 streams and reached the exact cap on five.
+Three streams returned 17 tokens each without the final stream marker.
+With paging on, all 16 reached the cap but also triggered the repetition check.
+The probes succeeded after 210 ms with paging off and 285 ms with paging on.
+All idle and mixed requests finished. The audit excluded some cases because of output counts or repeated text.</p>
+<p>With 32 simultaneous 4,096-token prompts in the 100,000-token pool, stock reported context exhaustion on all requests.
+LocalAI with paging off completed 25 streams. None reached the cap.
+LocalAI with paging on completed 32 streams, of which 26 reached the exact cap. Two triggered the repetition check.
+The separate overload test reached the cap on all 32 with paging on and none with paging off or stock.
+All 32 full-length outputs in that overload test triggered the repetition check.</p>
+<h3 id="rtx-5090-repeated-cases">RTX 5090 repeated cases</h3>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-repeats.csv">Two additional runs</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-repeats-requests.csv">Request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/rtx5090-repeats-startups.csv">Startup checks</a></p>
+<p>These results include the first sweep and two more runs in rotated order <strong>(n=3)</strong>.
+Each number is the median of three run values. The output range gives the lowest and highest throughput.
+The two additional runs skipped the busy bursts between the short and idle 16-slot tests.
+The first short burst can include initialization overhead even after the warmup.</p>
+<p>The three long prompts that passed show nearly identical median output rates with paging on and off.
+At 65,536 tokens, all three engines delivered between 42.33 and 42.70 output tokens/s including prefill.
+The larger gap on the first short burst coincided with a longer wait for stock's first token.
+Neither repeated 16-slot case passed on all runs, so these results cannot establish a concurrent speed advantage.</p>
+<!-- repeats -->
+<p>4 of 7 repeated cases passed all checks on every run.
+The following cases failed at least one check and have no three-run speed estimate.
+<code>idle-P16-N16</code>, <code>long-32768</code>, <code>short-P16</code>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Engine</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Output tok/s</th>
+<th style="text-align: right;">Output range</th>
+<th style="text-align: right;">TTFT ms</th>
+<th style="text-align: right;">TPOT ms</th>
+<th style="text-align: right;">Latency ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>long-16384</td>
+<td>Stock</td>
+<td style="text-align: right;">14,187.86</td>
+<td style="text-align: right;">107.87</td>
+<td style="text-align: right;">103.32–108.75</td>
+<td style="text-align: right;">1,164.56</td>
+<td style="text-align: right;">4.74</td>
+<td style="text-align: right;">2,373.09</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">14,434.99</td>
+<td style="text-align: right;">110.92</td>
+<td style="text-align: right;">103.97–111.09</td>
+<td style="text-align: right;">1,141.80</td>
+<td style="text-align: right;">4.57</td>
+<td style="text-align: right;">2,307.87</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">14,400.48</td>
+<td style="text-align: right;">110.67</td>
+<td style="text-align: right;">103.08–111.48</td>
+<td style="text-align: right;">1,146.72</td>
+<td style="text-align: right;">4.57</td>
+<td style="text-align: right;">2,313.20</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td>Stock</td>
+<td style="text-align: right;">12,504.20</td>
+<td style="text-align: right;">169.03</td>
+<td style="text-align: right;">168.78–171.31</td>
+<td style="text-align: right;">333.87</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">1,514.43</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">13,062.06</td>
+<td style="text-align: right;">174.90</td>
+<td style="text-align: right;">164.88–176.70</td>
+<td style="text-align: right;">319.60</td>
+<td style="text-align: right;">4.49</td>
+<td style="text-align: right;">1,463.50</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">13,204.38</td>
+<td style="text-align: right;">174.26</td>
+<td style="text-align: right;">160.31–177.07</td>
+<td style="text-align: right;">314.65</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">1,469.02</td>
+</tr>
+<tr>
+<td>long-65536</td>
+<td>Stock</td>
+<td style="text-align: right;">13,904.51</td>
+<td style="text-align: right;">42.33</td>
+<td style="text-align: right;">42.31–42.46</td>
+<td style="text-align: right;">4,790.51</td>
+<td style="text-align: right;">4.90</td>
+<td style="text-align: right;">6,046.97</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">13,943.27</td>
+<td style="text-align: right;">42.46</td>
+<td style="text-align: right;">42.04–42.68</td>
+<td style="text-align: right;">4,807.91</td>
+<td style="text-align: right;">4.82</td>
+<td style="text-align: right;">6,028.67</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">13,938.17</td>
+<td style="text-align: right;">42.70</td>
+<td style="text-align: right;">41.65–42.82</td>
+<td style="text-align: right;">4,774.95</td>
+<td style="text-align: right;">4.78</td>
+<td style="text-align: right;">5,994.96</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">246.42</td>
+<td style="text-align: right;">115.93</td>
+<td style="text-align: right;">112.91–118.30</td>
+<td style="text-align: right;">537.65</td>
+<td style="text-align: right;">4.42</td>
+<td style="text-align: right;">1,103.92</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">1,719.97</td>
+<td style="text-align: right;">205.12</td>
+<td style="text-align: right;">165.49–205.50</td>
+<td style="text-align: right;">90.67</td>
+<td style="text-align: right;">4.21</td>
+<td style="text-align: right;">623.99</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">1,716.05</td>
+<td style="text-align: right;">203.92</td>
+<td style="text-align: right;">165.55–207.43</td>
+<td style="text-align: right;">91.04</td>
+<td style="text-align: right;">4.22</td>
+<td style="text-align: right;">627.67</td>
+</tr>
+</tbody>
+</table></div>
+<!-- end -->
+
+<h3 id="rtx-5090-full-sweep">RTX 5090 full sweep</h3>
+<!-- rtx5090-none -->
+<p>9 of 35 cases passed all checks across the three configurations.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Engine</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Output tok/s</th>
+<th style="text-align: right;">TTFT ms</th>
+<th style="text-align: right;">TPOT ms</th>
+<th style="text-align: right;">Latency ms</th>
+<th style="text-align: right;">Gap p99 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4k-fit-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">5,323.5</td>
+<td style="text-align: right;">131.41</td>
+<td style="text-align: right;">783.58</td>
+<td style="text-align: right;">4.57</td>
+<td style="text-align: right;">1,948.02</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">12,327.0</td>
+<td style="text-align: right;">172.16</td>
+<td style="text-align: right;">350.92</td>
+<td style="text-align: right;">4.45</td>
+<td style="text-align: right;">1,486.99</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">11,867.3</td>
+<td style="text-align: right;">168.50</td>
+<td style="text-align: right;">363.44</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">1,519.27</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>idle-P16-N16 †</td>
+<td>Stock</td>
+<td style="text-align: right;">263.1</td>
+<td style="text-align: right;">703.84</td>
+<td style="text-align: right;">518.43</td>
+<td style="text-align: right;">18.78</td>
+<td style="text-align: right;">2,904.43</td>
+<td style="text-align: right;">21.43</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">262.7</td>
+<td style="text-align: right;">696.71</td>
+<td style="text-align: right;">517.46</td>
+<td style="text-align: right;">19.04</td>
+<td style="text-align: right;">2,935.67</td>
+<td style="text-align: right;">21.96</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">267.7</td>
+<td style="text-align: right;">708.36</td>
+<td style="text-align: right;">516.32</td>
+<td style="text-align: right;">18.67</td>
+<td style="text-align: right;">2,887.28</td>
+<td style="text-align: right;">21.40</td>
+</tr>
+<tr>
+<td>long-16384</td>
+<td>Stock</td>
+<td style="text-align: right;">12,886.1</td>
+<td style="text-align: right;">103.32</td>
+<td style="text-align: right;">1,280.95</td>
+<td style="text-align: right;">4.69</td>
+<td style="text-align: right;">2,477.55</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">14,485.5</td>
+<td style="text-align: right;">111.09</td>
+<td style="text-align: right;">1,140.98</td>
+<td style="text-align: right;">4.56</td>
+<td style="text-align: right;">2,304.25</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">14,459.8</td>
+<td style="text-align: right;">111.48</td>
+<td style="text-align: right;">1,141.10</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">2,296.31</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td>Stock</td>
+<td style="text-align: right;">12,504.2</td>
+<td style="text-align: right;">169.03</td>
+<td style="text-align: right;">333.87</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">1,514.43</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">13,062.1</td>
+<td style="text-align: right;">174.90</td>
+<td style="text-align: right;">319.60</td>
+<td style="text-align: right;">4.49</td>
+<td style="text-align: right;">1,463.50</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">13,263.0</td>
+<td style="text-align: right;">174.26</td>
+<td style="text-align: right;">314.65</td>
+<td style="text-align: right;">4.53</td>
+<td style="text-align: right;">1,469.02</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>long-65536</td>
+<td>Stock</td>
+<td style="text-align: right;">13,957.0</td>
+<td style="text-align: right;">42.46</td>
+<td style="text-align: right;">4,779.14</td>
+<td style="text-align: right;">4.90</td>
+<td style="text-align: right;">6,029.36</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">13,961.1</td>
+<td style="text-align: right;">42.46</td>
+<td style="text-align: right;">4,807.91</td>
+<td style="text-align: right;">4.79</td>
+<td style="text-align: right;">6,028.67</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">13,967.8</td>
+<td style="text-align: right;">42.82</td>
+<td style="text-align: right;">4,770.14</td>
+<td style="text-align: right;">4.73</td>
+<td style="text-align: right;">5,977.98</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>prefix-unique-cold †</td>
+<td>Stock</td>
+<td style="text-align: right;">381.3</td>
+<td style="text-align: right;">446.79</td>
+<td style="text-align: right;">2,071.77</td>
+<td style="text-align: right;">19.63</td>
+<td style="text-align: right;">4,565.03</td>
+<td style="text-align: right;">56.52</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">492.0</td>
+<td style="text-align: right;">480.05</td>
+<td style="text-align: right;">1,644.47</td>
+<td style="text-align: right;">20.29</td>
+<td style="text-align: right;">4,221.61</td>
+<td style="text-align: right;">62.47</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">486.1</td>
+<td style="text-align: right;">476.50</td>
+<td style="text-align: right;">1,665.11</td>
+<td style="text-align: right;">20.39</td>
+<td style="text-align: right;">4,254.72</td>
+<td style="text-align: right;">63.13</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">246.4</td>
+<td style="text-align: right;">115.93</td>
+<td style="text-align: right;">537.65</td>
+<td style="text-align: right;">4.45</td>
+<td style="text-align: right;">1,103.92</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">1,720.0</td>
+<td style="text-align: right;">205.50</td>
+<td style="text-align: right;">90.67</td>
+<td style="text-align: right;">4.19</td>
+<td style="text-align: right;">622.82</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">1,921.9</td>
+<td style="text-align: right;">207.43</td>
+<td style="text-align: right;">82.73</td>
+<td style="text-align: right;">4.21</td>
+<td style="text-align: right;">617.04</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>short-P16 †</td>
+<td>Stock</td>
+<td style="text-align: right;">127.5</td>
+<td style="text-align: right;">595.31</td>
+<td style="text-align: right;">1,022.63</td>
+<td style="text-align: right;">19.01</td>
+<td style="text-align: right;">3,435.84</td>
+<td style="text-align: right;">23.89</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">403.5</td>
+<td style="text-align: right;">653.49</td>
+<td style="text-align: right;">556.16</td>
+<td style="text-align: right;">20.15</td>
+<td style="text-align: right;">3,115.40</td>
+<td style="text-align: right;">40.03</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">257.6</td>
+<td style="text-align: right;">697.42</td>
+<td style="text-align: right;">514.70</td>
+<td style="text-align: right;">19.04</td>
+<td style="text-align: right;">2,932.86</td>
+<td style="text-align: right;">21.95</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td>Stock</td>
+<td style="text-align: right;">240.0</td>
+<td style="text-align: right;">341.15</td>
+<td style="text-align: right;">547.30</td>
+<td style="text-align: right;">7.50</td>
+<td style="text-align: right;">1,499.73</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">985.4</td>
+<td style="text-align: right;">451.77</td>
+<td style="text-align: right;">148.17</td>
+<td style="text-align: right;">7.75</td>
+<td style="text-align: right;">1,132.80</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">1,018.2</td>
+<td style="text-align: right;">460.53</td>
+<td style="text-align: right;">143.71</td>
+<td style="text-align: right;">7.62</td>
+<td style="text-align: right;">1,111.33</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Coverage</strong> shows how many requests reached the exact cap in each case.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align: right;">Stock</th>
+<th style="text-align: right;">LocalAI on</th>
+<th style="text-align: right;">LocalAI off</th>
+<th>Checks across all three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4k-fit-P1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>4k-fit-P16 †</td>
+<td style="text-align: right;">12/16</td>
+<td style="text-align: right;">11/16</td>
+<td style="text-align: right;">12/16</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-fit-P32 †‡</td>
+<td style="text-align: right;">22/32</td>
+<td style="text-align: right;">23/32</td>
+<td style="text-align: right;">25/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-pressure-P32 †</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">26/32</td>
+<td style="text-align: right;">0/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>busy-P16-N16 †</td>
+<td style="text-align: right;">15/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>busy-P16-N32 †</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">31/32</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P16-N64 †</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">63/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N128 †</td>
+<td style="text-align: right;">126/128</td>
+<td style="text-align: right;">124/128</td>
+<td style="text-align: right;">123/128</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N32 †</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td>auxiliary output, output cap</td>
+</tr>
+<tr>
+<td>busy-P32-N64 †</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">58/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P16-N16 †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>idle-P16-N32 †</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">30/32</td>
+<td style="text-align: right;">30/32</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>idle-P16-N64 †</td>
+<td style="text-align: right;">61/64</td>
+<td style="text-align: right;">60/64</td>
+<td style="text-align: right;">63/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N128 †</td>
+<td style="text-align: right;">126/128</td>
+<td style="text-align: right;">124/128</td>
+<td style="text-align: right;">124/128</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N32 †</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">28/32</td>
+<td style="text-align: right;">32/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N64 †</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">63/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>long-16384</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>long-32768</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>long-65536</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>mixed-32k †</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">8/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>mixed-original †</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady16 †</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady8</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>overload-100k †</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">0/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>prefix-shared-cold †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>repetition</td>
+</tr>
+<tr>
+<td>prefix-shared-warm †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified</td>
+</tr>
+<tr>
+<td>prefix-unique-cold †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>prefix-unique-warm †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified, repetition</td>
+</tr>
+<tr>
+<td>recovery-16k †</td>
+<td style="text-align: right;">0/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">5/16</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P16 †</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P32 †</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">32/32</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">8/8</td>
+<td>repetition</td>
+</tr>
+</tbody>
+</table></div>
+<!-- end -->
+
+<h2 id="gb10">GB10</h2>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/gb10.csv">238 cases and exclusion reasons</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/paged/gb10-requests.csv">6,854 request records</a> · <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/paged/README.md">How to reproduce the traces</a></p>
+<p>The most visible difference appeared under overload. With drafting disabled, LocalAI with paging on returned all 32 requests at 1,024 tokens each.
+LocalAI with paging off ended all 32 streams normally but stopped short on every request.
+Stock reported context exhaustion during generation.
+All 32 full-length outputs triggered the repetition check. These counts describe the ability to keep generating under pressure.
+They say nothing about answer quality.</p>
+<p>The GB10 runs use <a href="https://github.com/mudler/LocalAI/commit/f68b93e738562f4f1066dde478330786b71ad1fb">LocalAI f68b93e</a> and <a href="https://github.com/ggml-org/llama.cpp/commit/e571a692a21a9588bbd591c1f730f77cb2d8e963">llama.cpp e571a69</a>.
+Startup logs confirm unified KV and the requested slot count for all 90 server starts.
+LocalAI on uses adaptive prefill and preemption. LocalAI off sets the prefill budget to zero.
+The two settings change together, so the results cannot isolate the effect of paging.
+The GB10 harness requested a microbatch of 2,048 for all three configurations, but the logs do not establish the effective microbatch in every run.
+The runs took place in separate engine blocks and include selected reruns after a prompt-cache configuration fix.
+Warmup and kernel initialization can affect the first measured burst.</p>
+<h3 id="gb10-without-drafting">GB10 without drafting</h3>
+<!-- gb10-none -->
+<p>8 of 35 cases passed all checks across the three configurations.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Engine</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Output tok/s</th>
+<th style="text-align: right;">TTFT ms</th>
+<th style="text-align: right;">TPOT ms</th>
+<th style="text-align: right;">Latency ms</th>
+<th style="text-align: right;">Gap p99 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4k-fit-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">1,902.9</td>
+<td style="text-align: right;">38.35</td>
+<td style="text-align: right;">2,177.02</td>
+<td style="text-align: right;">17.64</td>
+<td style="text-align: right;">6,674.74</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">2,517.9</td>
+<td style="text-align: right;">43.94</td>
+<td style="text-align: right;">1,655.29</td>
+<td style="text-align: right;">16.36</td>
+<td style="text-align: right;">5,826.49</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">2,500.8</td>
+<td style="text-align: right;">43.70</td>
+<td style="text-align: right;">1,670.11</td>
+<td style="text-align: right;">16.42</td>
+<td style="text-align: right;">5,857.67</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>busy-P16-N16</td>
+<td>Stock</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">111.29</td>
+<td style="text-align: right;">5,516.71</td>
+<td style="text-align: right;">64.65</td>
+<td style="text-align: right;">13,729.27</td>
+<td style="text-align: right;">73.46</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">111.15</td>
+<td style="text-align: right;">5,591.69</td>
+<td style="text-align: right;">64.76</td>
+<td style="text-align: right;">13,817.02</td>
+<td style="text-align: right;">78.60</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">109.23</td>
+<td style="text-align: right;">5,602.06</td>
+<td style="text-align: right;">66.10</td>
+<td style="text-align: right;">13,995.23</td>
+<td style="text-align: right;">79.72</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td>Stock</td>
+<td style="text-align: right;">2,543.1</td>
+<td style="text-align: right;">42.16</td>
+<td style="text-align: right;">1,614.94</td>
+<td style="text-align: right;">17.48</td>
+<td style="text-align: right;">6,072.01</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">2,526.1</td>
+<td style="text-align: right;">43.91</td>
+<td style="text-align: right;">1,629.99</td>
+<td style="text-align: right;">16.47</td>
+<td style="text-align: right;">5,829.69</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">2,518.4</td>
+<td style="text-align: right;">43.73</td>
+<td style="text-align: right;">1,635.86</td>
+<td style="text-align: right;">16.54</td>
+<td style="text-align: right;">5,853.49</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>prefix-shared-cold</td>
+<td>Stock</td>
+<td style="text-align: right;">278.6</td>
+<td style="text-align: right;">158.93</td>
+<td style="text-align: right;">4,343.71</td>
+<td style="text-align: right;">66.61</td>
+<td style="text-align: right;">12,803.57</td>
+<td style="text-align: right;">413.72</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">281.3</td>
+<td style="text-align: right;">158.29</td>
+<td style="text-align: right;">3,467.71</td>
+<td style="text-align: right;">73.34</td>
+<td style="text-align: right;">12,783.16</td>
+<td style="text-align: right;">294.28</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">308.2</td>
+<td style="text-align: right;">169.79</td>
+<td style="text-align: right;">3,521.26</td>
+<td style="text-align: right;">66.51</td>
+<td style="text-align: right;">11,970.31</td>
+<td style="text-align: right;">145.97</td>
+</tr>
+<tr>
+<td>prefix-unique-cold</td>
+<td>Stock</td>
+<td style="text-align: right;">273.8</td>
+<td style="text-align: right;">157.34</td>
+<td style="text-align: right;">4,375.60</td>
+<td style="text-align: right;">67.47</td>
+<td style="text-align: right;">12,944.46</td>
+<td style="text-align: right;">411.94</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">216.5</td>
+<td style="text-align: right;">155.49</td>
+<td style="text-align: right;">4,164.24</td>
+<td style="text-align: right;">70.23</td>
+<td style="text-align: right;">13,083.98</td>
+<td style="text-align: right;">237.37</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">275.5</td>
+<td style="text-align: right;">160.69</td>
+<td style="text-align: right;">3,878.87</td>
+<td style="text-align: right;">69.20</td>
+<td style="text-align: right;">12,666.52</td>
+<td style="text-align: right;">424.70</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">176.9</td>
+<td style="text-align: right;">43.48</td>
+<td style="text-align: right;">745.91</td>
+<td style="text-align: right;">17.31</td>
+<td style="text-align: right;">2,943.86</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">738.9</td>
+<td style="text-align: right;">56.61</td>
+<td style="text-align: right;">202.34</td>
+<td style="text-align: right;">16.21</td>
+<td style="text-align: right;">2,261.02</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">680.0</td>
+<td style="text-align: right;">55.83</td>
+<td style="text-align: right;">223.70</td>
+<td style="text-align: right;">16.28</td>
+<td style="text-align: right;">2,292.61</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>short-P16</td>
+<td>Stock</td>
+<td style="text-align: right;">73.1</td>
+<td style="text-align: right;">202.28</td>
+<td style="text-align: right;">1,779.98</td>
+<td style="text-align: right;">65.64</td>
+<td style="text-align: right;">10,116.50</td>
+<td style="text-align: right;">73.76</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">110.4</td>
+<td style="text-align: right;">216.82</td>
+<td style="text-align: right;">1,387.86</td>
+<td style="text-align: right;">63.37</td>
+<td style="text-align: right;">9,438.11</td>
+<td style="text-align: right;">87.46</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">128.4</td>
+<td style="text-align: right;">212.18</td>
+<td style="text-align: right;">1,418.19</td>
+<td style="text-align: right;">64.77</td>
+<td style="text-align: right;">9,644.43</td>
+<td style="text-align: right;">87.37</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td>Stock</td>
+<td style="text-align: right;">134.7</td>
+<td style="text-align: right;">108.01</td>
+<td style="text-align: right;">973.95</td>
+<td style="text-align: right;">29.65</td>
+<td style="text-align: right;">4,739.09</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">331.2</td>
+<td style="text-align: right;">125.43</td>
+<td style="text-align: right;">422.58</td>
+<td style="text-align: right;">28.79</td>
+<td style="text-align: right;">4,079.90</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">352.9</td>
+<td style="text-align: right;">131.32</td>
+<td style="text-align: right;">392.16</td>
+<td style="text-align: right;">27.59</td>
+<td style="text-align: right;">3,897.64</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Coverage</strong> shows how many requests reached the exact cap in each case.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align: right;">Stock</th>
+<th style="text-align: right;">LocalAI on</th>
+<th style="text-align: right;">LocalAI off</th>
+<th>Checks across all three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4k-fit-P1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>4k-fit-P16</td>
+<td style="text-align: right;">13/16</td>
+<td style="text-align: right;">13/16</td>
+<td style="text-align: right;">11/16</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-fit-P32</td>
+<td style="text-align: right;">25/32</td>
+<td style="text-align: right;">23/32</td>
+<td style="text-align: right;">25/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-pressure-P32</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">24/32</td>
+<td style="text-align: right;">1/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>busy-P16-N16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>busy-P16-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td>auxiliary output, output cap</td>
+</tr>
+<tr>
+<td>busy-P16-N64</td>
+<td style="text-align: right;">61/64</td>
+<td style="text-align: right;">60/64</td>
+<td style="text-align: right;">60/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N128</td>
+<td style="text-align: right;">121/128</td>
+<td style="text-align: right;">124/128</td>
+<td style="text-align: right;">122/128</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td>auxiliary output</td>
+</tr>
+<tr>
+<td>busy-P32-N64</td>
+<td style="text-align: right;">60/64</td>
+<td style="text-align: right;">59/64</td>
+<td style="text-align: right;">60/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P16-N16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">15/16</td>
+<td style="text-align: right;">16/16</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>idle-P16-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td>repetition</td>
+</tr>
+<tr>
+<td>idle-P16-N64</td>
+<td style="text-align: right;">58/64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">63/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N128</td>
+<td style="text-align: right;">121/128</td>
+<td style="text-align: right;">124/128</td>
+<td style="text-align: right;">125/128</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">60/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>long-16384</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>long-32768</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>long-65536</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>mixed-32k</td>
+<td style="text-align: right;">8/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>mixed-original</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady16</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady8</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>overload-100k</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">0/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>prefix-shared-cold</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>prefix-shared-warm</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified</td>
+</tr>
+<tr>
+<td>prefix-unique-cold</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>prefix-unique-warm</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified</td>
+</tr>
+<tr>
+<td>recovery-16k</td>
+<td style="text-align: right;">0/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">4/16</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">29/32</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">8/8</td>
+<td>repetition</td>
+</tr>
+</tbody>
+</table></div>
+<!-- end -->
+
+<h3 id="gb10-with-built-in-multi-token-prediction">GB10 with built-in multi-token prediction</h3>
+<p>The engines use their own MTP defaults. They can accept different numbers of draft tokens.</p>
+<!-- gb10-MTP -->
+<p>4 of 35 cases passed all checks across the three configurations.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Engine</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Output tok/s</th>
+<th style="text-align: right;">TTFT ms</th>
+<th style="text-align: right;">TPOT ms</th>
+<th style="text-align: right;">Latency ms</th>
+<th style="text-align: right;">Gap p99 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>long-4096</td>
+<td>Stock</td>
+<td style="text-align: right;">2,387.1</td>
+<td style="text-align: right;">55.28</td>
+<td style="text-align: right;">1,722.01</td>
+<td style="text-align: right;">11.41</td>
+<td style="text-align: right;">4,630.83</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">2,401.7</td>
+<td style="text-align: right;">62.55</td>
+<td style="text-align: right;">1,712.63</td>
+<td style="text-align: right;">9.33</td>
+<td style="text-align: right;">4,092.71</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">2,394.0</td>
+<td style="text-align: right;">62.54</td>
+<td style="text-align: right;">1,718.10</td>
+<td style="text-align: right;">9.31</td>
+<td style="text-align: right;">4,093.09</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>prefix-shared-cold</td>
+<td>Stock</td>
+<td style="text-align: right;">257.3</td>
+<td style="text-align: right;">148.11</td>
+<td style="text-align: right;">4,423.38</td>
+<td style="text-align: right;">65.75</td>
+<td style="text-align: right;">13,285.99</td>
+<td style="text-align: right;">554.47</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">226.3</td>
+<td style="text-align: right;">158.54</td>
+<td style="text-align: right;">4,287.82</td>
+<td style="text-align: right;">67.02</td>
+<td style="text-align: right;">12,801.36</td>
+<td style="text-align: right;">185.48</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">264.1</td>
+<td style="text-align: right;">153.14</td>
+<td style="text-align: right;">4,101.49</td>
+<td style="text-align: right;">72.10</td>
+<td style="text-align: right;">13,259.57</td>
+<td style="text-align: right;">447.59</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td>Stock</td>
+<td style="text-align: right;">297.0</td>
+<td style="text-align: right;">59.70</td>
+<td style="text-align: right;">456.80</td>
+<td style="text-align: right;">13.28</td>
+<td style="text-align: right;">2,143.88</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">705.9</td>
+<td style="text-align: right;">69.67</td>
+<td style="text-align: right;">212.15</td>
+<td style="text-align: right;">12.79</td>
+<td style="text-align: right;">1,837.08</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">692.5</td>
+<td style="text-align: right;">69.57</td>
+<td style="text-align: right;">215.95</td>
+<td style="text-align: right;">12.78</td>
+<td style="text-align: right;">1,839.91</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td>Stock</td>
+<td style="text-align: right;">197.5</td>
+<td style="text-align: right;">124.80</td>
+<td style="text-align: right;">675.80</td>
+<td style="text-align: right;">24.85</td>
+<td style="text-align: right;">3,829.35</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI on</td>
+<td style="text-align: right;">311.5</td>
+<td style="text-align: right;">125.20</td>
+<td style="text-align: right;">443.44</td>
+<td style="text-align: right;">28.68</td>
+<td style="text-align: right;">4,087.79</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>LocalAI off</td>
+<td style="text-align: right;">289.3</td>
+<td style="text-align: right;">127.63</td>
+<td style="text-align: right;">476.48</td>
+<td style="text-align: right;">27.82</td>
+<td style="text-align: right;">4,009.92</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Coverage</strong> shows how many requests reached the exact cap in each case.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th style="text-align: right;">Stock</th>
+<th style="text-align: right;">LocalAI on</th>
+<th style="text-align: right;">LocalAI off</th>
+<th>Checks across all three</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4k-fit-P1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>invalid run, output cap</td>
+</tr>
+<tr>
+<td>4k-fit-P16</td>
+<td style="text-align: right;">13/16</td>
+<td style="text-align: right;">12/16</td>
+<td style="text-align: right;">12/16</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-fit-P32</td>
+<td style="text-align: right;">20/32</td>
+<td style="text-align: right;">23/32</td>
+<td style="text-align: right;">24/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>4k-pressure-P32</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">26/32</td>
+<td style="text-align: right;">2/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>busy-P16-N16</td>
+<td style="text-align: right;">15/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">15/16</td>
+<td>auxiliary output, output cap</td>
+</tr>
+<tr>
+<td>busy-P16-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">32/32</td>
+<td>auxiliary output, output cap</td>
+</tr>
+<tr>
+<td>busy-P16-N64</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">59/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N128</td>
+<td style="text-align: right;">121/128</td>
+<td style="text-align: right;">123/128</td>
+<td style="text-align: right;">122/128</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">32/32</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>busy-P32-N64</td>
+<td style="text-align: right;">62/64</td>
+<td style="text-align: right;">59/64</td>
+<td style="text-align: right;">63/64</td>
+<td>auxiliary output, output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P16-N16</td>
+<td style="text-align: right;">15/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>idle-P16-N32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">30/32</td>
+<td style="text-align: right;">31/32</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P16-N64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">61/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N128</td>
+<td style="text-align: right;">126/128</td>
+<td style="text-align: right;">125/128</td>
+<td style="text-align: right;">125/128</td>
+<td>input unverified, output cap, repetition</td>
+</tr>
+<tr>
+<td>idle-P32-N32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">31/32</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>idle-P32-N64</td>
+<td style="text-align: right;">59/64</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">61/64</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>long-16384</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>long-32768</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap, repetition</td>
+</tr>
+<tr>
+<td>long-4096</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>long-65536</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td style="text-align: right;">0/1</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>mixed-32k</td>
+<td style="text-align: right;">8/9</td>
+<td style="text-align: right;">8/9</td>
+<td style="text-align: right;">8/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>mixed-original</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td style="text-align: right;">9/9</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady16</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>osteady8</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">32/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>overload-100k</td>
+<td style="text-align: right;">0/32</td>
+<td style="text-align: right;">32/32</td>
+<td style="text-align: right;">0/32</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>prefix-shared-cold</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>prefix-shared-warm</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified, repetition</td>
+</tr>
+<tr>
+<td>prefix-unique-cold</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>repetition</td>
+</tr>
+<tr>
+<td>prefix-unique-warm</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">16/16</td>
+<td>cache reuse unverified, input unverified</td>
+</tr>
+<tr>
+<td>recovery-16k</td>
+<td style="text-align: right;">0/16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">4/16</td>
+<td>capacity only, repetition</td>
+</tr>
+<tr>
+<td>short-P1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td style="text-align: right;">1/1</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P16</td>
+<td style="text-align: right;">16/16</td>
+<td style="text-align: right;">15/16</td>
+<td style="text-align: right;">15/16</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>short-P32</td>
+<td style="text-align: right;">30/32</td>
+<td style="text-align: right;">31/32</td>
+<td style="text-align: right;">31/32</td>
+<td>output cap</td>
+</tr>
+<tr>
+<td>short-P4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td style="text-align: right;">4/4</td>
+<td>matched</td>
+</tr>
+<tr>
+<td>short-P8</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">7/8</td>
+<td style="text-align: right;">8/8</td>
+<td>output cap</td>
+</tr>
+</tbody>
+</table></div>
+<!-- end -->
+
+<h2 id="reading-the-results">Reading the results</h2>
+<ul>
+<li>Prefill is the median of the server's prompt evaluation rates. A dash means the prompt counts could not be separated or verified.
+  Concurrent evaluations overlap, so the prefill column describes individual requests.</li>
+<li>Output tok/s divides successful output tokens by wall time from release to the final response. It includes prefill.
+  A busy case starts half the slots decoding before the new burst. Its table covers the new burst only.</li>
+<li>TTFT is time from send to the first nonempty text. TPOT divides the interval from first to last text by the retokenized output length minus one.
+  Latency is time from send to stream termination. The tables show request medians in milliseconds.
+  The table shows p99 gaps for at least 1,000 intervals between stream chunks. A chunk can contain several tokens.
+  The CSV includes the interval counts, thresholds and latency percentiles. Small samples cannot establish tail behavior.</li>
+<li>The client checks the input against the tokenizer before sending. Stock reports the prompt count.
+  LocalAI often reports zero usage. In that case the audit requires the server's prompt evaluation counts to match the requested lengths as a multiset after warmup.
+  This confirms the distribution of lengths, without pairing concurrent log lines to individual requests.</li>
+<li>Each compared request must finish at the exact cap after retokenization. Any positive completion count from the server must also agree.
+  Token boundaries can change when decoding and re-encoding text. A mismatch alone does not establish early stopping.
+  Incumbents and priming requests must also reach their caps. Warm prefix cases lack independent evidence of reuse.</li>
+<li>The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/harness/extended/quality.py">loop check</a> flags repeated characters, text fragments or stream pieces.
+  It cannot establish correctness. The CSV separates completed responses, exact caps and loop flags.
+  If one configuration fails a check, the whole case shows counts only.</li>
+<li>Seven cases always show counts only. Pressure and overload can truncate or reject work.
+  Mixed prompts and staggered arrivals can produce different overlaps.
+  The CSV records recovery probe time from the end of the burst when a probe succeeds.
+  Ollama and Strata have different interfaces and only cover a subset of cases. Their rows show counts only.</li>
+</ul></article>
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

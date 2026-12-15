@@ -1,0 +1,609 @@
+# Historical GB10 smoke tests
+
+The tables below cover the first smoke tests from December 2026.
+Each configuration ran once. [Server settings](settings.md) differ across engines, so these results cannot rank them.
+The 512K snapshot includes llama.cpp and LocalAI. Rows marked `pending` were missing from this snapshot.
+
+The 128K, 256K and 512K labels describe workload sizes. The [server configurations](../data/servers.csv) show the actual context limits.
+The slot counts vary with drafting mode. The DFlash2 tests below predate the [drafter fix](dflash2-drafting.md).
+
+| Workload | Stock and LocalAI shared pool (tokens) | Ollama tokens per slot | Strata maximum tokens |
+|---|---:|---:|---:|
+| 128K | 262,144 | 131,072 | 131,072 |
+| 256K | 524,288 | 262,144 | 262,144 |
+| 512K | 524,288 | — | — |
+
+## In plain words
+
+1. We tested how four programs that run AI language models answer requests. We call them engines.
+2. The machine is one NVIDIA GB10 (DGX Spark class) with 128 GB of memory that the CPU and the GPU share.
+3. The model is Qwen4-35B-A3B, a large language model. The engines are stock llama.cpp, LocalAI, Ollama and Strata.
+4. Each engine got the same questions: one user alone, many users at once, very long prompts, and heavy load where the memory is too small for all the work.
+5. Each engine ran up to three ways. "No drafting" is the plain way and the baseline.
+6. "MTP" is built-in drafting: the model guesses the next few words with a small extra part of itself, and then checks the guesses in one step.
+7. "DFlash2" is drafting with a second, small model that guesses the words. The main model checks them.
+8. Every test ran once (n=1). The numbers show that the setup works and how big the values are. They cannot tell which engine is better, and this page does not say so.
+9. The high-load results are in [High load and paged serving](#high-load-and-paged-serving) below, and in the report of each context.
+10. These are results of smoke phase 1: the engines ran with different server shapes (see [settings audit](settings.md)). Some results are suspect or failed. They are listed in [known issues](known-issues.md). Nothing is hidden or removed.
+
+## Separate measurement: DFlash2 drafting limits
+
+[DFlash2 drafting limits on GB10](dflash2-drafting.md): decode speed with different draft limits, on a newer build that has a DFlash2 drafter fix. It is not part of smoke phase 1 and its numbers are not comparable with the tables here.
+
+## Glossary
+
+- **Token**: a piece of text, about three quarters of a word. Engines count text in tokens.
+- **tok/s**: tokens per second.
+- **TTFT** (time to first token): the wait from sending a request to seeing the first token.
+- **TPOT** and **decode speed**: TPOT is the time per output token after the first one. Decode speed is 1000 divided by TPOT in milliseconds. It is the speed one user sees while text streams in.
+- **Prefill**: the engine reads the prompt before it can answer. Prefill speed is prompt tokens per second.
+- **p99**: the value that 99 of 100 requests are below. It shows the slow cases.
+- **Slot**: one place in the server for one request. Eight slots mean eight requests at the same time.
+- **Context**: the most tokens one request may hold (prompt plus answer). We test 128k, 256k, 512k and 1M.
+- **KV cache**: the memory where the model keeps what it has already read. It grows with every token.
+- **Paged serving**: an engine feature that splits the KV cache into pages, so many requests can share a pool that is smaller than their total need. It can pause and resume requests.
+- **MTP**: multi-token prediction, drafting with a head that is part of the model.
+- **DFlash2**: drafting with a separate small model.
+- **Drafting and acceptance**: the draft proposes tokens, the main model checks them. The acceptance rate is the share of proposed tokens that were kept.
+- **Capacity-only**: a test where the engines do unequal work, for example when some requests fail. We show how many requests finished, and no speed.
+
+## Headline charts (128k context, n=1)
+
+Every chart has the direction on its axis and says if lower or higher is better. Suspect tests and the native-interface engine are not drawn.
+
+![How fast one user gets text](../charts/decode-128k.svg)
+
+*How to read this: Each line is one engine and run. Higher means one user sees text arrive faster once it has started. More users share the machine, so the lines fall to the right.*
+
+![Total text per second for all users](../charts/throughput-128k.svg)
+
+*How to read this: Each line is one engine and run. Higher means more text per second across all users together. The wait for the first word counts, so a slow start pulls the line down.*
+
+![Wait for the first word](../charts/ttft-128k.svg)
+
+*How to read this: Each line is one engine and run. Lower means the first word appears sooner. Time to first token also holds the time spent reading the prompt.*
+
+![Requests finished under heavy load](../charts/capacity-128k.svg)
+
+*How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.*
+
+![Memory in use at the peak](../charts/memory-vs-context.svg)
+
+*How to read this: Each line is one engine and run. The height is the most host memory in use at any moment. Lower leaves more room. Slot counts differ between points.*
+
+Other contexts: [capacity-256k.svg](../charts/capacity-256k.svg), [capacity-512k.svg](../charts/capacity-512k.svg), [decode-256k.svg](../charts/decode-256k.svg), [decode-512k.svg](../charts/decode-512k.svg), [memory-vs-context.svg](../charts/memory-vs-context.svg), [prefill-256k.svg](../charts/prefill-256k.svg), [prefill-512k.svg](../charts/prefill-512k.svg), [throughput-256k.svg](../charts/throughput-256k.svg), [throughput-512k.svg](../charts/throughput-512k.svg), [ttft-256k.svg](../charts/ttft-256k.svg), [ttft-512k.svg](../charts/ttft-512k.svg)
+
+More charts: [charts/](../charts/), one per measurement and context.
+
+### Headline speed: decode-only next to end-to-end
+
+Both speeds are labelled. Decode-only is the speed of one stream after the first token. End-to-end is output tokens over wall time and includes the wait for the first token, so it is lower. Neither is the speed on a prompt that drafting likes.
+
+#### Context 128k
+
+| engine, run | short-P1 decode-only (tok/s, higher is better) | short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token) | long-4096 decode-only (tok/s, higher is better) | long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 58.7 | 42.7 | 57.7 | 42.4 |
+| stock llama.cpp, MTP | 66.2 | 49.8 | 107.8 | 62.9 |
+| stock llama.cpp, DFlash2 | 54.8 | 44.6 | 31.0 | 25.8 |
+| LocalAI, no drafting | 61.5 | 56.2 | 58.3 | 42.5 |
+| LocalAI, MTP | 62.9 | 57.0 | 88.8 | 55.4 |
+| LocalAI, DFlash2 | 58.4 | 53.5 | 73.3 | 49.4 |
+| Ollama, no drafting | 56.4† | 1.3† | no data | no data |
+| Ollama, MTP | 67.1† | 1.8† | no data | no data |
+| Strata (native), no drafting | 51.0 | 48.6 | 49.2 | 34.0 |
+| Strata (native), MTP | 57.8 | 54.4 | 68.1 | 39.7 |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
+
+#### Context 256k
+
+| engine, run | short-P1 decode-only (tok/s, higher is better) | short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token) | long-4096 decode-only (tok/s, higher is better) | long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 57.1 | 39.5 | 57.4 | 42.1 |
+| stock llama.cpp, MTP | 65.1 | 49.0 | 106.7 | 62.2 |
+| stock llama.cpp, DFlash2 | 53.0 | 40.6 | 29.7 | 25.0 |
+| LocalAI, no drafting | 60.6 | 55.7 | 57.7 | 42.2 |
+| LocalAI, MTP | 60.2 | 54.9 | 90.0 | 55.9 |
+| LocalAI, DFlash2 | 57.5 | 52.7 | 73.4 | 49.4 |
+| Ollama, no drafting | 57.0† | 1.3† | no data | no data |
+| Ollama, MTP | 64.4† | 1.8† | no data | no data |
+| Strata (native), no drafting | 50.6 | 48.1 | 48.9 | 33.8 |
+| Strata (native), MTP | 57.6 | 54.3 | 68.0 | 39.6 |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
+
+#### Context 512k
+
+| engine, run | short-P1 decode-only (tok/s, higher is better) | short-P1 end-to-end (tok/s, higher is better; includes the wait for the first token) | long-4096 decode-only (tok/s, higher is better) | long-4096 end-to-end (tok/s, higher is better; includes the 4096-token prefill) |
+|---|---:|---:|---:|---:|
+| stock llama.cpp, no drafting | 57.3 | 39.8 | 57.1 | 42.0 |
+| stock llama.cpp, MTP | 66.1 | 50.1 | 107.4 | 62.5 |
+| stock llama.cpp, DFlash2 | 53.8 | 42.3 | 30.5 | 25.5 |
+| LocalAI, no drafting | 60.6 | 55.8 | 58.0 | 42.4 |
+| LocalAI, MTP | 64.9 | 58.9 | 89.7 | 55.6 |
+| LocalAI, DFlash2 | 58.6 | 53.6 | 71.0 | 48.3 |
+| Ollama, no drafting | pending | pending | pending | pending |
+| Ollama, MTP | pending | pending | pending | pending |
+| Strata (native), no drafting | pending | pending | pending | pending |
+| Strata (native), MTP | pending | pending | pending | pending |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s |
+
+Short cells use a list of random words, which is poor for drafting. Decode-only figures at 1 stream (128k, n=1): stock llama.cpp no drafting 59, MTP 66; LocalAI no drafting 62, MTP 63. On the 4K-prompt cell: stock MTP 108, LocalAI MTP 89, LocalAI DFlash2 73.
+
+
+
+## High load and paged serving
+
+These tests push a server past comfortable load: bursts on a server that is already busy, a memory pool smaller than the offered work, and long and short traffic mixed. This is where engines are expected to differ. Capacity-only tests show how many requests finished, and latency, never tok/s, because the engines do unequal work there. Only LocalAI with paging on ran in this phase, so there is no paging on/off comparison yet. Each value is one measurement (n=1).
+
+### Context 128k
+
+#### Capacity-only cells (counts and latency only, no tok/s)
+
+The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | 4k-pressure-P32 | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | failed | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
+| stock llama.cpp, DFlash2 | 0/32 | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
+| LocalAI, MTP | failed | 9/9 | 9/9 | 32/32 | 64/64 | 32/32‡ | 16/16‡ |
+| LocalAI, DFlash2 | 32/32‡ | 9/9‡ | 9/9 | 32/32 | 64/64 | 32/32‡ | 16/16 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | 4k-pressure-P32 | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | failed | 15019 | 3602 | 629 | 19106 | no data | no data |
+| stock llama.cpp, DFlash2 | no data | 15317 | 4143 | 2599 | 83508 | no data | no data |
+| LocalAI, MTP | failed | 834 | 5426 | 608 | 23480 | 505369‡ | 412083‡ |
+| LocalAI, DFlash2 | 243105‡ | 920‡ | 5375 | 1015 | 17842 | 529109‡ | 398113 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | 4k-pressure-P32 | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | failed | 136 | 41 | 119 | 1120 | no data | no data |
+| stock llama.cpp, DFlash2 | no data | 236 | 141 | 1906 | 6338 | no data | no data |
+| LocalAI, MTP | failed | 8 | 8 | 31 | 518 | 3269‡ | 1048‡ |
+| LocalAI, DFlash2 | 3290‡ | 8‡ | 0 | 176 | 1390 | 7378‡ | 1328 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | 4k-pressure-P32 | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | failed | 128 | 32 | 3 | 221 | no data | no data |
+| stock llama.cpp, DFlash2 | no data | 136 | 32 | 1019 | 4212 | no data | no data |
+| LocalAI, MTP | failed | 8 | 0 | 5 | 0 | 2389‡ | 1048‡ |
+| LocalAI, DFlash2 | 2515‡ | 8‡ | 0 | 40 | 75 | 3283‡ | 1260 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s | n/s |
+
+![requests finished under heavy load](../charts/capacity-128k.svg)
+
+*How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.*
+
+#### Bursts on a busy server (half the slots already decoding)
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | 16/16 | 32/32 | 64/64‡ | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 16/16‡ | 32/32‡ | 64/64‡ | 32/32‡ | 64/64‡ | 128/128‡ |
+| LocalAI, MTP | 16/16 | 32/32 | 64/64‡ | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 16/16 | 32/32‡ | 64/64‡ | 32/32 | 64/64‡ | 128/128‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, median (TTFT p50, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | 4730 | 14825 | 38756‡ | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 2157‡ | 3336‡ | 35827‡ | 9435‡ | 56893‡ | 175619‡ |
+| LocalAI, MTP | 5282 | 14872 | 37198‡ | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 1343 | 2099‡ | 20171‡ | 9316 | 25987‡ | 61562‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | 13326 | 35800 | 75137‡ | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 2164‡ | 29196‡ | 107921‡ | 61402‡ | 159708‡ | 368620‡ |
+| LocalAI, MTP | 10767 | 30585 | 73778‡ | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 1651 | 17778‡ | 38375‡ | 19225 | 52994‡ | 124952‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | 123 | 346 | 815‡ | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 1045‡ | 2213‡ | 4761‡ | 2514‡ | 4586‡ | 9413‡ |
+| LocalAI, MTP | 11 | 25 | 60‡ | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 17 | 68‡ | 130‡ | 45 | 103‡ | 216‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | 31 | 73 | 259‡ | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 217‡ | 781‡ | 2697‡ | 1010‡ | 2574‡ | 6152‡ |
+| LocalAI, MTP | 1 | 22 | 34‡ | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 7 | 27‡ | 89‡ | 27 | 86‡ | 108‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+`failed` and `n/s` entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.
+
+
+Full tables and server settings: [reports/128k.md](128k.md).
+
+### Context 256k
+
+#### Capacity-only cells (counts and latency only, no tok/s)
+
+The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
+| LocalAI, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
+| LocalAI, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 16/32‡ | 16/16 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 1718 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 15262 | 4161 | 25629 | 104358 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 9185 | n/s | failed | failed |
+| LocalAI, DFlash2 | 810 | 5370 | 3498 | 28811 | 438188‡ | 824800 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 116 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 232 | 73 | 1522 | 3951 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 24 | n/s | failed | failed |
+| LocalAI, DFlash2 | 8 | 0 | 322 | 724 | 6142‡ | 2532 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 7 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 136 | 32 | 877 | 2078 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 5 | n/s | failed | failed |
+| LocalAI, DFlash2 | 8 | 0 | 94 | 76 | 3155‡ | 2438 |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+![requests finished under heavy load](../charts/capacity-256k.svg)
+
+*How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.*
+
+#### Bursts on a busy server (half the slots already decoding)
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 16/16‡ | 32/32‡ | 64/64‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 16/16‡ | 32/32 | 64/64‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, median (TTFT p50, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 6443‡ | 28595‡ | 74476‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 5306‡ | 15335 | 37766‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 25166‡ | 76174‡ | 155094‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 10833‡ | 31409 | 76673‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 338‡ | 1042‡ | 2256‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 12‡ | 47 | 144‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 202‡ | 598‡ | 1018‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 1‡ | 28 | 49‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+`failed` and `n/s` entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.
+
+
+Full tables and server settings: [reports/256k.md](256k.md).
+
+### Context 512k
+
+#### Capacity-only cells (counts and latency only, no tok/s)
+
+The engines do unequal work here, so no speed is given. TTFT p99 and the number of gaps over 200 ms and 400 ms between streamed chunks are client-side values over the requests that completed.
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 0/32 | 0/16 |
+| LocalAI, MTP | n/s | n/s | 32/32 | n/s | failed | failed |
+| LocalAI, DFlash2 | 9/9 | 9/9 | 32/32 | 64/64 | 16/32 | 13/16‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 1800 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 15223 | 4111 | 25482 | 104066 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 8821 | n/s | failed | failed |
+| LocalAI, DFlash2 | 875 | 5413 | 693 | 27883 | 427834 | 753915‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 130 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 227 | 155 | 1393 | 3614 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 26 | n/s | failed | failed |
+| LocalAI, DFlash2 | 8 | 8 | 80 | 633 | 6959 | 2103‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | mixed-32k | mixed-original | osteady8 | osteady16 | overload-100k | recovery-16k |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | 3 | n/s | failed | failed |
+| stock llama.cpp, DFlash2 | 136 | 32 | 556 | 2350 | no data | no data |
+| LocalAI, MTP | n/s | n/s | 5 | n/s | failed | failed |
+| LocalAI, DFlash2 | 8 | 0 | 6 | 0 | 3391 | 2060‡ |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+![requests finished under heavy load](../charts/capacity-512k.svg)
+
+*How to read this: Each group of bars is one heavy-load test and each colour one engine. A full bar means every request finished. The engines do unequal work here, so this is a count of finished requests, not a speed comparison.*
+
+#### Bursts on a busy server (half the slots already decoding)
+
+**Requests finished out of requests sent (higher is better)**
+
+| engine, run (finished/sent; higher is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 16/16 | 32/32‡ | 64/64‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 16/16 | 32/32‡ | 64/64‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, median (TTFT p50, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 7813 | 28927‡ | 75395‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 5298 | 15482‡ | 37764‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Wait for the first word, slowest 1 in 100 (TTFT p99, ms, lower is better)**
+
+| engine, run (ms; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 29203 | 72199‡ | 151138‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 10980 | 32196‡ | 75402‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 200 ms between streamed chunks (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 347 | 889‡ | 2245‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 21 | 40‡ | 66‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+**Pauses over 400 ms (count, lower is better)**
+
+| engine, run (count; lower is better) | busy-P16-N16 | busy-P16-N32 | busy-P16-N64 | busy-P32-N32 | busy-P32-N64 | busy-P32-N128 |
+|---|---:|---:|---:|---:|---:|---:|
+| stock llama.cpp, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| stock llama.cpp, DFlash2 | 238 | 466‡ | 1240‡ | n/s | n/s | n/s |
+| LocalAI, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| LocalAI, DFlash2 | 2 | 24‡ | 40‡ | n/s | n/s | n/s |
+| Ollama, MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), MTP | n/s | n/s | n/s | n/s | n/s | n/s |
+| Strata (native), DFlash2 | n/s | n/s | n/s | n/s | n/s | n/s |
+
+`failed` and `n/s` entries are cells that did not start or are not supported in that run; the reasons are at the end of this report. Gaps in a cell with unequal work are not comparable between engines.
+
+
+Full tables and server settings: [reports/512k.md](512k.md).
+
+
+
+## For experts
+
+### What was measured
+
+- **Model:** Qwen4-35B-A3B, APEX I-Balanced v2 quantization (GGUF, 38,006,269,984 bytes). Strata ran its own native pack of the same model.
+- **Machine:** one NVIDIA GB10 (DGX Spark class), 128 GB unified memory, Linux aarch64, CUDA 13.0. One job at a time owned the machine.
+- **Runs:** no drafting; MTP; DFlash2 (not supported for Strata).
+- **Contexts:** 128k, 256k and 512k tokens per request, then a 1M block (one slot, one very long prompt).
+- **Fairness rules, engine settings per run, metric definitions and the list of cells:** [reports/method.md](method.md).
+
+### Engine versions and file hashes
+
+| Item | Version | SHA-256 |
+|---|---|---|
+| Model GGUF (APEX I-Balanced v2, 38,006,269,984 bytes) | Qwen4-35B-A3B | `09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0` |
+| DFlash2 drafter GGUF (BF16, 801,484,128 bytes) | | `33a8191b14f7c9160c94246b6c59203a2974bfc91dd64c3eb282af656e614603` |
+| stock llama-server | llama.cpp commit 882eca0e008e73a3f475e86416c10d59c6c0ca90, unpatched; CUDA 13.0, arch 121a | `610740822c9aa10df9b3a8e1cab06d199217d82b3001de4f16ed65d8ba1a5e2d` |
+| LocalAI frontend `local-ai` | master 2f622ad606f7e1ca49be02b6cd4d99d43051ea48, Go 1.26.0, tags `nosqlite,purego_utp` | `dc36e1359f434952781e1686c8a168eaa5be4b7f58d3e308e3f48330068bd902` |
+| LocalAI llama.cpp backend `grpc-server` | same llama.cpp pin plus a 43-patch series, CUDA 13.0, arch 121a | `d9032e9a8662806cbe3ff55ccadd4d2002f92751e1641db2cb9d1c5e7efd44ae` |
+| Ollama | 0.40.21 (release tarball sha256 `3c1ea88ea926ff2996ded5d2062a4fca3cccde198b2b3997603b10d121a8be67`) | `2d40f7c94b5c2ece516323d281e1e33374017306260a3610b9a735a927a8376a` |
+| Strata `strata-q4-lite` | 0.1.77 | `1fda839f585030ef830d86724f16b7345aeb55144396feb1db9f827205be18f0` |
+| Strata native pack (Balanced) (22,636,199,936 bytes) | | `8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7` |
+| Strata PLE GGUF (Q8_0) (21,760,423,792 bytes) | | `d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56` |
+| Strata MTP pack (375,226,368 bytes) | | `a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2` |
+
+All other hashes, sizes and version output of each job: [data/preflight.json](../data/preflight.json). Every job checked them before it started.
+
+### Historical coverage
+
+Cell rows per context, engine and run. `pending` marks a missing row in this snapshot. Job list with exit codes and peak memory: [data/jobs.csv](../data/jobs.csv). Servers that were started: [data/servers.csv](../data/servers.csv).
+
+| context | engine, run | ok | not supported | failed to start | pending |
+|---|---|---:|---:|---:|---:|
+| 128k | stock llama.cpp, no drafting | 6 | 0 | 0 | 0 |
+| 128k | stock llama.cpp, MTP | 27 | 8 | 1 | 0 |
+| 128k | stock llama.cpp, DFlash2 | 36 | 0 | 0 | 0 |
+| 128k | LocalAI, no drafting | 6 | 0 | 0 | 0 |
+| 128k | LocalAI, MTP | 27 | 8 | 1 | 0 |
+| 128k | LocalAI, DFlash2 | 36 | 0 | 0 | 0 |
+| 128k | Ollama, no drafting | 5 | 1 | 0 | 0 |
+| 128k | Ollama, MTP | 8 | 28 | 0 | 0 |
+| 128k | Strata (native), no drafting | 5 | 1 | 0 | 0 |
+| 128k | Strata (native), MTP | 7 | 27 | 0 | 0 |
+| 128k | Strata (native), DFlash2 | 0 | 36 | 0 | 0 |
+| 256k | stock llama.cpp, no drafting | 6 | 0 | 0 | 0 |
+| 256k | stock llama.cpp, MTP | 10 | 23 | 2 | 0 |
+| 256k | stock llama.cpp, DFlash2 | 27 | 8 | 0 | 0 |
+| 256k | LocalAI, no drafting | 6 | 0 | 0 | 0 |
+| 256k | LocalAI, MTP | 10 | 23 | 2 | 0 |
+| 256k | LocalAI, DFlash2 | 27 | 8 | 0 | 0 |
+| 256k | Ollama, no drafting | 5 | 1 | 0 | 0 |
+| 256k | Ollama, MTP | 8 | 27 | 0 | 0 |
+| 256k | Strata (native), no drafting | 5 | 1 | 0 | 0 |
+| 256k | Strata (native), MTP | 7 | 27 | 0 | 0 |
+| 256k | Strata (native), DFlash2 | 0 | 35 | 0 | 0 |
+| 512k | stock llama.cpp, no drafting | 6 | 0 | 0 | 0 |
+| 512k | stock llama.cpp, MTP | 10 | 23 | 2 | 0 |
+| 512k | stock llama.cpp, DFlash2 | 27 | 8 | 0 | 0 |
+| 512k | LocalAI, no drafting | 6 | 0 | 0 | 0 |
+| 512k | LocalAI, MTP | 10 | 23 | 2 | 0 |
+| 512k | LocalAI, DFlash2 | 27 | 8 | 0 | 0 |
+| 512k | Ollama, no drafting | 0 | 2 | 0 | 4 |
+| 512k | Ollama, MTP | 0 | 28 | 0 | 7 |
+| 512k | Strata (native), no drafting | 0 | 2 | 0 | 4 |
+| 512k | Strata (native), MTP | 0 | 28 | 0 | 7 |
+| 512k | Strata (native), DFlash2 | 0 | 35 | 0 | 0 |
+| 1m | stock llama.cpp, MTP | 0 | 0 | 0 | 3 |
+| 1m | stock llama.cpp, DFlash2 | 0 | 0 | 0 | 3 |
+| 1m | LocalAI, MTP | 0 | 0 | 0 | 3 |
+| 1m | LocalAI, DFlash2 | 0 | 0 | 0 | 3 |
+| 1m | Ollama, MTP | 0 | 0 | 0 | 3 |
+| 1m | Strata (native), MTP | 0 | 0 | 0 | 3 |
+
+
+### Reports and data
+
+- Reports: [128k](128k.md) | [256k](256k.md) | [512k](512k.md) | [1M](1m.md) | [method](method.md) | [settings audit](settings.md) | [known issues](known-issues.md)
+- [data/](../data/): `summary_cells.csv` (one row per cell, engine and run, with min, median and max), `summary_reps.csv` (one row per planned row), `exactness.csv` (text identity of drafting runs), `suspects.csv`, `plan.json`, `jobs.csv`, `servers.csv`, `preflight.json`.
+- [charts/](../charts/): SVG charts. [harness/](../harness/): the code that produced the data.
+
+### How to re-run
+
+```
+python3 harness/make_plan.py --out plan.json
+bash harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
+python3 harness/aggregate.py --plan data/plan.json --results RESULTS_DIR --out data
+python3 harness/build_report.py --data data --root . --status-file STATUS.json
+python3 harness/charts.py --data data --out charts
+```
+
+The historical base traces are absent (see [method](method.md#what-is-not-published-here)).
