@@ -4,6 +4,26 @@ We compared LocalAI v5.2.0 ([238b1cbd](https://github.com/mudler/LocalAI/commit/
 
 Each cell reads **release → master**. Changes compare medians of the same matched warm bursts. Higher token rates are better. Lower times to first text are better. At one stream the overall rate includes the time to read the prompt. With multiple streams it counts all output tokens over the wall time of the burst.
 
+## GB10
+
+Measured on 2026-12-15. Both backends initialized multi-token prediction automatically. The configured draft limit was six tokens. In APEX runs with 4 and 8 streams, the release logged a pause in drafting. Master logged adaptive drafting at full concurrency.
+
+| Weights | Streams | Input tokens each | Warm bursts each | Overall tokens/s | Decode tokens/s per stream | First text in ms |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| APEX I-Balanced | 1 | 512 | 6 | 66.38 → 70.84 (+6.7%) | 81.73 → 88.36 (+8.1%) | 391.39 → 369.39 (-5.6%) |
+| APEX I-Balanced | 1 | 4,096 | 6 | 36.49 → 36.55 (+0.2%) | 84.83 → 78.93 (-7.0%) | 2,009.14 → 1,885.60 (-6.1%) |
+| APEX I-Balanced | 1 | 16,384 | 6 | 12.73 → 14.23 (+11.8%) | 65.92 → 79.72 (+20.9%) | 8,159.70 → 7,442.18 (-8.8%) |
+| APEX I-Balanced | 4 | 512 | 6 | 103.36 → 122.90 (+18.9%) | 33.96 → 42.40 (+24.9%) | 1,198.38 → 1,152.80 (-3.8%) |
+| APEX I-Balanced | 8 | 512 | 6 | 129.26 → 147.63 (+14.2%) | 23.45 → 30.36 (+29.5%) | 2,488.31 → 2,375.00 (-4.6%) |
+
+| Weights | Streams | Input tokens each | Prefill tokens/s | Initial first text in ms | Matching warm responses |
+| --- | ---: | ---: | --- | --- | ---: |
+| APEX I-Balanced | 1 | 512 | 1,490.68 → 1,536.14 (+3.0%) | 32,550.16 → 38,716.32 (+18.9%) | 0/6 |
+| APEX I-Balanced | 1 | 4,096 | 2,128.00 → 2,266.33 (+6.5%) | — | 0/6 |
+| APEX I-Balanced | 1 | 16,384 | 2,059.29 → 2,264.57 (+10.0%) | — | 0/6 |
+| APEX I-Balanced | 4 | 512 | 487.21 → 515.49 (+5.8%) | 38,771.02 → 40,023.54 (+3.2%) | 3/24 |
+| APEX I-Balanced | 8 | 512 | 246.96 → 260.33 (+5.4%) | 40,826.27 → 41,027.76 (+0.5%) | 4/48 |
+
 ## Thor
 
 Measured on 2026-12-15. Both backends initialized multi-token prediction automatically. The configured draft limit was six tokens. In APEX runs with 4 and 8 streams, the release logged a pause in drafting. Master logged adaptive drafting at full concurrency. In at least one fresh 16,384-token launch, master selected plain decoding and later resumed drafting.
@@ -30,7 +50,10 @@ In the original sequence, the 16,384-token prompts shared a long prefix with the
 
 | Device | Input tokens | Newly evaluated | Warm bursts each | Prefill tokens/s | First text in ms |
 | --- | ---: | ---: | ---: | --- | --- |
+| GB10 | 16,384 (2,048 cached) | 14,336 | 6 | 2,053.27 → 2,263.58 (+10.2%) | 7,058.95 → 6,393.83 (-9.4%) |
 | Thor | 16,384 (2,048 cached) | 14,336 | 6 | 1,091.55 → 1,346.04 (+23.3%) | 13,210.64 → 10,717.53 (-18.9%) |
+
+On GB10, warm text matched between the two prompt sequences 0/6 on release and 2/6 on master.
 
 On Thor, warm text matched between the two prompt sequences 2/6 on release and 1/6 on master.
 
@@ -40,6 +63,6 @@ A full row has two independent launch pairs with the order reversed and three wa
 
 Each stream requested 128 tokens. We verified input and output lengths using backend counters. Matching responses count identical streamed text for the same input index and repetition. Slot scheduling and model defaults can change text even at temperature zero. This check does not score answer quality.
 
-All launches passed the process and length checks. During warm bursts the monitor recorded no server disk reads. It detected no server swap. The sample is small, so a change of a few percent can reflect run variation.
+The collector flagged 0 launch and prompt combinations. Among valid records, 1 warm bursts showed server disk reads and 0 launch and prompt combinations showed sampled server swap. These measurements stay in the comparison. The sample is small, so a change of a few percent can reflect run variation.
 
 [Model revisions and summary](../data/release/summary.json) · [Measurements](../data/release/measurements.json) · [Method and replay](../harness/release/README.md)

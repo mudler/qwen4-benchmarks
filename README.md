@@ -4,11 +4,11 @@ Serving speed and capacity of Qwen4-35B-A3B on LocalAI and other engines, measur
 
 **Contents:** every folder and file, with its status, is listed in [docs/CONTENTS.md](docs/CONTENTS.md).
 
-On Thor, LocalAI decoded **74.46 tokens/s** on one APEX stream, compared with **60.32** on v5.2.0.
+On GB10, LocalAI decoded **88.36 tokens/s** on one APEX stream, compared with **81.73** on v5.2.0.
 
-Including model load, the first text arrived after **26.15 s**, compared with **22.50 s** on the release.
+Including model load, the first text arrived after **38.72 s**, compared with **32.55 s** on the release.
 
-The two builds returned identical text for **2 of 6** warm requests.
+The two builds returned identical text for **0 of 6** warm requests.
 
 ## LocalAI since v5.2.0
 
@@ -16,11 +16,14 @@ Measured 15 December 2026 · LocalAI API and backend [16714e5e](https://github.c
 
 | GPU | Streams | v5.2.0 | 16714e5e | Change |
 |---|---:|---:|---:|---:|
+| GB10 | 1 | 81.73 | 88.36 | **+8.1%** |
+| GB10 | 4 | 103.36 | 122.90 | **+18.9%** |
+| GB10 | 8 | 129.26 | 147.63 | **+14.2%** |
 | Thor | 1 | 60.32 | 74.46 | **+23.4%** |
 | Thor | 4 | 77.36 | 103.00 | **+33.1%** |
 | Thor | 8 | 92.29 | 106.41 | **+15.3%** |
 
-Pending · RTX 5090, GB10
+Pending · RTX 5090
 
 APEX · 512 input and 128 output tokens per stream. One stream shows warm decode in tokens/s. Four and eight show total tokens/s including prefill.
 
@@ -40,7 +43,23 @@ The other engines reported no cached tokens in their long-prompt runs.
 A dash means no verified measurement. Pending means the current LocalAI comparison lacks two complete launch pairs.
 Cached prompts reuse earlier work. See the [release measurements](reports/release.md) for evaluated token counts.
 
-### Thor
+### GB10
+
+| Engine | Interface | Weights | Drafting | One stream | Four streams | Eight streams | 4K prefill | 16K prefill |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| LocalAI | Completions | APEX | Auto | 88.36 | 122.90 | 147.63 | 2,266.33 | 2,264.57 |
+| llama.cpp | Completions | APEX | Off | 58.19 | 110.63 | 138.49 | 2,285.88 | 2,336.44 |
+| llama.cpp | Completions | APEX | MTP | 83.86 | 124.53 | 142.53 | 2,127.39 | 2,124.27 |
+| Ollama | Generate | APEX | Off | 57.18 | 111.16 | 135.82 | Excluded | 2,287.69 |
+| Ollama | Generate | APEX | MTP | 84.15 | 77.75 | 133.36 | Excluded | 2,100.84 |
+| PolyStrata | Native | APEX | Off | 56.12 | 104.92 | 140.02 | 2,526.99 | 2,575.45 |
+| PolyStrata | Native | APEX | MTP | 90.26 | 124.70 | 154.09 | 2,552.34 | 2,553.50 |
+| Strata | Native | Balanced | Off | 53.77 | 87.20 | 86.24 | 1,627.08 | 1,580.84 |
+| Strata | Native | Balanced | MTP | 76.32 | — | — | 1,389.23 | 1,307.51 |
+| Basalt | Native | NVFP4 | Off | 58.73 | 110.96 | 153.10 | Excluded | 7,208.41 |
+| Basalt | Native | NVFP4 | MTP | 102.61 | 135.56 | 169.44 | Excluded | 7,063.90 |
+
+<details><summary>Thor</summary>
 
 | Engine | Interface | Weights | Drafting | One stream | Four streams | Eight streams | 4K prefill | 16K prefill |
 |---|---|---|---|---:|---:|---:|---:|---:|
@@ -56,9 +75,9 @@ Cached prompts reuse earlier work. See the [release measurements](reports/releas
 | Basalt | Native | — | Off | — | — | — | — | — |
 | Basalt | Native | — | MTP | — | — | — | — | — |
 
-**RTX 5090** · Current LocalAI results pending.
+</details>
 
-**GB10** · Current LocalAI results pending.
+**RTX 5090** · Current LocalAI results pending.
 
 [Release measurements](data/release/) · [Reproduce the comparison](harness/release/) · [Build the interactive report](harness/site/)
 
