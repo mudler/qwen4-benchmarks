@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from build import ROOT, current, index, measurements, readme
+from build import ROOT, current, explorer, measurements, readme
 
 
 class CurrentTest(unittest.TestCase):
@@ -38,14 +38,14 @@ class CurrentTest(unittest.TestCase):
         order = current.devices(rows)
         lead = current.headline(self.data, order)
         takeaway = current.takeaway(self.data, order)
-        for text in (readme(rows, lead, order, takeaway), index(rows, lead, order, takeaway)):
+        for text in (readme(rows, lead, order, takeaway), explorer(rows, lead, order, takeaway)):
             self.assertIn(self.data['master_sha'], text)
             self.assertIn(self.data['master_pin'], text)
             self.assertNotIn('d946572e', text)
             self.assertNotIn('077f2948', text)
             self.assertNotIn('f68b93e7', text)
             self.assertIn('LocalAI', text)
-        self.assertIn('current.js', index(rows, lead, order, takeaway))
+        self.assertIn('current.js', explorer(rows, lead, order, takeaway))
 
     def test_controls_and_cached_prompts(self):
         rows = current.comparison_rows(self.data, self.history, self.launches)

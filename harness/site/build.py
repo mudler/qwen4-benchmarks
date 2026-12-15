@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / 'harness/extended'))
 from drafting import DEVICES, ENGINES, LABELS
 from overview import NV, baseline, families
 import current
+import landing
 
 REPO = 'https://github.com/mudler/qwen4-benchmarks'
 DRAFT = 'data/draft/http-native/summary.csv'
@@ -207,25 +208,29 @@ Earlier LocalAI builds, engine controls, and individual experiments use separate
 """
 
 
-def page(title, contents):
+def page(title, contents, home=False):
+    heading = 'Qwen4 benchmarks' if home else escape(title) + ' · Qwen4 benchmarks'
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} · Qwen4 benchmarks</title>
+<meta name="color-scheme" content="light dark">
+<title>{heading}</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
-<a href="index.html#engines">Engines</a><a href="reference.html#reports">Reference</a>
-<a href="{REPO}">GitHub ↗</a></nav></header>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Qwen4 benchmarks</a>
+<a href="index.html#results">Results</a><a href="index.html#changes">Changes</a><a href="index.html#method">Method</a><a href="index.html#reference">Reference</a>
+<a href="{REPO}">GitHub ↗</a><button type="button" class="theme" id="theme" hidden aria-label="Switch between light and dark theme">Theme</button></nav></header>
 <main id="main">
 {contents}
 </main>
 <footer><a href="index.html">Qwen4-35B-A3B</a><a href="{REPO}/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+<script src="site.js"></script>
 </body>
 </html>
 """
@@ -272,9 +277,14 @@ def article(name, title):
     links = '<a href="index.html">← Current LocalAI results</a>'
     if name != 'release':
         links = '<a href="reference.html#reports">Reference</a>' + links
+    banner = ''
+    if name in ('128k', '256k', '512k', '1m'):
+        banner = ('<p class="banner" role="note"><strong>Reference, earlier builds.</strong> The 200K and 400K first-token cells in this report '
+                  'are under re-measurement: the LocalAI lead at one repeat was not reproduced on current master. '
+                  'Contexts that not every engine finished are not a ranking.</p>')
     return page(title, f"""<div class="crumb">{links}
 <a href="{REPO}/blob/main/reports/{name}.md">Markdown source ↗</a></div>
-{toc}
+{toc}{banner}
 <article>{html}</article>""")
 
 
@@ -308,8 +318,8 @@ def hardware_summary(rows):
     return '\n'.join(table)
 
 
-def index(rows, lead, order, takeaway):
-    contents = (ROOT / 'harness/site/index.template').read_text()
+def explorer(rows, lead, order, takeaway):
+    contents = (ROOT / 'harness/site/explorer.template').read_text()
     contents = contents.replace('@release', render(lead).replace('reports/release.md', 'release.html'))
     contents = contents.replace('@takeaway', render(takeaway))
     contents = contents.replace('@highlights', current.NOTES)
@@ -319,7 +329,40 @@ def index(rows, lead, order, takeaway):
     contents = contents.replace('@draft', repository_url(DRAFT))
     contents = contents.replace('@source', repository_url('data/release/summary.json'))
     contents = contents.replace(f'value="{order[0]}" aria-pressed="false"', f'value="{order[0]}" aria-pressed="true"')
-    return page('Current serving performance', contents)
+    return page('Explorer', contents)
+
+
+def index(rows, data, order):
+    links = {
+        'commit': f"https://github.com/mudler/LocalAI/commit/{data['master_sha']}",
+        'release': repository_url('data/release/summary.json'),
+        'history': 'history.html',
+        'long': repository_url('data/summary-cells.csv'),
+        'pro6000': repository_url('data/pro6000/'),
+        'pro6000page': 'pro6000.html',
+        **{gpu: repository_url(f'data/draft/http-native/{gpu}/') for gpu in DEVICES},
+    }
+    parts = landing.render(data, rows, links, order[0])
+    contents = (ROOT / 'harness/site/landing.template').read_text()
+    contents = contents.replace('@buttons', parts['buttons']).replace('@panels', parts['panels'])
+    contents = contents.replace('@changes', parts['changes']).replace('@release', data['release'])
+    contents = contents.replace('@harness', repository_url('harness/'))
+    reports = []
+    for (group, items), note in zip(REPORTS.items(), CAPTIONS):
+        links_html = ''.join(f'<a href="{name}.html">{title} <span>→</span></a>\n' for name, title in items.items())
+        reports.append(f'<section class="chapter"><div><h3>{group}</h3><p>{note}</p></div><div>{links_html}</div></section>')
+    reports.append('<section class="chapter"><div><h3>Explorers</h3><p>Filter every weight format and workload, or open the earlier comparison with its older pins.</p></div><div>'
+                   '<a href="explorer.html">All weights and workloads <span>→</span></a>'
+                   '<a href="reference.html">Earlier engine comparison <span>→</span></a>'
+                   '<a href="release.html">Release measurements <span>→</span></a></div></section>')
+    contents = contents.replace('@reports', '\n'.join(reports))
+    footer = (f'<section class="prose pins" id="pins"><h2>Builds and date</h2><p>Release comparison measured {data["date"]} · '
+              f'LocalAI <a href="https://github.com/mudler/LocalAI/commit/{data["master_sha"]}">{parts["sha"]}</a> '
+              f'against {data["release"]} ({parts["release_sha"]}) · llama.cpp '
+              f'<a href="https://github.com/ggml-org/llama.cpp/commit/{data["master_pin"]}">{parts["pin"]}</a>.</p>'
+              f'<p>{current.VERSIONS} Raw data and scripts live in the <a href="{REPO}">repository</a>.</p></section>')
+    contents += footer
+    return page('Qwen4 benchmarks', contents, home=True)
 
 
 def build():
@@ -331,7 +374,8 @@ def build():
     lead = current.headline(data, order)
     takeaway = current.takeaway(data, order)
     yield 'README.md', readme(latest, lead, order, takeaway)
-    yield 'docs/index.html', index(latest, lead, order, takeaway)
+    yield 'docs/index.html', index(latest, data, order)
+    yield 'docs/explorer.html', explorer(latest, lead, order, takeaway)
     yield 'docs/release.html', article('release', 'LocalAI release comparison')
     yield 'docs/reference.html', reference(rows, hardware_summary(rows))
     records = ',\n'.join(f'{json.dumps(key)}: {json.dumps(item, allow_nan=False)}' for key, item in sorted(latest.items()))

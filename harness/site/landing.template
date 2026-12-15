@@ -1,0 +1,34 @@
+<section class="hero">
+  <p class="kicker">Qwen4-35B-A3B · measured December 2026</p>
+  <h1>How fast does LocalAI serve Qwen4?</h1>
+  <p class="message">Prompt reading, generating, parallel streams and first-token time, on four GPUs, next to llama.cpp, Ollama, Basalt, Strata and PolyStrata. Newest numbers only.</p>
+  <div class="selector" hidden>
+    <span class="selabel" id="sel-label">Card</span>
+    <div class="devices" role="group" aria-labelledby="sel-label">@buttons</div>
+  </div>
+</section>
+<div id="results">@panels</div>
+@changes
+<section id="read" class="prose">
+  <h2>How to read this</h2>
+  <ul>
+    <li><strong>Higher is better</strong> for every rate. For first-token time, lower is better.</li>
+    <li><strong>Generating</strong> is the speed of one stream after its first token. <strong>Eight streams</strong> is all output together, prefill included.</li>
+    <li><strong>Reading a prompt</strong> is input tokens divided by the prompt time each engine reports. Engine timers can cover different work, so compare first-token time too.</li>
+    <li><strong>Solid bars</strong> have drafting on, or chosen by the engine. <strong>Hatched bars</strong> have drafting off. LocalAI chooses drafting on its own.</li>
+    <li><strong>Weights differ in two places.</strong> Basalt runs its own NVFP4 quant and Strata runs balanced weights. Every other engine runs the same APEX GGUF. Read those two rows as whole-system results, not as an engine-only comparison.</li>
+    <li><strong>Pending</strong> means no verified measurement of the current build on that card yet. We do not fill the gap with older builds.</li>
+  </ul>
+</section>
+<section id="method" class="prose">
+  <h2>Methodology</h2>
+  <p>Each request sends 512, 4,096 or 16,384 input tokens and asks for 128 output tokens. Rates are warm medians. The release comparison runs @release and the current build on the same card, with the same weights, two server launches each and six warm bursts per launch. The other engines ran three repeats and were reported on 14 December 2026.</p>
+  <p>LocalAI, llama.cpp and Ollama receive text over HTTP. PolyStrata, Strata and Basalt receive token IDs through their native interface. Only complete runs appear. A cell that failed a check shows as Excluded, and a cell never run shows a dash.</p>
+  <p><strong>Not shown.</strong> Prompts of 200K and 400K tokens at one repeat showed a LocalAI lead in the first token that current master does not reproduce, so those cells are under re-measurement. The 512K and 1M context sizes are hidden because not every engine finished them. The long-context run on GB10 used one request per cell and unmatched server settings.</p>
+  <p><a href="release.html">Release measurements and settings</a> · <a href="method.html">Test method</a> · <a href="@harness">Reproduce a run</a></p>
+</section>
+<section id="reference">
+  <h2>Reference</h2>
+  <p class="intro2">Older runs with older builds and settings, and per-patch experiments. Do not compare these with the numbers above.</p>
+  @reports
+</section>

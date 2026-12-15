@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Explorer · Qwen4 benchmarks</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Qwen4 benchmarks</a>
+<a href="index.html#results">Results</a><a href="index.html#changes">Changes</a><a href="index.html#method">Method</a><a href="index.html#reference">Reference</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a><button type="button" class="theme" id="theme" hidden aria-label="Switch between light and dark theme">Theme</button></nav></header>
+<main id="main">
+<div class="intro">
+  <div>
+    <div class="kicker">LocalAI · Model report</div>
+    <h1>Qwen4 <span>35B-A3B</span></h1>
+    <div class="takeaway"><p>On Thor, LocalAI decoded <strong>74.46 tokens/s</strong> on one APEX stream, compared with <strong>60.32</strong> on v5.2.0.</p>
+<p>Including model load, the first text arrived after <strong>26.15 s</strong>, compared with <strong>22.50 s</strong> on the release.</p>
+<p>The two builds returned identical text for <strong>2 of 6</strong> warm requests.</p></div>
+  </div>
+  <div class="release"><h2 id="localai-since-v520">LocalAI since v5.2.0</h2>
+<p>Measured 15 December 2026 · LocalAI API and backend <a href="https://github.com/mudler/LocalAI/commit/16714e5e468e4a9b4dcd6c42c61d0067e1afc57b">16714e5e</a> · llama.cpp <a href="https://github.com/ggml-org/llama.cpp/commit/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb">467be7e2</a></p>
+<table>
+<thead>
+<tr>
+<th>GPU</th>
+<th style="text-align: right;">Streams</th>
+<th style="text-align: right;">v5.2.0</th>
+<th style="text-align: right;">16714e5e</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thor</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">60.32</td>
+<td style="text-align: right;">74.46</td>
+<td style="text-align: right;"><strong>+23.4%</strong></td>
+</tr>
+<tr>
+<td>Thor</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">77.36</td>
+<td style="text-align: right;">103.00</td>
+<td style="text-align: right;"><strong>+33.1%</strong></td>
+</tr>
+<tr>
+<td>Thor</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">92.29</td>
+<td style="text-align: right;">106.41</td>
+<td style="text-align: right;"><strong>+15.3%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Pending · RTX 5090, GB10</p>
+<p>APEX · 512 input and 128 output tokens per stream. One stream shows warm decode in tokens/s. Four and eight show total tokens/s including prefill.</p>
+<p>Both builds choose drafting and placement automatically. <a href="release.html">Cold starts, latency, and settings</a></p></div>
+</div>
+<section id="engines">
+  <div class="section-title"><h2>Engine comparison</h2>
+    <div class="devices" hidden role="group" aria-label="Hardware">
+      <button type="button" value="rtx5090" aria-pressed="false">RTX 5090</button>
+      <button type="button" value="gb10" aria-pressed="false">GB10</button>
+      <button type="button" value="thor" aria-pressed="true">Thor</button>
+    </div>
+  </div>
+  <div class="lead" id="lead">LocalAI chooses drafting automatically. The other engines ran separately with drafting off or multi-token prediction (MTP) explicitly enabled. Their results were reported on 14 December 2026. Compare matching weights, interfaces, and memory placement. Native engines receive token IDs. HTTP servers process text.</div>
+  <p class="provenance">LocalAI uses six warm bursts per workload. The other engines use three. Each stream requests 128 output tokens.</p>
+  <noscript><p>Thor · 512 input tokens · decode per stream and total throughput in tokens/s</p>
+  <div class="scroll"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Interface</th>
+<th>Weights</th>
+<th>Drafting</th>
+<th style="text-align: right;">One stream</th>
+<th style="text-align: right;">Four streams</th>
+<th style="text-align: right;">Eight streams</th>
+<th style="text-align: right;">4K prefill</th>
+<th style="text-align: right;">16K prefill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LocalAI</td>
+<td>Completions</td>
+<td>APEX</td>
+<td>Auto</td>
+<td style="text-align: right;">74.46</td>
+<td style="text-align: right;">103.00</td>
+<td style="text-align: right;">106.41</td>
+<td style="text-align: right;">1,370.61</td>
+<td style="text-align: right;">1,354.67</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td>Completions</td>
+<td>APEX</td>
+<td>Off</td>
+<td style="text-align: right;">49.39</td>
+<td style="text-align: right;">80.60</td>
+<td style="text-align: right;">94.20</td>
+<td style="text-align: right;">1,150.27</td>
+<td style="text-align: right;">1,164.30</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td>Completions</td>
+<td>APEX</td>
+<td>MTP</td>
+<td style="text-align: right;">70.92</td>
+<td style="text-align: right;">96.52</td>
+<td style="text-align: right;">96.16</td>
+<td style="text-align: right;">1,216.27</td>
+<td style="text-align: right;">1,204.01</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td>Generate</td>
+<td>APEX</td>
+<td>Off</td>
+<td style="text-align: right;">48.79</td>
+<td style="text-align: right;">82.71</td>
+<td style="text-align: right;">97.97</td>
+<td style="text-align: right;">Excluded</td>
+<td style="text-align: right;">1,204.33</td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td>Generate</td>
+<td>APEX</td>
+<td>MTP</td>
+<td style="text-align: right;">76.74</td>
+<td style="text-align: right;">94.83</td>
+<td style="text-align: right;">91.83</td>
+<td style="text-align: right;">Excluded</td>
+<td style="text-align: right;">1,082.23</td>
+</tr>
+<tr>
+<td>PolyStrata</td>
+<td>Native</td>
+<td>APEX</td>
+<td>Off</td>
+<td style="text-align: right;">53.03</td>
+<td style="text-align: right;">84.36</td>
+<td style="text-align: right;">104.39</td>
+<td style="text-align: right;">1,233.85</td>
+<td style="text-align: right;">1,210.39</td>
+</tr>
+<tr>
+<td>PolyStrata</td>
+<td>Native</td>
+<td>APEX</td>
+<td>MTP</td>
+<td style="text-align: right;">74.60</td>
+<td style="text-align: right;">95.46</td>
+<td style="text-align: right;">102.04</td>
+<td style="text-align: right;">1,229.44</td>
+<td style="text-align: right;">1,200.86</td>
+</tr>
+<tr>
+<td>Strata</td>
+<td>Native</td>
+<td>Balanced</td>
+<td>Off</td>
+<td style="text-align: right;">41.56</td>
+<td style="text-align: right;">54.95</td>
+<td style="text-align: right;">57.35</td>
+<td style="text-align: right;">901.83</td>
+<td style="text-align: right;">894.00</td>
+</tr>
+<tr>
+<td>Strata</td>
+<td>Native</td>
+<td>Balanced</td>
+<td>MTP</td>
+<td style="text-align: right;">41.93</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">774.04</td>
+<td style="text-align: right;">735.56</td>
+</tr>
+<tr>
+<td>Basalt</td>
+<td>Native</td>
+<td>—</td>
+<td>Off</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Basalt</td>
+<td>Native</td>
+<td>—</td>
+<td>MTP</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div></noscript>
+  <div id="explorer" hidden>
+    <div class="controls current">
+      <input id="series" type="hidden" value="current">
+      <label>Weights<select id="weights">
+        <option value="APEX">APEX + packs</option><option>Q8_0</option>
+      </select></label>
+      <label>Workload<select id="work">
+        <option value="512/1">512 in · 1 stream</option>
+        <option value="4096/1">4,096 in · 1 stream</option>
+        <option value="16384/1">16,384 in · 1 stream</option>
+        <option value="512/4">512 in · 4 streams</option>
+        <option value="512/8">512 in · 8 streams</option>
+      </select></label>
+      <label>Metric<select id="metric">
+        <option value="decode_tps">Decode per stream</option>
+        <option value="throughput_tps">Total throughput</option>
+        <option value="prefill_tps">Prefill</option>
+        <option value="ttft_ms">Time to first token</option>
+      </select></label>
+    </div>
+    <div class="legend">
+      <span class="key auto">Automatic</span><span class="key">Drafting off</span><span class="key mtp">MTP on</span>
+      <span id="unit"></span>
+    </div>
+    <div role="status" class="sr" id="status"></div>
+    <div id="plot"></div>
+    <div class="notes">
+      <div>
+        <p id="method"></p>
+        <p id="caveat"></p>
+      </div>
+      <div class="links">
+        <a href="release.html">Release measurements →</a>
+        <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/release/summary.json">LocalAI data ↗</a>
+        <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/draft/http-native/summary.csv">Other engines ↗</a>
+      </div>
+    </div>
+    <details>
+      <summary>Show versions, ranges, and output checks</summary>
+      <p>Other builds · llama.cpp d6affb53, Ollama v0.40.21, PolyStrata v0.2.20-poly.14, Strata v0.2.29, and Basalt v0.7.3. Basalt does not support Thor.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Measurement ranges"><table id="ranges"></table></div>
+    </details>
+  </div>
+</section>
+<section id="reports">
+  <h2>Reference</h2>
+  <section class="chapter">
+    <div><h3>Earlier measurements</h3><p>These reports cover prior LocalAI revisions, different settings, and individual kernel experiments.</p></div>
+    <div>
+      <a href="reference.html#engines">Earlier engine explorer <span>→</span></a>
+      <a href="reference.html#reports">Reports and technical appendices <span>→</span></a>
+    </div>
+  </section>
+</section>
+<script src="current.js"></script>
+<script src="explore.js"></script>
+
+</main>
+<footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

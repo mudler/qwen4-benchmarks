@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Direct packing on GB10 · Qwen4 benchmarks</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
-<a href="index.html#engines">Engines</a><a href="reference.html#reports">Reference</a>
-<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a></nav></header>
+<header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Qwen4 benchmarks</a>
+<a href="index.html#results">Results</a><a href="index.html#changes">Changes</a><a href="index.html#method">Method</a><a href="index.html#reference">Reference</a>
+<a href="https://github.com/mudler/qwen4-benchmarks">GitHub ↗</a><button type="button" class="theme" id="theme" hidden aria-label="Switch between light and dark theme">Theme</button></nav></header>
 <main id="main">
 <div class="crumb"><a href="reference.html#reports">Reference</a><a href="index.html">← Current LocalAI results</a>
 <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/gb10-direct.md">Markdown source ↗</a></div>
@@ -195,5 +197,6 @@
 <p>The server used a shared 32,768-token context, FP16 key and value caches, Flash Attention, 2,048-token logical and physical batches, CPU per-layer token embeddings and no weight repacking. The <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/gb10-direct/bursts.csv">paired measurements</a> include warmups and separate control runs. No burst registered server disk reads or sampled process swap.</p></article>
 </main>
 <footer><a href="index.html">Qwen4-35B-A3B</a><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">Reproduce a run ↗</a><a href="#main">Back to top ↑</a></footer>
+<script src="site.js"></script>
 </body>
 </html>

@@ -38,9 +38,10 @@ When you update the revision, supply a matching frontend, backend, and llama.cpp
 The [release harness](../release/) checks the token counts. Keep checkpoint runs separate.
 Missing LocalAI measurements stay pending. The [earlier explorer](../../docs/reference.html) reads a separate dataset.
 
-Edit the [template](index.template) and [generator](build.py) for changes to the report structure.
+Edit the [landing template](landing.template), the [landing generator](landing.py), and [generator](build.py) for changes to the report structure.
+The landing page shows only the measured LocalAI build, and marks a card with no measurement as pending. The [explorer](explorer.template) keeps every weight format and workload.
 Edit [styles](../../docs/style.css) and [filter behavior](../../docs/explore.js) directly.
 Add new reports to the appropriate section of `REPORTS`. Keep historical measurements separate when the timing method, settings, or workload changes.
 Check the recorded dates and revisions whenever you replace a comparison.
 
-To publish on GitHub Pages, select the [docs directory](../../docs/) on the default branch. The site uses relative links and requires no server-side code.
+The [publish workflow](../../.github/workflows/pages.yml) checks the site and deploys the [docs directory](../../docs/) with the official Pages actions on every push to main. The site uses relative links, system fonts, and no external requests.
