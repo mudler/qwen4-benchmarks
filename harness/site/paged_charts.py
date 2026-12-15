@@ -364,12 +364,11 @@ def ttft_concurrency(card, draft):
     s50 = series_for(card, draft, SHORTS, 'ttft_ms', arms)
     s99 = [(a, p99[a]) for a in arms]
     last = got[-1]
-    on = speed(card, draft, last, 'localai-on', 'ttft_p99')
-    if on is None:
-        on = speed(card, draft, last, 'localai-on', 'ttft_ms')
-    title = (f'First-token time grows with simultaneous requests: the slowest of {SHORT_LABEL[last]} took '
-             f'{plain(on)} ms on paged LocalAI' if len(got) > 1 else
-             'First-token time with simultaneous requests: only one burst size passed every check')
+    def slow(arm):
+        v = speed(card, draft, last, arm, 'ttft_p99')
+        return v if v is not None else speed(card, draft, last, arm, 'ttft_ms')
+    title = (f'With {SHORT_LABEL[last]} requests at once, the slowest first token took {plain(slow("localai-on"))} ms on paged LocalAI '
+             f'and {plain(slow("stock"))} ms on llama.cpp')
     p = [line_panel('Median (p50)', cats, s50, 'milliseconds'), line_panel('Slowest 1 percent (p99)', cats, s99, 'milliseconds')]
     body = []
     for c in SHORTS:

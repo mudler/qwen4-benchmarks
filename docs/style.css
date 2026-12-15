@@ -380,7 +380,7 @@ nav {flex-wrap:wrap;row-gap:.2rem}
 .hm figcaption span {font-size:.78rem;color:var(--muted)}
 /* scoreboard */
 .sb {display:grid;gap:.55rem;margin:.9rem 0 .4rem}
-.sbrow {display:grid;grid-template-columns:7.2rem 1fr;gap:.7rem;align-items:center}
+.sbrow {display:grid;grid-template-columns:9.6rem 1fr;gap:.7rem;align-items:center}
 .sbn {display:flex;align-items:center;gap:.45rem;font-weight:700;font-size:.9rem}
 .sbt {display:flex;height:2.1rem;border:1px solid var(--edge);background:var(--paper)}
 .sg {display:flex;align-items:center;justify-content:center;min-width:2.1rem;font-style:normal;font-size:.82rem;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
