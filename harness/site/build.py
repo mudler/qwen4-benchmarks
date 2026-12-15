@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'harness/extended'))
 from drafting import DEVICES, ENGINES, LABELS
 from overview import NV, baseline, families
+import current
 
 REPO = 'https://github.com/mudler/qwen4-benchmarks'
 DRAFT = 'data/draft/http-native/summary.csv'
@@ -149,31 +150,49 @@ def directory():
         yield ' · '.join(f'[{title}](reports/{key}.md)' for key, title in reports.items()) + '\n'
 
 
-def readme(rows, lead):
+def readme(rows, lead, order, takeaway):
+    tables = []
+    for gpu in order:
+        title = DEVICES[gpu]
+        table = current.summary(rows, gpu)
+        if not any(rows[f'current/{gpu}/APEX/512/{p}/localai/auto']['valid'] for p in (1, 4, 8)):
+            tables.append(f'**{title}** · Current LocalAI results pending.')
+        elif tables:
+            tables.append(f'<details><summary>{title}</summary>\n\n{table}\n\n</details>')
+        else:
+            tables.append(f'### {title}\n\n{table}')
     return f"""# Qwen4-35B-A3B serving benchmarks
+
+{takeaway}
 
 {lead}
 
-## Engine comparison on RTX 5090
+## Engine comparison
 
-{highlights(rows)}
+{current.NOTES}
 
-The [14 December replay](reports/drafting.md) combines the LocalAI v5.2.0 frontend with [backend sources at d946572e](harness/draft/http-native/http/).
-Each stream requests 128 output tokens. The context setting is 32,768 tokens.
-One stream shows decode in tokens/s after the first token. Eight streams show total output tokens/s including prefill.
-The table shows medians across three bursts after warmup. A dash means no measurement.
+{current.VERSIONS}
 
-{summary(rows)}
+The stream columns use 512 input and 128 output tokens per request. All rates show warm medians in tokens/s.
+Prefill divides 4,096 or 16,384 input tokens by the engine’s reported prompt time for one stream.
+Engine timers can cover different work. Time to first text uses the client clock.
+One stream measures decode after the first token. Four and eight streams measure total output including prefill.
+The other engines reported no cached tokens in their long-prompt runs.
+A dash means no verified measurement. Pending means the current LocalAI comparison lacks two complete launch pairs.
+Cached prompts reuse earlier work. See the [release measurements](reports/release.md) for evaluated token counts.
 
-Compare the same weights, interface, and placement. Native engines receive token IDs. HTTP servers process text.
-MTP can change the output. [Text matches and exclusions](reports/drafting.md#coverage-and-exclusions)
+{(chr(10)*2).join(tables)}
 
-**All GPUs** · [RTX 5090](reports/extended.md#rtx-5090) · [GB10](reports/extended.md#gb10) · [Thor](reports/extended.md#thor)
+[Release measurements](data/release/) · [Reproduce the comparison](harness/release/) · [Build the interactive report](harness/site/)
 
-## Report guide
+<a name="report-guide"></a>
+
+## Reference
+
+Earlier LocalAI builds, engine controls, and individual experiments use separate settings.
 
 {chr(10).join(directory())}
-[Request records](data/) · [Charts](charts/) · [Reproduce a run](harness/) · [Build the interactive report](harness/site/)
+[Request records](data/) · [Charts](charts/) · [Reproduce a run](harness/)
 
 <details>
 <summary>Previous README sections</summary>
@@ -197,7 +216,7 @@ def page(title, contents):
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Main"><a class="brand" href="index.html"><img src="mark.svg" width="38" height="32" alt="">Serving benchmarks</a>
-<a href="index.html#engines">Engines</a><a href="index.html#reports">Reports</a>
+<a href="index.html#engines">Engines</a><a href="reference.html#reports">Reference</a>
 <a href="{REPO}">GitHub ↗</a></nav></header>
 <main id="main">
 {contents}
@@ -246,15 +265,21 @@ def article(name, title):
     headings = re.findall(r'<h2 id="([^"]+)">(.+?)</h2>', html)
     links = ''.join(f'<a href="#{key}">{text}</a>' for key, text in headings)
     toc = f'<details class="contents"><summary>On this page</summary>{links}</details>' if links else ''
-    return page(title, f"""<div class="crumb"><a href="index.html#reports">← All reports</a>
+    links = '<a href="index.html">← Current LocalAI results</a>'
+    if name != 'release':
+        links = '<a href="reference.html#reports">Reference</a>' + links
+    return page(title, f"""<div class="crumb">{links}
 <a href="{REPO}/blob/main/reports/{name}.md">Markdown source ↗</a></div>
 {toc}
 <article>{html}</article>""")
 
 
-def index(rows, lead):
-    contents = (ROOT / 'harness/site/index.template').read_text()
+def reference(rows, lead):
+    contents = (ROOT / 'harness/site/reference.template').read_text()
     contents = contents.replace('@release', render(lead))
+    contents = contents.replace('Model report · December 2026', 'Reference · Earlier builds')
+    contents = contents.replace('Engine comparison', 'Earlier engine comparisons')
+    contents = contents.replace('LocalAI serving speed on RTX 5090, GB10, and Thor.', '<a href="index.html">Return to current results →</a>')
     contents = contents.replace('@highlights', render(highlights(rows)))
     contents = contents.replace('@summary', render(summary(rows)))
     contents = contents.replace('@draft', repository_url(DRAFT)).replace('@base', repository_url(BASE))
@@ -262,7 +287,7 @@ def index(rows, lead):
     for (group, reports), note in zip(REPORTS.items(), CAPTIONS):
         links = ''.join(f'<a href="{name}.html">{title} <span>→</span></a>\n' for name, title in reports.items())
         directory_html.append(f'<section class="chapter"><div><h3>{group}</h3><p>{note}</p></div><div>{links}</div></section>')
-    return page('Serving performance', contents.replace('@reports', '\n'.join(directory_html)))
+    return page('Reference', contents.replace('@reports', '\n'.join(directory_html)))
 
 
 def hardware_summary(rows):
@@ -279,14 +304,43 @@ def hardware_summary(rows):
     return '\n'.join(table)
 
 
+def index(rows, lead, order, takeaway):
+    contents = (ROOT / 'harness/site/index.template').read_text()
+    contents = contents.replace('@release', render(lead).replace('reports/release.md', 'release.html'))
+    contents = contents.replace('@takeaway', render(takeaway))
+    contents = contents.replace('@highlights', current.NOTES)
+    contents = contents.replace('@versions', current.VERSIONS)
+    contents = contents.replace('@summary', render(current.summary(rows, order[0])))
+    contents = contents.replace('@device', DEVICES[order[0]])
+    contents = contents.replace('@draft', repository_url(DRAFT))
+    contents = contents.replace('@source', repository_url('data/release/summary.json'))
+    contents = contents.replace(f'value="{order[0]}" aria-pressed="false"', f'value="{order[0]}" aria-pressed="true"')
+    return page('Current serving performance', contents)
+
+
 def build():
     rows = measurements()
-    lead = hardware_summary(rows)
-    yield 'README.md', readme(rows, lead)
-    yield 'docs/index.html', index(rows, lead)
+    data = json.loads((ROOT / 'data/release/summary.json').read_text())
+    launches = json.loads((ROOT / 'data/release/measurements.json').read_text())['launches']
+    latest = current.comparison_rows(data, rows, launches)
+    order = current.devices(latest)
+    lead = current.headline(data, order)
+    takeaway = current.takeaway(data, order)
+    yield 'README.md', readme(latest, lead, order, takeaway)
+    yield 'docs/index.html', index(latest, lead, order, takeaway)
+    yield 'docs/release.html', article('release', 'LocalAI release comparison')
+    yield 'docs/reference.html', reference(rows, hardware_summary(rows))
+    records = ',\n'.join(f'{json.dumps(key)}: {json.dumps(item, allow_nan=False)}' for key, item in sorted(latest.items()))
+    yield 'docs/current.js', f'const measurements = {{\n{records}\n}};\n'
     records = ',\n'.join(f'{json.dumps(key)}: {json.dumps(item, allow_nan=False)}' for key, item in sorted(rows.items()))
     headlines = {device: render(highlights(rows, device)) for device in DEVICES}
-    yield 'docs/data.js', f'const headlines = {json.dumps(headlines)};\nconst measurements = {{\n{records}\n}};\n'
+    provenance = {
+        'paired': 'Reported 14 Dec 2026 · LocalAI v5.2.0 frontend with d946572e backend · llama.cpp d6affb53',
+        'rtx5090': 'Reported 13 Dec 2026 · LocalAI v5.2.0 frontend with 077f2948 backend · llama.cpp 87fc32a',
+        'gb10': 'Reported 13 Dec 2026 · LocalAI f68b93e7 · llama.cpp e571a692',
+        'thor': 'Reported 13 Dec 2026 · LocalAI f68b93e7 · llama.cpp e571a692',
+    }
+    yield 'docs/data.js', f'const provenance = {json.dumps(provenance)};\nconst headlines = {json.dumps(headlines)};\nconst measurements = {{\n{records}\n}};\n'
     for chapter in REPORTS.values():
         for name, title in chapter.items():
             yield f'docs/{name}.html', article(name, title)
@@ -316,6 +370,7 @@ def main():
     args = parser.parse_args()
     outputs = dict(build())
     reports = {ROOT / f'reports/{name}.md' for group in REPORTS.values() for name in group}
+    reports.add(ROOT / 'reports/release.md')
     if set((ROOT / 'reports').glob('*.md')) != reports:
         raise ValueError('Add all reports to the directory')
     check_links(outputs)

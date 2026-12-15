@@ -1,0 +1,2884 @@
+{
+  "date": "2026-12-15",
+  "units": {
+    "aggregate_tps": "output tokens/s per burst",
+    "decode_tps": "output tokens/s per stream after first text",
+    "prefill_tps": "input tokens/s per stream",
+    "ttft_ms": "ms to first text",
+    "cold_ttft_ms": "ms to first text on initial load"
+  },
+  "statistic": "median across bursts of median per-stream values or overall burst rate",
+  "release": "v5.2.0",
+  "master_sha": "16714e5e468e4a9b4dcd6c42c61d0067e1afc57b",
+  "master_pin": "467be7e230bcba3ba9464fd6b3e594b3c6ed1beb",
+  "release_sha": "238b1cbdb5d3c60cb33e62f3afef347c520a6921",
+  "release_pin": "a4e5552dbbb8128d5a3335b7dafba40a45a24eac",
+  "models": {
+    "apex": {
+      "repo": "mudler/Qwen4-35B-A3B-APEX-GGUF",
+      "revision": "17f573d037559d453433d03d220db4be3222565b",
+      "hashes": [
+        "09e87cd53e9ea2416340bc17404f8b772cea8cc57706cb047ab9672cde30f0d0"
+      ]
+    }
+  },
+  "launches": [
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.315,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 4.498274916610817,
+          "ttft_ms": 26254.928888054565,
+          "decode_tps": 57.73347051782107,
+          "prefill_tps": 684.9040197980069,
+          "accepted": 43,
+          "proposed": 52,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "bbeeec5e12100b7aac3478cc287f2f9a1f68d45095ba7aa75817f7d25b571bef"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 52.44365350192505,
+          "ttft_ms": 582.7241519000381,
+          "decode_tps": 68.37427182210796,
+          "prefill_tps": 945.1202628615731,
+          "accepted": 46,
+          "proposed": 57,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "985a4d2fa32e0ffb385bc32a42b5092b318369c5b212ee7a80d982b0836708de"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 58.86189289052452,
+          "ttft_ms": 553.1219351105392,
+          "decode_tps": 78.34936426793784,
+          "prefill_tps": 960.5102710815121,
+          "accepted": 75,
+          "proposed": 84,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6ab152fcefef4fb58c58bff3b127b2644fdbbf647fc6e3edccae96b21783ffb4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 56.4406779379506,
+          "ttft_ms": 558.0525679979473,
+          "decode_tps": 74.29402486109792,
+          "prefill_tps": 957.045123182175,
+          "accepted": 70,
+          "proposed": 79,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "246037c50af085f0b2534ae937f2ffd49e23eccefe0c647f5d3550fa2d76cd63"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 4096,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.315,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 27.14208987141095,
+          "ttft_ms": 3032.585217850283,
+          "decode_tps": 75.4964399022235,
+          "prefill_tps": 1364.4873511756043,
+          "accepted": 84,
+          "proposed": 100,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "b2eb0d2cc87fce64ec015c3afe2d1c9fab09c1e781c30a7703799034c0e30514"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 25.762836134043418,
+          "ttft_ms": 3042.6264610141516,
+          "decode_tps": 65.96563572354802,
+          "prefill_tps": 1365.3606405461442,
+          "accepted": 60,
+          "proposed": 72,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "1b5ef2240be50bd96864df6db42a9658392f470cdf0cc211219a85795090519d"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 26.02781603151484,
+          "ttft_ms": 3036.1363559495658,
+          "decode_tps": 67.52952408247457,
+          "prefill_tps": 1370.0462925798079,
+          "accepted": 62,
+          "proposed": 77,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6b25dfc24a6501fd56c9313be8c1807fb195ffbff7e8da5884580c6966f064e7"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 25.05313424715234,
+          "ttft_ms": 3039.702538168058,
+          "decode_tps": 61.395493119962,
+          "prefill_tps": 1370.4634347909007,
+          "accepted": 56,
+          "proposed": 71,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "d9376681398a09816b9f5f29bbc4d2556ea97014e40b8a081193958f8fd79c99"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "after_4096",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.315,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.219954051524923,
+          "ttft_ms": 10737.743772100657,
+          "decode_tps": 71.13302515462925,
+          "prefill_tps": 1346.0805357280346,
+          "accepted": 72,
+          "proposed": 78,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "570c082db67bc07a3be005f2925c4980996f7d13428cf8a595381d6661a8fe31"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.312120299709422,
+          "ttft_ms": 10801.833274075761,
+          "decode_tps": 78.8705270073601,
+          "prefill_tps": 1336.3236557997154,
+          "accepted": 81,
+          "proposed": 85,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "a106d27c507b13c0a6812ec17fc369602d1c04d6d86ff65d66954d5eb3535eaf"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.12478847043463,
+          "ttft_ms": 10703.56562291272,
+          "decode_tps": 65.55257028310018,
+          "prefill_tps": 1347.1114063764148,
+          "accepted": 64,
+          "proposed": 79,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "fa5f644da8a4b4bd0e9d25bf4492c6f5bf71ae64c1a076b6fbd962990ae5802b"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.089337186148072,
+          "ttft_ms": 10738.559282151982,
+          "decode_tps": 65.2304462650463,
+          "prefill_tps": 1344.0021000032814,
+          "accepted": 67,
+          "proposed": 84,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "9ed164ca5969d3196a3c3b738d0bb4783fd5fca34212b00531365229f579adb2"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standalone",
+      "plain_selected": true,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.32,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 3.274326113067795,
+          "ttft_ms": 36903.2541110646,
+          "decode_tps": 58.065215105606605,
+          "prefill_tps": 1331.0812841879665,
+          "accepted": 41,
+          "proposed": 44,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "570c082db67bc07a3be005f2925c4980996f7d13428cf8a595381d6661a8fe31"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 8.726661564835895,
+          "ttft_ms": 12234.413448954001,
+          "decode_tps": 52.226106150069484,
+          "prefill_tps": 1351.732649986717,
+          "accepted": 18,
+          "proposed": 28,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "08239b662c5921188c5031d3fcd8a77e484517b3fac530a262643261dd2dacdf"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 8.739968200489418,
+          "ttft_ms": 12207.216715905815,
+          "decode_tps": 52.120897186576016,
+          "prefill_tps": 1353.2812361906917,
+          "accepted": 2,
+          "proposed": 4,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "9823b4380779cf1e2b40b46d4bb09fea3c73600e4696985e03ddfe7afd47d3c0"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 8.843744456779287,
+          "ttft_ms": 12221.924518002197,
+          "decode_tps": 56.45418083254148,
+          "prefill_tps": 1352.763902076539,
+          "accepted": 41,
+          "proposed": 50,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "42a2375160c59ffdcff440fd45c280b40501e25c86be700ab7921c5ad0bf33bc"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.268,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 5.420377714872623,
+          "ttft_ms": 21111.87360319309,
+          "decode_tps": 50.76549774152436,
+          "prefill_tps": 622.5756636145868,
+          "accepted": 42,
+          "proposed": 47,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "bbeeec5e12100b7aac3478cc287f2f9a1f68d45095ba7aa75817f7d25b571bef"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 44.38128172960115,
+          "ttft_ms": 639.6813630126417,
+          "decode_tps": 56.58981391624212,
+          "prefill_tps": 858.6714072483942,
+          "accepted": 43,
+          "proposed": 64,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "985a4d2fa32e0ffb385bc32a42b5092b318369c5b212ee7a80d982b0836708de"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 55.95872280299823,
+          "ttft_ms": 605.0192129332572,
+          "decode_tps": 75.50792037596754,
+          "prefill_tps": 877.9300056585331,
+          "accepted": 81,
+          "proposed": 94,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "bd6b301a6a097695cf55c4ffdd82321c37823a18f2244c4ed3461f584ed855f3"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 47.0390818471092,
+          "ttft_ms": 609.6737671177834,
+          "decode_tps": 60.1570051450396,
+          "prefill_tps": 874.7501324084674,
+          "accepted": 49,
+          "proposed": 53,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "ed2e88b595b9ae5c5abc01c6fb4dd82bb7a0ccc793d43dd6b680e3c2fd79d600"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 4096,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.268,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 23.835361292235294,
+          "ttft_ms": 3608.029988128692,
+          "decode_tps": 72.10817127936456,
+          "prefill_tps": 1144.6072678090384,
+          "accepted": 82,
+          "proposed": 96,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "44763e00d3234207fe777fb6b1fa653178343465901cd9bb1e68e74e24379984"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 21.60446430130304,
+          "ttft_ms": 3617.1781150624156,
+          "decode_tps": 55.05315916431154,
+          "prefill_tps": 1149.567228352998,
+          "accepted": 44,
+          "proposed": 57,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6fb6f58530e5e1f8a07ada7cb0910ee4055fe0883b87a6f25484916ebf143295"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 24.718221883057883,
+          "ttft_ms": 3595.306970877573,
+          "decode_tps": 80.25073306034722,
+          "prefill_tps": 1152.8513086382227,
+          "accepted": 85,
+          "proposed": 88,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "c5eeb1c4fb64efc1e0d4e5903f91c1a67a8cd8f1cde8768866175655799517c5"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 23.002565892039073,
+          "ttft_ms": 3597.3806250840425,
+          "decode_tps": 64.57759377865925,
+          "prefill_tps": 1154.1669484457068,
+          "accepted": 67,
+          "proposed": 75,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "1bd226c35cb7eaa404dcb275d6e7331648d3eddf26b432590f24baa99074ab2d"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "after_4096",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.268,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.290485095589192,
+          "ttft_ms": 13214.143901132047,
+          "decode_tps": 57.111488279999705,
+          "prefill_tps": 1092.776212603515,
+          "accepted": 55,
+          "proposed": 66,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "f412ff674047f7f9a1c0782fdf17356070b935f9dd2e86e1485b70fa0ba5b8b4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.226452111337458,
+          "ttft_ms": 13207.30107394047,
+          "decode_tps": 54.02062431245075,
+          "prefill_tps": 1091.7368104013517,
+          "accepted": 46,
+          "proposed": 55,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "87e5fd181cebbdada57e80b20bbceccf093fbdb1639c99c5bac3e2ffcda27c4c"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.273127161661595,
+          "ttft_ms": 13214.880391024053,
+          "decode_tps": 56.280600010988394,
+          "prefill_tps": 1093.0553321139137,
+          "accepted": 51,
+          "proposed": 59,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "48de3c4968263428149ee910c53ad8ae654bd480df37bc4cd0f12e598c618ab4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.430088620103135,
+          "ttft_ms": 13175.882119918242,
+          "decode_tps": 63.29353631976231,
+          "prefill_tps": 1092.727901910597,
+          "accepted": 72,
+          "proposed": 85,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "d2bb1bfea9c0201065108fc3e7c4996b528113855e8c0d708be9a58362a9ba85"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standalone",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.325,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 3.0669283988095346,
+          "ttft_ms": 39315.80167287029,
+          "decode_tps": 52.50865994014154,
+          "prefill_tps": 1084.0474191347867,
+          "accepted": 44,
+          "proposed": 54,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "f412ff674047f7f9a1c0782fdf17356070b935f9dd2e86e1485b70fa0ba5b8b4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.365658565217192,
+          "ttft_ms": 15057.680812198669,
+          "decode_tps": 54.7699436536207,
+          "prefill_tps": 1098.160862067001,
+          "accepted": 36,
+          "proposed": 43,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "8966593461cd9b1f67c252935298d5acda02b7de17b34b73f454160c2c94fe80"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.410662908673529,
+          "ttft_ms": 15009.302504826337,
+          "decode_tps": 56.149660448034716,
+          "prefill_tps": 1098.8708806594298,
+          "accepted": 51,
+          "proposed": 59,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "48de3c4968263428149ee910c53ad8ae654bd480df37bc4cd0f12e598c618ab4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.5373998208472255,
+          "ttft_ms": 15033.014622051269,
+          "decode_tps": 65.21162146718405,
+          "prefill_tps": 1097.9297885158314,
+          "accepted": 73,
+          "proposed": 94,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "3b59bead3a7d3f1f290fba4a3e4f0db52cf4645e3b242666aeea0336d142bcb5"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.326,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 4.523650067152494,
+          "ttft_ms": 26035.09303391911,
+          "decode_tps": 56.20234739038053,
+          "prefill_tps": 686.9809067611266,
+          "accepted": 43,
+          "proposed": 52,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "bbeeec5e12100b7aac3478cc287f2f9a1f68d45095ba7aa75817f7d25b571bef"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 52.58049619776065,
+          "ttft_ms": 586.764913983643,
+          "decode_tps": 68.75040627704428,
+          "prefill_tps": 946.5180337566784,
+          "accepted": 46,
+          "proposed": 57,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "985a4d2fa32e0ffb385bc32a42b5092b318369c5b212ee7a80d982b0836708de"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 58.93316107192978,
+          "ttft_ms": 557.4215019587427,
+          "decode_tps": 78.67821778273837,
+          "prefill_tps": 953.2320524277628,
+          "accepted": 75,
+          "proposed": 84,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6ab152fcefef4fb58c58bff3b127b2644fdbbf647fc6e3edccae96b21783ffb4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 56.69858858893365,
+          "ttft_ms": 555.2331102080643,
+          "decode_tps": 74.62766312738233,
+          "prefill_tps": 958.2093462841315,
+          "accepted": 70,
+          "proposed": 79,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "246037c50af085f0b2534ae937f2ffd49e23eccefe0c647f5d3550fa2d76cd63"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 4096,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.326,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 27.312605985828604,
+          "ttft_ms": 3024.720854824409,
+          "decode_tps": 76.44963815701415,
+          "prefill_tps": 1368.4671230451065,
+          "accepted": 84,
+          "proposed": 100,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "b2eb0d2cc87fce64ec015c3afe2d1c9fab09c1e781c30a7703799034c0e30514"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 26.018681957612642,
+          "ttft_ms": 3031.540941912681,
+          "decode_tps": 67.28903994977347,
+          "prefill_tps": 1370.747787092348,
+          "accepted": 60,
+          "proposed": 72,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "1b5ef2240be50bd96864df6db42a9658392f470cdf0cc211219a85795090519d"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 26.05195433683837,
+          "ttft_ms": 3033.343450166285,
+          "decode_tps": 67.58678442170618,
+          "prefill_tps": 1371.1699467399565,
+          "accepted": 62,
+          "proposed": 77,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6b25dfc24a6501fd56c9313be8c1807fb195ffbff7e8da5884580c6966f064e7"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 26.004298570814235,
+          "ttft_ms": 3035.641218069941,
+          "decode_tps": 67.33689849301338,
+          "prefill_tps": 1372.387404592941,
+          "accepted": 60,
+          "proposed": 68,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "92d07f5648db07944b671b139053dd80c86a2884638b74382ead5f80da6a3d29"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "after_4096",
+      "plain_selected": false,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.326,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.228026854953246,
+          "ttft_ms": 10737.122674006969,
+          "decode_tps": 71.50689146203578,
+          "prefill_tps": 1346.296698023284,
+          "accepted": 72,
+          "proposed": 78,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "570c082db67bc07a3be005f2925c4980996f7d13428cf8a595381d6661a8fe31"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.381947018531571,
+          "ttft_ms": 10708.68529798463,
+          "decode_tps": 78.44291979946273,
+          "prefill_tps": 1345.8859226491122,
+          "accepted": 81,
+          "proposed": 85,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "a106d27c507b13c0a6812ec17fc369602d1c04d6d86ff65d66954d5eb3535eaf"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.081006454293401,
+          "ttft_ms": 10713.537963107228,
+          "decode_tps": 64.0980942908428,
+          "prefill_tps": 1347.0202720161612,
+          "accepted": 65,
+          "proposed": 84,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "fa5f644da8a4b4bd0e9d25bf4492c6f5bf71ae64c1a076b6fbd962990ae5802b"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 10.08174181432408,
+          "ttft_ms": 10721.521863946691,
+          "decode_tps": 64.34280686784378,
+          "prefill_tps": 1346.1942967036268,
+          "accepted": 72,
+          "proposed": 108,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "9ed164ca5969d3196a3c3b738d0bb4783fd5fca34212b00531365229f579adb2"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standalone",
+      "plain_selected": true,
+      "draft_resumed": true,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "master",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.636,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 3.1674784429329987,
+          "ttft_ms": 38185.94711506739,
+          "decode_tps": 57.12082569848576,
+          "prefill_tps": 1333.2877619742815,
+          "accepted": 41,
+          "proposed": 44,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "570c082db67bc07a3be005f2925c4980996f7d13428cf8a595381d6661a8fe31"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 8.75936955315727,
+          "ttft_ms": 12204.743347829208,
+          "decode_tps": 52.76894499473607,
+          "prefill_tps": 1356.0534078456428,
+          "accepted": 18,
+          "proposed": 28,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "08239b662c5921188c5031d3fcd8a77e484517b3fac530a262643261dd2dacdf"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 8.737887066801829,
+          "ttft_ms": 12179.805335123092,
+          "decode_tps": 51.47009695748306,
+          "prefill_tps": 1356.6058357897525,
+          "accepted": 2,
+          "proposed": 4,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "9823b4380779cf1e2b40b46d4bb09fea3c73600e4696985e03ddfe7afd47d3c0"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 9.007329809553763,
+          "ttft_ms": 12180.289982119575,
+          "decode_tps": 62.591679563822915,
+          "prefill_tps": 1356.7181729351948,
+          "accepted": 66,
+          "proposed": 83,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "9ed164ca5969d3196a3c3b738d0bb4783fd5fca34212b00531365229f579adb2"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.607,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 4.873959943409201,
+          "ttft_ms": 23895.928997080773,
+          "decode_tps": 53.693536136610575,
+          "prefill_tps": 640.6566730899171,
+          "accepted": 42,
+          "proposed": 47,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "bbeeec5e12100b7aac3478cc287f2f9a1f68d45095ba7aa75817f7d25b571bef"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 45.880232876148675,
+          "ttft_ms": 638.7789139989763,
+          "decode_tps": 59.04877732983954,
+          "prefill_tps": 862.6790227464195,
+          "accepted": 43,
+          "proposed": 64,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "985a4d2fa32e0ffb385bc32a42b5092b318369c5b212ee7a80d982b0836708de"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 55.229595825730556,
+          "ttft_ms": 601.096459897235,
+          "decode_tps": 74.00581882159958,
+          "prefill_tps": 881.2999173781327,
+          "accepted": 81,
+          "proposed": 94,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "bd6b301a6a097695cf55c4ffdd82321c37823a18f2244c4ed3461f584ed855f3"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 47.20919280759122,
+          "ttft_ms": 610.9291601460427,
+          "decode_tps": 60.47617916200657,
+          "prefill_tps": 870.9853021230266,
+          "accepted": 49,
+          "proposed": 53,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "ed2e88b595b9ae5c5abc01c6fb4dd82bb7a0ccc793d43dd6b680e3c2fd79d600"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 4096,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.607,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 23.665120192420016,
+          "ttft_ms": 3618.137384997681,
+          "decode_tps": 70.94385701604617,
+          "prefill_tps": 1141.0869298744135,
+          "accepted": 82,
+          "proposed": 96,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "44763e00d3234207fe777fb6b1fa653178343465901cd9bb1e68e74e24379984"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 21.610074570395057,
+          "ttft_ms": 3612.1720059309155,
+          "decode_tps": 54.96186777579187,
+          "prefill_tps": 1147.9884976933727,
+          "accepted": 44,
+          "proposed": 57,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "6fb6f58530e5e1f8a07ada7cb0910ee4055fe0883b87a6f25484916ebf143295"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 24.649133906293287,
+          "ttft_ms": 3605.7390491478145,
+          "decode_tps": 80.0430607977537,
+          "prefill_tps": 1150.4034557041307,
+          "accepted": 85,
+          "proposed": 88,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "c5eeb1c4fb64efc1e0d4e5903f91c1a67a8cd8f1cde8768866175655799517c5"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 4096,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 23.02710601797222,
+          "ttft_ms": 3599.311264930293,
+          "decode_tps": 64.82524676809739,
+          "prefill_tps": 1152.744240500273,
+          "accepted": 67,
+          "proposed": 75,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "1bd226c35cb7eaa404dcb275d6e7331648d3eddf26b432590f24baa99074ab2d"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "after_4096",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.607,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.282710254810778,
+          "ttft_ms": 13225.516045931727,
+          "decode_tps": 57.03284636202434,
+          "prefill_tps": 1091.6021408681497,
+          "accepted": 55,
+          "proposed": 66,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "f412ff674047f7f9a1c0782fdf17356070b935f9dd2e86e1485b70fa0ba5b8b4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.236498322393546,
+          "ttft_ms": 13221.714329905808,
+          "decode_tps": 54.79599163685879,
+          "prefill_tps": 1089.9207420219338,
+          "accepted": 46,
+          "proposed": 55,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "87e5fd181cebbdada57e80b20bbceccf093fbdb1639c99c5bac3e2ffcda27c4c"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.273921215973848,
+          "ttft_ms": 13208.837218116969,
+          "decode_tps": 56.198806727332205,
+          "prefill_tps": 1091.258136290042,
+          "accepted": 51,
+          "proposed": 59,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "48de3c4968263428149ee910c53ad8ae654bd480df37bc4cd0f12e598c618ab4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 14336,
+          "cached_input_tokens": 2048,
+          "output_tokens": 128,
+          "aggregate_tps": 8.048088083860343,
+          "ttft_ms": 13212.452016072348,
+          "decode_tps": 47.20286591479536,
+          "prefill_tps": 1091.3594870854017,
+          "accepted": 12,
+          "proposed": 16,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "89b4359a6dad8fd34d7bfc64531ac0a24a89e45c25e720605a503cd99b6d2a83"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standalone",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 1,
+      "prompt": 16384,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.677,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 3.063222974900643,
+          "ttft_ms": 39324.480668175966,
+          "decode_tps": 51.61473172922403,
+          "prefill_tps": 1084.4829708902637,
+          "accepted": 44,
+          "proposed": 54,
+          "draft_counters": 1,
+          "read_bytes": null,
+          "hashes": [
+            "f412ff674047f7f9a1c0782fdf17356070b935f9dd2e86e1485b70fa0ba5b8b4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.379411409208594,
+          "ttft_ms": 15017.63427699916,
+          "decode_tps": 54.58986975801933,
+          "prefill_tps": 1099.9745550319606,
+          "accepted": 36,
+          "proposed": 43,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "8966593461cd9b1f67c252935298d5acda02b7de17b34b73f454160c2c94fe80"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.399119987552901,
+          "ttft_ms": 15012.08653789945,
+          "decode_tps": 55.54969892546805,
+          "prefill_tps": 1100.4296538388433,
+          "accepted": 51,
+          "proposed": 59,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "48de3c4968263428149ee910c53ad8ae654bd480df37bc4cd0f12e598c618ab4"
+          ],
+          "chunks": [
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 16384,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 7.54172452522734,
+          "ttft_ms": 15002.20432691276,
+          "decode_tps": 64.52529932426147,
+          "prefill_tps": 1100.137785811553,
+          "accepted": 73,
+          "proposed": 94,
+          "draft_counters": 1,
+          "read_bytes": 0,
+          "hashes": [
+            "3b59bead3a7d3f1f290fba4a3e4f0db52cf4645e3b242666aeea0336d142bcb5"
+          ],
+          "chunks": [
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [
+        4
+      ],
+      "model": "apex",
+      "arm": "master",
+      "slots": 4,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.34,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 16.833019975151696,
+          "ttft_ms": 26887.544524972327,
+          "decode_tps": 38.13172006156299,
+          "prefill_tps": 287.1460112313689,
+          "accepted": 303,
+          "proposed": 512,
+          "draft_counters": 4,
+          "read_bytes": null,
+          "hashes": [
+            "31d105e449e8e42f5f1dabecd2890505b8a127ad3ea206e9a9abf908f5f31e00",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3",
+            "464eb8b9d2d7a4f324adbd0052715b094693e4e8419df239386fb05de7bb34e6",
+            "0ad92876bafed78bec5e1d9ccca1dfc24b1d066441acda18f78516c6782da558"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 109.45913437449353,
+          "ttft_ms": 1602.576311910525,
+          "decode_tps": 41.82866750283971,
+          "prefill_tps": 340.78013422098684,
+          "accepted": 267,
+          "proposed": 333,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918",
+            "eb7107677e9157f6313e06c926b8fc981e5a65719f5dd9e006f7be6eb7dab192",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 99.0823941950498,
+          "ttft_ms": 1577.815718948841,
+          "decode_tps": 39.46564572715886,
+          "prefill_tps": 343.52963292479524,
+          "accepted": 335,
+          "proposed": 510,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "e8b41c0b0eb3930f22a8d84f911cb004393e0002562382cca0caf6925c034d98",
+            "4578b310e048a940a29749d2a753d4338f9911814760ebf916471c45e535c8d3",
+            "1813c1ad275afa196f9d54b9c2bc13d72ed856532f2a0bc62cc791987d204f65",
+            "ed1827223c4584fabe598cd18e565223aceb19a8fec39f2effc8a3d0138359fb"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 96.92201708199623,
+          "ttft_ms": 1541.790989576839,
+          "decode_tps": 34.703654790625045,
+          "prefill_tps": 345.02045542107396,
+          "accepted": 318,
+          "proposed": 562,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "2a303d18452628d3c33d0e36df32595b7e4e54a076a2ace872ae3f5fea644ae3",
+            "4a482c64225dec8878aeacf8c29b9322df63953800a3be1e5b1816a7a6af3945",
+            "728135eafae7422d366e50d429df7e4494e86814c5fea7a7a02116985efd7b95",
+            "ec45f73c3c20d37a1af3173c2b8d1a7e281a240badf73099b57b1b53f1c86edd"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [
+        4
+      ],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 4,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.622,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 16.59967286341306,
+          "ttft_ms": 26143.56666756794,
+          "decode_tps": 27.031871929298873,
+          "prefill_tps": 247.96591102189856,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": null,
+          "hashes": [
+            "b990c8dbb930e68714605bfd9384a686ae832be0bc1cfb481754b0d6308f4aaa",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3",
+            "6b7cb91438d5895d132f0d39abc75ed366eb031e843a3e500d838baaa77ff4ec",
+            "d93b2289aa4fd15ee1d417762ebf598551a56aa26dc9a7ca4d72815469f8f207"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 79.01678370257366,
+          "ttft_ms": 1886.7436449509114,
+          "decode_tps": 27.66493668072397,
+          "prefill_tps": 286.5898919643139,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "25d4f8e54e7425743e030de67b628e26a181de8b96c6df8ce5230964450b0219",
+            "e85c13066829350f4aa190b11411a7623894df84563c33d4e35ac8f2ed008f19",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 76.74600301217994,
+          "ttft_ms": 1842.5385451409966,
+          "decode_tps": 26.31048171271707,
+          "prefill_tps": 289.8181561466256,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "ed1827223c4584fabe598cd18e565223aceb19a8fec39f2effc8a3d0138359fb",
+            "629f6cc35c81d9c9269844fd6bca5101edb1f4d2763d87935efbe3af15b70870",
+            "054903d3ce738769e869a396c942f8b8329fafff8fbdf2d90e823f2494bbd3d7",
+            "0dd33d11a175fdc461f4d7c5cf7531360aa882581c11a60834ed41555e58ce19"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 77.75487148308318,
+          "ttft_ms": 1817.970382515341,
+          "decode_tps": 26.65322822135413,
+          "prefill_tps": 290.5508663739011,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "db3119ba3e690c72720a39ee20302e9f08dfad37090277df9bc817ee23570d61",
+            "7243e0b4f6c6795a001719aa1c659684b52ea77f433b4adffd7ce8d21165d809",
+            "87cd770c6a4b6fb02e4e82c0d98044d834f7a12151c67fd9627c747fd43f0457",
+            "4cf9d43e80fa7d5e0d04ea046068c3f83cf9271161cd0c7cf6f2cc367f771152"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [
+        4
+      ],
+      "model": "apex",
+      "arm": "master",
+      "slots": 4,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.335,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 16.68995750387274,
+          "ttft_ms": 26996.216544532217,
+          "decode_tps": 36.15317477816568,
+          "prefill_tps": 284.6595220136645,
+          "accepted": 300,
+          "proposed": 514,
+          "draft_counters": 4,
+          "read_bytes": null,
+          "hashes": [
+            "31d105e449e8e42f5f1dabecd2890505b8a127ad3ea206e9a9abf908f5f31e00",
+            "c3e684ff4fdadd5467d70fd2faf839e537e5599cd56c0cb5cb73023e70a68f25",
+            "6b7cb91438d5895d132f0d39abc75ed366eb031e843a3e500d838baaa77ff4ec",
+            "6b7cb91438d5895d132f0d39abc75ed366eb031e843a3e500d838baaa77ff4ec"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 107.6966522754716,
+          "ttft_ms": 1567.9574781097472,
+          "decode_tps": 41.01910619543568,
+          "prefill_tps": 341.97510939717523,
+          "accepted": 268,
+          "proposed": 332,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918",
+            "92d94c245246c235c10334fabfe478875b96972b733b3d9f5332730b6d965772",
+            "af2536da357672cae6f35279ada47c37b1e7761b5613344464938130e132cf2f",
+            "bfefda362eaa273939c5f56a4934d7358fbe1d16c212ec3fb85055a6d67a6071"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 105.16597158868665,
+          "ttft_ms": 1546.671022544615,
+          "decode_tps": 39.614274977998775,
+          "prefill_tps": 344.32783863839677,
+          "accepted": 339,
+          "proposed": 497,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "b35afdf69ba0e9a36f870694f5e1f9e448e3fce4896f2f52c7dacf0cb3a10ca6",
+            "2bcdaa1ba3364c39f809aeee02c426d18f353d98283652d5a82e518296459fc2",
+            "a3caef4302d42460c56edf5e0d662f7a10bd93e0d3474a2310691032db65880a",
+            "718246764467e8c8058d0d3f17e9f75b87a7968f5ef5e847c26fcef648048c72"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 100.82723281572844,
+          "ttft_ms": 1587.5073618954048,
+          "decode_tps": 38.93712375162194,
+          "prefill_tps": 342.9738945872165,
+          "accepted": 332,
+          "proposed": 523,
+          "draft_counters": 4,
+          "read_bytes": 0,
+          "hashes": [
+            "59d36e94bec425219cdabc334274d5ced3d96e8fa8058f8943b624084280eb19",
+            "b35a70a6aa6d1ffbca0abb76e3d005223fcf91671ce5b9932e32508b6a2c072b",
+            "8c859aca9ccc3af406666c7b83a959c90291538a624da0a1b961e57dbc4705b2",
+            "ec35f6536fcd3e9b09d168a419d477252f35af3e81d99a27fc234069fad9e4a6"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [
+        4
+      ],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 4,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.335,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 16.211839478820174,
+          "ttft_ms": 26853.06757944636,
+          "decode_tps": 26.87205024587815,
+          "prefill_tps": 247.5870023058107,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": null,
+          "hashes": [
+            "aef4636f8f0df6c17ef1c2f43232982d0ee5e4223f8e364b5ba6c5725dd538a1",
+            "61f35f13388209c79f75089bf0ac50d7ad3934abbce276c5f0a03e7347c775b4",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3",
+            "d93b2289aa4fd15ee1d417762ebf598551a56aa26dc9a7ca4d72815469f8f207"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 79.86152453393142,
+          "ttft_ms": 1869.0874355379492,
+          "decode_tps": 27.97080610652484,
+          "prefill_tps": 287.66954362116087,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "25d4f8e54e7425743e030de67b628e26a181de8b96c6df8ce5230964450b0219",
+            "168290605ff1e6082c4fd47c4ca3d2ffa006a5401d5974212ec248e9255d4879",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 76.38113024326199,
+          "ttft_ms": 1845.0885185739025,
+          "decode_tps": 26.1529678141183,
+          "prefill_tps": 290.95291167550505,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "ed1827223c4584fabe598cd18e565223aceb19a8fec39f2effc8a3d0138359fb",
+            "df05206c417aa9c5882c3adec6d4ad99ae7d2d9a5f10dc72e9750eeec9e4056c",
+            "b60d07dd7efe87d71dfa31be4dba478fee90f43776714a6182f5ddc3486d7a83",
+            "0dd33d11a175fdc461f4d7c5cf7531360aa882581c11a60834ed41555e58ce19"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 76.95693710899701,
+          "ttft_ms": 1845.7051324658096,
+          "decode_tps": 26.4302013384211,
+          "prefill_tps": 290.6061103149165,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "2a303d18452628d3c33d0e36df32595b7e4e54a076a2ace872ae3f5fea644ae3",
+            "7243e0b4f6c6795a001719aa1c659684b52ea77f433b4adffd7ce8d21165d809",
+            "87cd770c6a4b6fb02e4e82c0d98044d834f7a12151c67fd9627c747fd43f0457",
+            "48bc7b1f5b82ab4cf2add70c8c00e7c51907a070162b187dcf4dfa9f93d39270"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [
+        8
+      ],
+      "model": "apex",
+      "arm": "master",
+      "slots": 8,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.341,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 28.96124384615398,
+          "ttft_ms": 29270.334140048362,
+          "decode_tps": 22.06528577355862,
+          "prefill_tps": 148.0305720427055,
+          "accepted": 610,
+          "proposed": 1019,
+          "draft_counters": 8,
+          "read_bytes": null,
+          "hashes": [
+            "c74bc6d4759e21a70abda197274a6c1bbd12c9f98874c146a3f307354cc31bfa",
+            "8d4394036a1aab6c639a56977ed3e4bdd741888f1e4376bf9125c99778c32e0f",
+            "18c1d89d51eecd2eaa60b046715eb430a73584e9b5c878a0721ae0e6126a1f82",
+            "822715c176b52586bcb278e2399d8ba2bfcf15309ae580cbb433b403c7ea429a",
+            "c7c7f466fa2771a7d8cb9d4f67752537b5d828473aad482842d28c75596513da",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3",
+            "64a2c6794f3e1bb547b1d90aeae65f5edd09958f7b9280d0fdf18d51431d803b",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 124.47218546753541,
+          "ttft_ms": 3350.0431375578046,
+          "decode_tps": 26.99276550019097,
+          "prefill_tps": 163.5040975579181,
+          "accepted": 711,
+          "proposed": 900,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "7af962e7eeaa21fa9834dc322ca4bdc8964ca45cab5b08e16149d91dc211dc0f",
+            "92d94c245246c235c10334fabfe478875b96972b733b3d9f5332730b6d965772",
+            "13567100295bf28fe19c31659fb051aaa24bcde958b7953d9d2e75125fe4d68e",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 99.89588678005441,
+          "ttft_ms": 3361.6788800572976,
+          "decode_tps": 19.973350555139053,
+          "prefill_tps": 164.18413026725642,
+          "accepted": 650,
+          "proposed": 1082,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "01564cc861ca100b7fc9ff466e87da08a2dd8df6d33c5901d61927844167e67e",
+            "e0e3e75582b9f0bfe19fc909cbb2233a6cc56a06187998cf36013073438e5a58",
+            "054903d3ce738769e869a396c942f8b8329fafff8fbdf2d90e823f2494bbd3d7",
+            "748a42e9094a4037da76a122f9c4029511e03fe4752ad7c13620783ccfe599f8",
+            "544f550331bab33498c3fdf08de555454f5a66904142274a1c574e8b749a6685",
+            "d77017a72b4568c0c169641cce56a24997099dc504c653f3dfd7c53626501d57",
+            "b60d07dd7efe87d71dfa31be4dba478fee90f43776714a6182f5ddc3486d7a83",
+            "9c520eebe34a0e730113a085aa1a030d4b7ba2049c7ee81b325bb5a0fb0f356c"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 105.38610775597057,
+          "ttft_ms": 3369.9088151333854,
+          "decode_tps": 21.39998024381816,
+          "prefill_tps": 164.14596808493133,
+          "accepted": 502,
+          "proposed": 763,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "3eb4c3d4feb7ff06447878e0e84ef46cd6b363faca0dec7c78222da934b2c329",
+            "3890db4c7c91202e8b7f92560234b0e33aa31a357e0ca213c67aa6e7515e026b",
+            "495ee3d26e3eedf89b15cdda4ad3b61501df4ca87a1091753cd53ef122260378",
+            "700979b197986225dc31e3d43f676bc095b77980a9663a5680053862994b3d90",
+            "53e64470bce629dbd9a88a641b5fd8319d761e0df7c5b8241deb17d5812fc762",
+            "48bc7b1f5b82ab4cf2add70c8c00e7c51907a070162b187dcf4dfa9f93d39270",
+            "83ea208d4e63d2505aa5aaae4447d0c00fe90b91349bb00c5f446ceac0d1a726",
+            "10950a3b50986a8fd8f7f2b854b1c02f75970cbb757019fe8c0e2b40355e558e"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [
+        2,
+        4
+      ],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 8,
+      "prompt": 512,
+      "pair": "a",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.267,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 27.502373418119593,
+          "ttft_ms": 29969.167806440964,
+          "decode_tps": 17.601626698399635,
+          "prefill_tps": 171.8812955057105,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": null,
+          "hashes": [
+            "31d105e449e8e42f5f1dabecd2890505b8a127ad3ea206e9a9abf908f5f31e00",
+            "64a2c6794f3e1bb547b1d90aeae65f5edd09958f7b9280d0fdf18d51431d803b",
+            "b990c8dbb930e68714605bfd9384a686ae832be0bc1cfb481754b0d6308f4aaa",
+            "796a7e5cd9cdd041d3fc7694323825a1924f1731876a14250fdc8dc3fddd34f3",
+            "a149582b69db95695653ae13e3d18ffaa3e51297af6a5e5b62dc7eb42831cf1a",
+            "51836a9c0bafce6dbf14a0e449ffa5329eb1c177d6ec3dfaf1fe74435e6ea31b",
+            "a149582b69db95695653ae13e3d18ffaa3e51297af6a5e5b62dc7eb42831cf1a",
+            "1ea45810737cb215c74aaa5d3a529ffdcab2d3c342d6d8dfba1e058474e4c0b1"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 93.30400223497169,
+          "ttft_ms": 3900.6253230618313,
+          "decode_tps": 18.03076925214497,
+          "prefill_tps": 138.14800854544131,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "38ac68abf5fdacab436de497aa9446e16eb1c6541d8c04473693accab5d426b5",
+            "13567100295bf28fe19c31659fb051aaa24bcde958b7953d9d2e75125fe4d68e",
+            "4cdae27f50a0131cb23072a0f83e02356e02a80a363d9920f003bc68f7ac71c9",
+            "bfefda362eaa273939c5f56a4934d7358fbe1d16c212ec3fb85055a6d67a6071",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "d7acaa613da05abc024910414b85bb83c66407b7f8d3670601ba6b2b9d752e07",
+            "8051da6d6fbb5136eb9a306b1b4a35b6d02e8dcab402bc2ee5c2b2aa76ab5164",
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 90.78211429487015,
+          "ttft_ms": 3888.87460809201,
+          "decode_tps": 17.262277347366286,
+          "prefill_tps": 138.9378869770767,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "2dcd194bdda8df28660fabca4ba7f8069fbf0118bb1082a4176283c14e2592cd",
+            "1929a5e78452f6d39d8c0ef3ad1c2bfc313b70e58332a24568bf098d1a48b61d",
+            "6bfeb70958f5a2b83691821dc451e33815a505e448aa6406da37f44642a4e7f4",
+            "054903d3ce738769e869a396c942f8b8329fafff8fbdf2d90e823f2494bbd3d7",
+            "8bea3ba281511ee81da11a0bd6104405ba9912cb0a467bf4c815d1aa2ff0ab6c",
+            "037255c1d878e805176c87fcbf3f36cc0efccba13a99ec59d87cd30a68a76934",
+            "01564cc861ca100b7fc9ff466e87da08a2dd8df6d33c5901d61927844167e67e",
+            "fa68d08aadc74dd32f2631013cf872f1f8dcd74d32a2c4e7e1a408006907814a"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 91.96858399435173,
+          "ttft_ms": 3884.039673488587,
+          "decode_tps": 17.600371026263794,
+          "prefill_tps": 138.9744678773948,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "380ca2665e159ac6c3278071dd9b109d5c47166e1cf54370386c812198747598",
+            "0b7620afa1f19ec65a66bd8d865bd3b8c09c5adb1684489e1473a886f81e8ba5",
+            "495ee3d26e3eedf89b15cdda4ad3b61501df4ca87a1091753cd53ef122260378",
+            "495ee3d26e3eedf89b15cdda4ad3b61501df4ca87a1091753cd53ef122260378",
+            "b0d7000277f4a34078830ecd323185c28eac032676d016a03664b79e76c58b38",
+            "980e991c66080ccb500acf94a675e7c25bfed0f74c443a433ca787287aa26961",
+            "74ed2f347d24c512fb054264e0e703fe3f4a66a4890af6c6992cbbdbd80f2f8d",
+            "c35a64a94669b8881b948c0e4831943793efc7b74ccce23dd67b59e45790233b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [],
+      "draft_active": [
+        8
+      ],
+      "model": "apex",
+      "arm": "master",
+      "slots": 8,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.649,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 29.507322657632756,
+          "ttft_ms": 28558.040693984367,
+          "decode_tps": 21.235743154934145,
+          "prefill_tps": 148.80390166470843,
+          "accepted": 611,
+          "proposed": 1006,
+          "draft_counters": 8,
+          "read_bytes": null,
+          "hashes": [
+            "b990c8dbb930e68714605bfd9384a686ae832be0bc1cfb481754b0d6308f4aaa",
+            "fe920a3bb02a962dcb7d0a9fba23ccd14895afd6cc02a3c3375a635b8a201ad3",
+            "b8799cca2a285aff21de18dfc1076877a9195ba45b18d44c4c2e80b931680299",
+            "7c25130d615f24c821549500096e13e00f37b99502ea3820105dfc9899dc79fd",
+            "2fc5660b32b76d1d03e43ea7c4b7544a1ef76ee82785ff732df1fd70d8738023",
+            "a149582b69db95695653ae13e3d18ffaa3e51297af6a5e5b62dc7eb42831cf1a",
+            "64a2c6794f3e1bb547b1d90aeae65f5edd09958f7b9280d0fdf18d51431d803b",
+            "8d4394036a1aab6c639a56977ed3e4bdd741888f1e4376bf9125c99778c32e0f"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 118.88190929469796,
+          "ttft_ms": 3370.457398588769,
+          "decode_tps": 26.398946612822733,
+          "prefill_tps": 163.83633010814674,
+          "accepted": 687,
+          "proposed": 977,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918",
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918",
+            "30482151a25db7ce4bbef4c4edd48d66c3ba10407b307f7a919a060880c2963d",
+            "1aa1fd86a29317fa80c48d4b185099394596d78a84b1a786cb83ebca46d6bc3d",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "49430c0ae48970a6cbcb7cb4427de4cc22bcf3dd55c8d5472d6be078e17c5941"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 107.43110902997232,
+          "ttft_ms": 3306.0714338207617,
+          "decode_tps": 22.537361332094534,
+          "prefill_tps": 164.87435687001633,
+          "accepted": 680,
+          "proposed": 991,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "a568c127b12335c16f0fd9f9e06e790e27f6b10f09437fa957c740ce45f36251",
+            "7de43bba1a269c9f9d072807bfadb074bf5f151098b82f4011a69809dbdb4455",
+            "c6f2cb674b4c7c536e790261b362f467837cd0a62dfb4eefd09c76ae5ebc88bf",
+            "054903d3ce738769e869a396c942f8b8329fafff8fbdf2d90e823f2494bbd3d7",
+            "cb5b8094fd8ecd6bc57904666bc00801459932c97f64edbf2b021c2d26ee7cc2",
+            "a54213a34de09dc320e5aa70ad10c53783fd7be74b7ae903efa45c1a6d983d1c",
+            "b60d07dd7efe87d71dfa31be4dba478fee90f43776714a6182f5ddc3486d7a83",
+            "01564cc861ca100b7fc9ff466e87da08a2dd8df6d33c5901d61927844167e67e"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 98.1632311063838,
+          "ttft_ms": 3296.1868110578507,
+          "decode_tps": 19.46149556918425,
+          "prefill_tps": 164.9965606062776,
+          "accepted": 487,
+          "proposed": 822,
+          "draft_counters": 8,
+          "read_bytes": 0,
+          "hashes": [
+            "3eb4c3d4feb7ff06447878e0e84ef46cd6b363faca0dec7c78222da934b2c329",
+            "060e85fd671dcf7eb8f0dc60737740810b2b7ddbc475844c8460fa48eb261dea",
+            "54de4290d9cbc75c9a0d7028a2f030c07129b97df765e56f66a8f16279dfb63d",
+            "be2077d7463d4f1c1439de5deb150b9768b02dec8d99c1c454b0398a1d6449ba",
+            "28d5f7f286b6defe895af8f9569102b8086e440787c447fe1328e5c002b71240",
+            "06bb19d51351b984e739951f4b81f3c7f530341f2e8521ea77275ccb96e8ac08",
+            "f1d61425535f68e3bdc875374f75a963d58801de4b24c3fa852d05c68a5ee836",
+            "620e255dfe5cecaaf4f0d3174c13c785176e6133c83d2256776a630eb742ec87"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    },
+    {
+      "device": "Thor",
+      "sequence": "standard",
+      "plain_selected": false,
+      "draft_resumed": false,
+      "mtp": true,
+      "draft_limit": [
+        6
+      ],
+      "draft_paused": [
+        4
+      ],
+      "draft_active": [],
+      "model": "apex",
+      "arm": "release",
+      "slots": 8,
+      "prompt": 512,
+      "pair": "b",
+      "attempt": 1,
+      "peak_swap_kib": 0,
+      "peak_other_cpu_cores": 0.313,
+      "peak_other_gpu_processes": 0,
+      "values": [
+        {
+          "rep": 0,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 28.92568068865256,
+          "ttft_ms": 28326.97769999504,
+          "decode_tps": 18.022815682849227,
+          "prefill_tps": 126.25017402701909,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": null,
+          "hashes": [
+            "a3963b1ca2df748718efa743a2a1162cc24af7f188561a13977af7ccfd97f442",
+            "75158b30499c126ce4e6734f74af0f05ff1162c0af4402f67d865c75e7b2422d",
+            "d93b2289aa4fd15ee1d417762ebf598551a56aa26dc9a7ca4d72815469f8f207",
+            "64a2c6794f3e1bb547b1d90aeae65f5edd09958f7b9280d0fdf18d51431d803b",
+            "31d105e449e8e42f5f1dabecd2890505b8a127ad3ea206e9a9abf908f5f31e00",
+            "51836a9c0bafce6dbf14a0e449ffa5329eb1c177d6ec3dfaf1fe74435e6ea31b",
+            "64a2c6794f3e1bb547b1d90aeae65f5edd09958f7b9280d0fdf18d51431d803b",
+            "73a2249e959240dd8cdd899b4518d64be60ca3cba3efd977b47f7741a05ce5a1"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 1,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 94.45993340009167,
+          "ttft_ms": 3883.0547949764878,
+          "decode_tps": 18.32628200189614,
+          "prefill_tps": 138.47793432485554,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "13567100295bf28fe19c31659fb051aaa24bcde958b7953d9d2e75125fe4d68e",
+            "4cdae27f50a0131cb23072a0f83e02356e02a80a363d9920f003bc68f7ac71c9",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "e3f597607731203e2cf332fb9ec312805de1e1663aabc43db65db910dde2a918",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b",
+            "9f4cc82af6f9bf4563b4fecec001789796b1a70c26103511e6f15a300dfbac5b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 2,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 91.80171406799296,
+          "ttft_ms": 3826.6961440676823,
+          "decode_tps": 17.390702463132182,
+          "prefill_tps": 139.92856184349898,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "65b297e558a999e1fee16838b82925f8ff11b7af4f49f0b225d52d11e8cd440d",
+            "1929a5e78452f6d39d8c0ef3ad1c2bfc313b70e58332a24568bf098d1a48b61d",
+            "b47f5900a60c2f38a88ef384a273307100128c15d774fbd83912432638b18a7e",
+            "f624b1c92595bf153b18fc584dd8ac893c4693826f2c517ec54a14c433fc9819",
+            "b35638dd7b2f6d2e6a6c9d492c9a3dc7276986ca0bd0d8883c949cea9d449c21",
+            "dc58170380f0ddc2ee5bfe708e2034f6afd4ca82115bed8e34121519e90ad03a",
+            "16af6e4d6a21719bf7e71f286a383a3f20eae7805b933980c3ee523cbcfeca84",
+            "b60d07dd7efe87d71dfa31be4dba478fee90f43776714a6182f5ddc3486d7a83"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "rep": 3,
+          "evaluated_input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 128,
+          "aggregate_tps": 92.61047145127095,
+          "ttft_ms": 3849.241140880622,
+          "decode_tps": 17.677398209678202,
+          "prefill_tps": 139.15236681671684,
+          "accepted": null,
+          "proposed": null,
+          "draft_counters": 0,
+          "read_bytes": 0,
+          "hashes": [
+            "648f678d647ede183b788da0dea227f9c12da4d31c90e9b7a1564c8e1bd7eb6f",
+            "f0f3b869399e3ed50933743ba5db8032a4b766d01d91805a7827812a410bb48b",
+            "be2077d7463d4f1c1439de5deb150b9768b02dec8d99c1c454b0398a1d6449ba",
+            "700979b197986225dc31e3d43f676bc095b77980a9663a5680053862994b3d90",
+            "d80069934532fb68d1b8655a8cf1729a09ee465d9ee87c98559411e5a45f8a08",
+            "c35a64a94669b8881b948c0e4831943793efc7b74ccce23dd67b59e45790233b",
+            "726d45e9cfa73c7e010b056e3323645e55570b58fe548f868177cf6918c04e9a",
+            "c35a64a94669b8881b948c0e4831943793efc7b74ccce23dd67b59e45790233b"
+          ],
+          "chunks": [
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128,
+            128
+          ]
+        }
+      ],
+      "errors": [],
+      "date": "2026-12-15"
+    }
+  ]
+}

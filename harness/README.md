@@ -4,12 +4,13 @@ Choose the harness that matches the report. Each test uses its own prompt set, s
 
 | Question | Report | Harness |
 |---|---|---|
+| How does the latest measured LocalAI build compare with stable? | [Release results](../reports/release.md) | [LocalAI API](release/) |
 | How does drafting affect throughput? | [Paired replay](../reports/drafting.md) | [HTTP](draft/http-native/http/) and [native](draft/http-native/native/) |
 | What changes with prompt length and placement? | [Serving measurements](../reports/extended.md) | [Extended replay](extended/) |
 | How does the server handle bursts and overload? | [35 workloads](../reports/paged.md) | [Paged serving](paged/) |
 | What happens at 128K through 1M? | [Historical smoke tests](../reports/history.md) | [Smoke test harness](#smoke-test-harness) |
 
-[Rebuild the README and website](site/) from the published summaries. For individual experiments, follow the reproduction links in the [report guide](../README.md#report-guide).
+[Rebuild the README and website](site/) from the published summaries. For individual experiments, follow the reproduction links in the [report guide](../README.md#reference).
 
 ## Smoke test harness
 

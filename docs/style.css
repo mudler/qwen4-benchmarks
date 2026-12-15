@@ -82,7 +82,7 @@ summary {font-weight:bold;cursor:pointer}
 .chapter p {font-size:.94rem;margin-top:.7rem}
 .chapter a {display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--line);font-weight:600}
 .chapter span {color:var(--red)}
-.crumb {padding:1.4rem 0}
+.crumb {padding:1.4rem 0;flex-wrap:wrap;row-gap:.6rem}
 .contents {margin-bottom:2rem}
 .contents a {display:block;padding:.3rem 0;overflow-wrap:anywhere}
 article {overflow-wrap:anywhere}
@@ -140,3 +140,17 @@ tbody tr:hover {background:#f0ede2}
 article .scroll {max-height:78vh}
 article th {position:sticky;top:0}
 article table {border-collapse:separate;border-spacing:0}
+.controls.current {grid-template-columns:repeat(3,1fr)}
+.key.auto:before,.auto .line i {background:#207466}
+.auto .number {color:#135f52}
+.release td:last-child strong {color:var(--red)}
+@media(max-width:850px) {
+  .controls.current {grid-template-columns:repeat(2,1fr)}
+  .controls.current label:last-child {grid-column:span 2}
+}
+.takeaway {font-size:clamp(1rem,1.55vw,1.22rem);max-width:39ch}
+.takeaway strong {color:var(--ink)}
+.release a {white-space:nowrap}
+.takeaway p+p {margin-top:.7rem;font-size:.95rem}
+.release p:first-of-type {font-size:.865rem}
+.devices[hidden] {display:none}

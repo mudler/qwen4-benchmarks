@@ -1,0 +1,13 @@
+name: qwen4
+backend: llama-cpp
+context_size: 32768
+parameters:
+  model: v2.gguf
+  batch: 2048
+  temperature: 0
+  top_k: 1
+options:
+  - parallel:1
+  - ubatch:2048
+  - kv_unified:true
+  - verbosity:4

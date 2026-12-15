@@ -31,6 +31,7 @@ def check_measurements():
 
 if __name__ == '__main__':
     check_measurements()
+    run('harness/release/summary.py', 'data/release', '--check')
     run('harness/site/build.py', '--check')
-    for folder in ('harness/extended', 'harness/extended/native', 'harness/paged', 'harness/site'):
+    for folder in ('harness/extended', 'harness/extended/native', 'harness/paged', 'harness/release', 'harness/site'):
         run('-m', 'unittest', 'discover', '-s', folder)

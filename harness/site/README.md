@@ -12,6 +12,7 @@ python3 -m pip install --only-binary=:all: --require-hashes -r harness/site/requ
 python3 -B harness/site/check.py
 ```
 
+The release check reproduces the [release summary](../../data/release/summary.json) and [report](../../reports/release.md) from matched launches.
 The check rebuilds the extended and drafting summaries, tables, and charts in a temporary directory.
 It compares the output with the repository files, checks the README and site, and runs the report tests.
 [GitHub Actions](../../.github/workflows/report.yml) runs the same check on pull requests and pushes to main.
@@ -21,6 +22,7 @@ It compares the output with the repository files, checks the README and site, an
 Run the following commands at the repository root with Python 3.12 and [Python-Markdown](https://python-markdown.github.io/) 3.11.
 
 ```sh
+python3 -B harness/release/summary.py data/release --report reports/release.md
 python3 -B harness/extended/report.py
 python3 -B harness/site/build.py
 python3 -B harness/site/check.py
@@ -30,6 +32,11 @@ The extended generator reads the [serving records](../../data/extended/) and the
 It rebuilds both summaries, the extended charts, and the detailed tables.
 The site generator reads the summaries and [Markdown reports](../../reports/) to write the README, HTML, and chart data.
 The check fails on stale output, missing sections, broken local links, and reports missing from the directory.
+
+The default comparison uses only complete launch pairs from the measured LocalAI revision.
+When you update the revision, supply a matching frontend, backend, and llama.cpp pin.
+The [release harness](../release/) checks the token counts. Keep checkpoint runs separate.
+Missing LocalAI measurements stay pending. The [earlier explorer](../../docs/reference.html) reads a separate dataset.
 
 Edit the [template](index.template) and [generator](build.py) for changes to the report structure.
 Edit [styles](../../docs/style.css) and [filter behavior](../../docs/explore.js) directly.

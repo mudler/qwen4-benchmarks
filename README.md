@@ -1,43 +1,68 @@
 # Qwen4-35B-A3B serving benchmarks
 
-## LocalAI with multi-token prediction
+On Thor, LocalAI decoded **74.46 tokens/s** on one APEX stream, compared with **60.32** on v5.2.0.
 
-APEX · 512 input and 128 output tokens per stream.
+Including model load, the first text arrived after **26.15 s**, compared with **22.50 s** on the release.
 
-| Device | One stream | Four streams | Eight streams |
-|---|---:|---:|---:|
-| RTX 5090 | 369.72 | 470.20 | 495.55 |
-| GB10 | 91.11 | 124.85 | 145.21 |
-| Thor | 70.68 | 98.20 | 108.89 |
+The two builds returned identical text for **2 of 6** warm requests.
 
-Warm tokens/s. One stream shows decode after the first token. Four and eight streams show total throughput including prefill.
+## LocalAI since v5.2.0
 
-Reported 14 December 2026 · LocalAI v5.2.0 frontend with backend d946572e.
+Measured 15 December 2026 · LocalAI API and backend [16714e5e](https://github.com/mudler/LocalAI/commit/16714e5e468e4a9b4dcd6c42c61d0067e1afc57b) · llama.cpp [467be7e2](https://github.com/ggml-org/llama.cpp/commit/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb)
 
-## Engine comparison on RTX 5090
+| GPU | Streams | v5.2.0 | 16714e5e | Change |
+|---|---:|---:|---:|---:|
+| Thor | 1 | 60.32 | 74.46 | **+23.4%** |
+| Thor | 4 | 77.36 | 103.00 | **+33.1%** |
+| Thor | 8 | 92.29 | 106.41 | **+15.3%** |
 
-On RTX 5090 with APEX and 512 input tokens, LocalAI decoded **369.72 tokens/s** with multi-token prediction (MTP) and **240.33** with drafting off. At eight streams, total throughput was **495.55 tokens/s** with MTP and **575.84** with drafting off.
+Pending · RTX 5090, GB10
 
-The [14 December replay](reports/drafting.md) combines the LocalAI v5.2.0 frontend with [backend sources at d946572e](harness/draft/http-native/http/).
-Each stream requests 128 output tokens. The context setting is 32,768 tokens.
-One stream shows decode in tokens/s after the first token. Eight streams show total output tokens/s including prefill.
-The table shows medians across three bursts after warmup. A dash means no measurement.
+APEX · 512 input and 128 output tokens per stream. One stream shows warm decode in tokens/s. Four and eight show total tokens/s including prefill.
 
-| Engine | Interface | Weights | One, off | One, MTP | Eight, off | Eight, MTP |
-|---|---|---|---:|---:|---:|---:|
-| LocalAI | Completions | APEX | 240.33 | 369.72 | 575.84 | 495.55 |
-| llama.cpp | Completions | APEX | 225.05 | 341.93 | 501.69 | 470.08 |
-| Ollama | Generate | APEX | 171.06 | 177.52 | 172.39 | 85.59 |
-| PolyStrata | Native | APEX | 143.28 | 169.10 | 553.57 | 518.66 |
-| Strata | Native | Balanced | 165.93 | 196.98 | 253.47 | — |
-| Basalt | Native | NVFP4 | 333.33 | 517.95 | 815.97 | 816.33 |
+Both builds choose drafting and placement automatically. [Cold starts, latency, and settings](reports/release.md)
 
-Compare the same weights, interface, and placement. Native engines receive token IDs. HTTP servers process text.
-MTP can change the output. [Text matches and exclusions](reports/drafting.md#coverage-and-exclusions)
+## Engine comparison
 
-**All GPUs** · [RTX 5090](reports/extended.md#rtx-5090) · [GB10](reports/extended.md#gb10) · [Thor](reports/extended.md#thor)
+LocalAI chooses drafting automatically. The other engines ran separately with drafting off or multi-token prediction (MTP) explicitly enabled. Their results were reported on 14 December 2026. Compare matching weights, interfaces, and memory placement. Native engines receive token IDs. HTTP servers process text.
 
-## Report guide
+Other builds · llama.cpp d6affb53, Ollama v0.40.21, PolyStrata v0.2.20-poly.14, Strata v0.2.29, and Basalt v0.7.3. Basalt does not support Thor.
+
+The stream columns use 512 input and 128 output tokens per request. All rates show warm medians in tokens/s.
+Prefill divides 4,096 or 16,384 input tokens by the engine’s reported prompt time for one stream.
+Engine timers can cover different work. Time to first text uses the client clock.
+One stream measures decode after the first token. Four and eight streams measure total output including prefill.
+The other engines reported no cached tokens in their long-prompt runs.
+A dash means no verified measurement. Pending means the current LocalAI comparison lacks two complete launch pairs.
+Cached prompts reuse earlier work. See the [release measurements](reports/release.md) for evaluated token counts.
+
+### Thor
+
+| Engine | Interface | Weights | Drafting | One stream | Four streams | Eight streams | 4K prefill | 16K prefill |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| LocalAI | Completions | APEX | Auto | 74.46 | 103.00 | 106.41 | 1,370.61 | 1,354.67 |
+| llama.cpp | Completions | APEX | Off | 49.39 | 80.60 | 94.20 | 1,150.27 | 1,164.30 |
+| llama.cpp | Completions | APEX | MTP | 70.92 | 96.52 | 96.16 | 1,216.27 | 1,204.01 |
+| Ollama | Generate | APEX | Off | 48.79 | 82.71 | 97.97 | Excluded | 1,204.33 |
+| Ollama | Generate | APEX | MTP | 76.74 | 94.83 | 91.83 | Excluded | 1,082.23 |
+| PolyStrata | Native | APEX | Off | 53.03 | 84.36 | 104.39 | 1,233.85 | 1,210.39 |
+| PolyStrata | Native | APEX | MTP | 74.60 | 95.46 | 102.04 | 1,229.44 | 1,200.86 |
+| Strata | Native | Balanced | Off | 41.56 | 54.95 | 57.35 | 901.83 | 894.00 |
+| Strata | Native | Balanced | MTP | 41.93 | — | — | 774.04 | 735.56 |
+| Basalt | Native | — | Off | — | — | — | — | — |
+| Basalt | Native | — | MTP | — | — | — | — | — |
+
+**RTX 5090** · Current LocalAI results pending.
+
+**GB10** · Current LocalAI results pending.
+
+[Release measurements](data/release/) · [Reproduce the comparison](harness/release/) · [Build the interactive report](harness/site/)
+
+<a name="report-guide"></a>
+
+## Reference
+
+Earlier LocalAI builds, engine controls, and individual experiments use separate settings.
 
 ### Serving and drafting
 
@@ -57,7 +82,7 @@ These tests examine changes to specific backend operations. The results apply to
 
 [Direct packing on RTX PRO 6000](reports/pro6000.md) · [Q5_K down projection on RTX 5090](reports/q5-down.md) · [CUDA kernels and launch counts](reports/cuda-dec14.md) · [Routed experts](reports/experts.md) · [Direct packing on GB10](reports/gb10-direct.md) · [GB10 routing checks](reports/gb10-holdout.md) · [Direct packing on RTX 5090](reports/rtx5090-direct.md)
 
-[Request records](data/) · [Charts](charts/) · [Reproduce a run](harness/) · [Build the interactive report](harness/site/)
+[Request records](data/) · [Charts](charts/) · [Reproduce a run](harness/)
 
 <details>
 <summary>Previous README sections</summary>
