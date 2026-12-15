@@ -73,9 +73,11 @@ class LandingTest(unittest.TestCase):
             self.assertNotIn(f'<th style="text-align: right;">{cell}</th>', self.outputs[f'docs/{name}.html'])
 
     def test_pending_cards_never_borrow_other_builds(self):
-        panel = re.search(r'id="panel-gb10".*?</section>', self.page, re.S).group()
-        self.assertIn('Pending', panel)
-        self.assertNotRegex(panel, r'class="row cur"><span class="m">Current</span><span class="track" ')
+        for panel in re.findall(r'id="panel-(?:gb10|rtx5090|thor)".*?</section>', self.page, re.S):
+            if 'Current build pending' not in panel:
+                continue
+            self.assertIn('Pending', panel)
+            self.assertNotRegex(panel, r'class="row cur"><span class="m">Current</span><span class="track" ')
 
     def test_no_network_assets(self):
         self.assertNotRegex(self.page, r'(src|href)="https?://(?!github\.com)')
