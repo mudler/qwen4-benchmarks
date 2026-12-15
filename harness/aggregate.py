@@ -5,8 +5,8 @@
 
 Reads every <arm>/<cell>/result.json under the results directories (and the record.json files next to it).
 Writes in OUTDIR:
-  summary_reps.csv   one row per planned row (status, metrics of that rep)
-  summary_cells.csv  one row per engine/arm/run/context/cell: median, min and max over reps, comparability label
+  summary-reps.csv   one row per planned row (status, metrics of that rep)
+  summary-cells.csv  one row per engine/arm/run/context/cell: median, min and max over reps, comparability label
   exactness.csv      greedy text equality of drafting runs against the baseline run, acceptance rate
 Percentiles use linear interpolation. Gaps are the intervals between non-empty stream chunks.
 Only the trace phase is scored (warmup, prime, incumbents and probe are ignored).
@@ -291,8 +291,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     reps = build_rep_rows(plan, results, a.subset)
     cells = build_cell_rows(reps)
-    write_csv(out / 'summary_reps.csv', FIELDS, reps)
-    write_csv(out / 'summary_cells.csv', CELL_FIELDS, cells)
+    write_csv(out / 'summary-reps.csv', FIELDS, reps)
+    write_csv(out / 'summary-cells.csv', CELL_FIELDS, cells)
     ex = exactness(plan, results)
     write_csv(out / 'exactness.csv', EX_FIELDS, ex)
     counts = defaultdict(int)

@@ -593,14 +593,14 @@ Cell rows per context, engine and run. `pending` marks a missing row in this sna
 ### Reports and data
 
 - Reports: [128k](128k.md) | [256k](256k.md) | [512k](512k.md) | [1M](1m.md) | [method](method.md) | [settings audit](settings.md) | [known issues](known-issues.md)
-- [data/](../data/): `summary_cells.csv` (one row per cell, engine and run, with min, median and max), `summary_reps.csv` (one row per planned row), `exactness.csv` (text identity of drafting runs), `suspects.csv`, `plan.json`, `jobs.csv`, `servers.csv`, `preflight.json`.
+- [data/](../data/): `summary-cells.csv` (one row per cell, engine and run, with min, median and max), `summary-reps.csv` (one row per planned row), `exactness.csv` (text identity of drafting runs), `suspects.csv`, `plan.json`, `jobs.csv`, `servers.csv`, `preflight.json`.
 - [charts/](../charts/): SVG charts. [harness/](../harness/): the code that produced the data.
 
 ### How to re-run
 
 ```
 python3 harness/make_plan.py --out plan.json
-bash harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
+bash harness/run-job.sh ...        # see harness/README.md: one engine, one run, one context per job
 python3 harness/aggregate.py --plan data/plan.json --results RESULTS_DIR --out data
 python3 harness/build_report.py --data data --root . --status-file STATUS.json
 python3 harness/charts.py --data data --out charts

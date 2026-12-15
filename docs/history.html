@@ -2970,12 +2970,12 @@ The slot counts vary with drafting mode. The DFlash2 tests below predate the <a 
 <h3 id="reports-and-data">Reports and data</h3>
 <ul>
 <li>Reports: <a href="128k.html">128k</a> | <a href="256k.html">256k</a> | <a href="512k.html">512k</a> | <a href="1m.html">1M</a> | <a href="method.html">method</a> | <a href="settings.html">settings audit</a> | <a href="known-issues.html">known issues</a></li>
-<li><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/data">data/</a>: <code>summary_cells.csv</code> (one row per cell, engine and run, with min, median and max), <code>summary_reps.csv</code> (one row per planned row), <code>exactness.csv</code> (text identity of drafting runs), <code>suspects.csv</code>, <code>plan.json</code>, <code>jobs.csv</code>, <code>servers.csv</code>, <code>preflight.json</code>.</li>
+<li><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/data">data/</a>: <code>summary-cells.csv</code> (one row per cell, engine and run, with min, median and max), <code>summary-reps.csv</code> (one row per planned row), <code>exactness.csv</code> (text identity of drafting runs), <code>suspects.csv</code>, <code>plan.json</code>, <code>jobs.csv</code>, <code>servers.csv</code>, <code>preflight.json</code>.</li>
 <li><a href="https://github.com/mudler/qwen4-benchmarks/tree/main/charts">charts/</a>: SVG charts. <a href="https://github.com/mudler/qwen4-benchmarks/tree/main/harness">harness/</a>: the code that produced the data.</li>
 </ul>
 <h3 id="how-to-re-run">How to re-run</h3>
 <pre><code>python3 harness/make_plan.py --out plan.json
-bash harness/run_job.sh ...        # see harness/README.md: one engine, one run, one context per job
+bash harness/run-job.sh ...        # see harness/README.md: one engine, one run, one context per job
 python3 harness/aggregate.py --plan data/plan.json --results RESULTS_DIR --out data
 python3 harness/build_report.py --data data --root . --status-file STATUS.json
 python3 harness/charts.py --data data --out charts

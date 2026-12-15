@@ -22,7 +22,7 @@ It starts no GPU job by itself: you give it the paths of the binaries and files.
 
 1. `make_plan.py` writes `plan.json`: the matrix of cell x engine x arm x run x context x rep. Each row has a status (`planned`, `not supported`, `invalid`), the reasons, flags and its subsets (`smoke`, `reduced`, `full`, `c1024k`).
 2. `make_workload.py` adds the long-prompt cells and the scaled pressure cells to a base trace bundle. It writes natural-text prompts of exact token length.
-3. `run_job.sh` runs one rep of one engine, one run and one context in one job. It calls `orchestrate.py`.
+3. `run-job.sh` runs one rep of one engine, one run and one context in one job. It calls `orchestrate.py`.
 4. `aggregate.py` writes the summary CSV files and the exactness gate.
 5. `charts.py` writes SVG charts. `build_report.py` writes the suspect list and the per-context reports from the CSV files.
 
@@ -49,7 +49,7 @@ It starts no GPU job by itself: you give it the paths of the binaries and files.
 ```
 python3 make_plan.py --out plan.json --contexts 131072,262144,524288
 python3 make_workload.py --base BUNDLE --out WORKLOAD --tokenizer SPEC --plan plan.json     # once
-bash run_job.sh --engine stock --run A --ctx 131072 --rep 0 \
+bash run-job.sh --engine stock --run A --ctx 131072 --rep 0 \
     --config engines.json --plan plan.json --workload WORKLOAD \
     --out results/stock-A-128k-r0 --work SCRATCH --subset smoke
 python3 aggregate.py --plan plan.json --results results --out agg
@@ -86,11 +86,11 @@ Command templates are in `config/commands.json`. Model YAML templates for LocalA
 
 ## Job script
 
-`run_job.sh` takes every path as an argument. It copies the binaries to a scratch folder, optionally sources a library fix file, checks `ldd`, logs hashes, sizes and versions in `OUT/preflight.json`, starts a fresh server per server group (trying the slot candidates in order), and writes `OUT/<arm>/<cell>/result.json` for every planned row. It stops every server on a normal end and on a signal. It kills only the process IDs it recorded and deletes only the scratch folder that it created. Memory is sampled every 2 s.
+`run-job.sh` takes every path as an argument. It copies the binaries to a scratch folder, optionally sources a library fix file, checks `ldd`, logs hashes, sizes and versions in `OUT/preflight.json`, starts a fresh server per server group (trying the slot candidates in order), and writes `OUT/<arm>/<cell>/result.json` for every planned row. It stops every server on a normal end and on a signal. It kills only the process IDs it recorded and deletes only the scratch folder that it created. Memory is sampled every 2 s.
 
 ## Output
 
-`aggregate.py` writes `summary_reps.csv`, `summary_cells.csv` (median, min and max over reps, and the `compare_label`) and `exactness.csv` (text of a drafting run against the no-drafting run, request by request). `charts.py` and `build_report.py` read these files.
+`aggregate.py` writes `summary-reps.csv`, `summary-cells.csv` (median, min and max over reps, and the `compare_label`) and `exactness.csv` (text of a drafting run against the no-drafting run, request by request). `charts.py` and `build_report.py` read these files.
 
 ## Tests
 

@@ -92,7 +92,7 @@ class Env:
         return r
 
     def job(self, engine, run, ctx, rep, out, extra=(), env=None, check=True):
-        return self.run(['bash', str(ROOT / 'run_job.sh'), '--engine', engine, '--run', run, '--ctx', str(ctx), '--rep', str(rep),
+        return self.run(['bash', str(ROOT / 'run-job.sh'), '--engine', engine, '--run', run, '--ctx', str(ctx), '--rep', str(rep),
                          '--config', str(self.d / 'cfg.json'), '--plan', str(self.d / 'plan.json'), '--workload', str(self.d / 'workload'),
                          '--out', str(out), '--work', str(self.d / 'work'), '--slots-config', str(self.d / 'slots.json'), *extra],
                         env=env, check=check)
@@ -267,7 +267,7 @@ class E2ETests(unittest.TestCase):
         agg = e.d / 'agg'
         e.run([sys.executable, str(ROOT / 'aggregate.py'), '--plan', str(e.d / 'plan.json'), '--results', str(self.res), '--out', str(agg),
                '--subset', 'smoke'])
-        reps = read_csv(agg / 'summary_reps.csv')
+        reps = read_csv(agg / 'summary-reps.csv')
         self.assertTrue(reps)
         row = next(r for r in reps if r['arm'] == 'stock' and r['run'] == 'A' and r['cell'] == 'short-P4' and r['ctx'] == '4096')
         self.assertEqual(row['status'], 'ok')
@@ -279,7 +279,7 @@ class E2ETests(unittest.TestCase):
         notsup = next(r for r in reps if r['arm'] == 'ollama' and r['cell'] == '4k-pressure-P32-c4k' and r['ctx'] == '4096')
         self.assertEqual(notsup['status'], 'not supported')
         self.assertTrue(notsup['reason'])
-        cellrows = read_csv(agg / 'summary_cells.csv')
+        cellrows = read_csv(agg / 'summary-cells.csv')
         lab = {(r['engine'], r['cell'], r['run']): r['compare_label'] for r in cellrows if r['ctx'] == '4096'}
         self.assertEqual(lab[('stock', 'short-P4', 'A')], 'comparable')
         self.assertEqual(lab[('strata', 'short-P4', 'off')], 'native interface: counts only')
@@ -336,7 +336,7 @@ class E2ETests(unittest.TestCase):
         self.assertFalse(self.alive(out))
         agg = e.d / 'agg3'
         e.run([sys.executable, str(ROOT / 'aggregate.py'), '--plan', str(e.d / 'plan.json'), '--results', str(out), '--out', str(agg)])
-        rows = [r for r in read_csv(agg / 'summary_reps.csv') if r['cell'] == 'short-P1' and r['arm'] == 'stock' and r['run'] == 'A' and r['ctx'] == '4096']
+        rows = [r for r in read_csv(agg / 'summary-reps.csv') if r['cell'] == 'short-P1' and r['arm'] == 'stock' and r['run'] == 'A' and r['ctx'] == '4096']
         self.assertEqual(rows[0]['status'], 'failed to start')
         self.assertIn('failing on purpose', rows[0]['reason'])
 
@@ -353,7 +353,7 @@ class E2ETests(unittest.TestCase):
         e = self.env
         out = self.res / 'sig'
         env = dict(os.environ, MOCK_ENGINES=str(HERE / 'mock_engines.py'), MOCK_TOKEN_MS='200')
-        p = subprocess.Popen(['bash', str(ROOT / 'run_job.sh'), '--engine', 'stock', '--run', 'off', '--ctx', '4096', '--rep', '0',
+        p = subprocess.Popen(['bash', str(ROOT / 'run-job.sh'), '--engine', 'stock', '--run', 'off', '--ctx', '4096', '--rep', '0',
                               '--config', str(e.d / 'cfg.json'), '--plan', str(e.d / 'plan.json'), '--workload', str(e.d / 'workload'),
                               '--out', str(out), '--work', str(e.d / 'work2'), '--cells', 'short-P4', '--arms', 'stock'],
                              env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -378,7 +378,7 @@ class E2ETests(unittest.TestCase):
         bad['model']['sha256'] = '0' * 64
         (e.d / 'cfg-bad.json').write_text(json.dumps(bad))
         out = self.res / 'bad'
-        r = e.run(['bash', str(ROOT / 'run_job.sh'), '--engine', 'stock', '--run', 'A', '--ctx', '4096', '--rep', '0', '--config', str(e.d / 'cfg-bad.json'),
+        r = e.run(['bash', str(ROOT / 'run-job.sh'), '--engine', 'stock', '--run', 'A', '--ctx', '4096', '--rep', '0', '--config', str(e.d / 'cfg-bad.json'),
                    '--plan', str(e.d / 'plan.json'), '--workload', str(e.d / 'workload'), '--out', str(out), '--work', str(e.d / 'work'),
                    '--cells', 'short-P1', '--arms', 'stock'], check=False)
         self.assertEqual(r.returncode, 3)

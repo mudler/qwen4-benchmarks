@@ -2,7 +2,7 @@
 # Run one rep of one engine, one run (off|A|B) and one context in a single job.
 # Every path is an argument. Nothing runs outside the given --out and --work directories.
 #
-#   run_job.sh --engine stock|localai|ollama|strata --run off|A|B --ctx TOKENS --rep N
+#   run-job.sh --engine stock|localai|ollama|strata --run off|A|B --ctx TOKENS --rep N
 #              --config CONFIG.json --plan plan.json --workload DIR --out OUT --work SCRATCH
 #              [--subset smoke|reduced|full] [--cells a,b] [--arms x,y] [--slots 24,16]
 #              [--slots-config FILE] [--commands FILE] [--libfix FILE] [--no-stage] [--python PYTHON]

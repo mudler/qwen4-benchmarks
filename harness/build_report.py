@@ -332,7 +332,7 @@ def main():
     a = ap.parse_args()
     data, root = Path(a.data), Path(a.root)
     st = json.loads(Path(a.status_file).read_text())
-    cells, reps, ex = load(data / 'summary_cells.csv'), load(data / 'summary_reps.csv'), load(data / 'exactness.csv')
+    cells, reps, ex = load(data / 'summary-cells.csv'), load(data / 'summary-reps.csv'), load(data / 'exactness.csv')
     servers = load(data / 'servers.csv')
     sus_rows = find_suspects(cells, reps)
     with open(data / 'suspects.csv', 'w', newline='') as fh:

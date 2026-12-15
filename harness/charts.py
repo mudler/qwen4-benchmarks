@@ -3,7 +3,7 @@
 
   python3 charts.py --data DATA_DIR --out CHART_DIR
 
-Reads summary_cells.csv, summary_reps.csv and suspects.csv from DATA_DIR. Writes, for every context that has data:
+Reads summary-cells.csv, summary-reps.csv and suspects.csv from DATA_DIR. Writes, for every context that has data:
   throughput-<ctx>.svg  total text per second for all users (the wait for the first token is included)
   decode-<ctx>.svg      text per second for one user (the wait for the first token is excluded)
   ttft-<ctx>.svg        seconds to the first token
@@ -209,8 +209,8 @@ def add_series(ch, cells, engines, xmap, ycol, bad, fn=None, runs=('off', 'A', '
 
 
 def make_all(data, out, banner=BANNER):
-    cells = load(Path(data) / 'summary_cells.csv')
-    reps = load(Path(data) / 'summary_reps.csv')
+    cells = load(Path(data) / 'summary-cells.csv')
+    reps = load(Path(data) / 'summary-reps.csv')
     bad = {(r['engine'], r['run'], r['ctx'], r['cell']) for r in load(Path(data) / 'suspects.csv')}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
