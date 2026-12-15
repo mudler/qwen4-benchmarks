@@ -20,13 +20,14 @@ from statistics import median
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data/paged'
 CASES = json.loads((ROOT / 'harness/config/base-cells.json').read_text())
-ARMS = ('stock', 'localai-on', 'localai-off', 'ollama', 'strata')
+ARMS = ('stock', 'localai-on', 'localai-off', 'ollama', 'strata', 'basalt')
+BASALT_VERSION = 'v0.8.0'
 ARM_NAMES = {'stock': 'llama.cpp', 'localai-on': 'LocalAI, paged', 'localai-off': 'LocalAI, unpaged',
-             'ollama': 'Ollama', 'strata': 'Strata'}
+             'ollama': 'Ollama', 'strata': 'Strata', 'basalt': 'Basalt'}
 ARM_SHORT = {'stock': 'llama.cpp', 'localai-on': 'Paged', 'localai-off': 'Unpaged',
-             'ollama': 'Ollama', 'strata': 'Strata'}
+             'ollama': 'Ollama', 'strata': 'Strata', 'basalt': 'Basalt'}
 ARM_CLASS = {'stock': 'e-stock', 'localai-on': 'e-localai', 'localai-off': 'e-localai pgoff',
-             'ollama': 'e-ollama', 'strata': 'e-strata'}
+             'ollama': 'e-ollama', 'strata': 'e-strata', 'basalt': 'e-basalt'}
 THREE = ('stock', 'localai-on', 'localai-off')
 FULL_SHARE = 0.9
 COMMON = 'https://github.com/mudler/qwen4-benchmarks/blob/main/'
@@ -374,9 +375,11 @@ def takeaways(card, draft):
             f'{fms(sp[0]["ttft_ms"])} ms on llama.cpp' + (' (median of 3 runs).' if first['stock']['runs'] == 3 else ' (1 run).'))
     passed = len(MODEL.matched_all(card, draft))
     extra = ''
-    if 'ollama' in arms:
-        done = MODEL.cells[card][draft].values()
-        extra = (f' Ollama ran {sum("ollama" in v for v in done)} scenarios and Strata {sum("strata" in v for v in done)}; '
+    others = [(a, ARM_NAMES[a]) for a in ('ollama', 'strata', 'basalt') if a in arms]
+    if others:
+        done = list(MODEL.cells[card][draft].values())
+        ran = [f'{name}{" " + BASALT_VERSION if a == "basalt" else ""} {sum(a in v for v in done)}' for a, name in others]
+        extra = (f' Scenarios run by other engines: {", ".join(ran)}; '
                  'only their counts are shown, because their interface and weights differ.')
     sentences.append(
         f'Only {passed} of {ncases(card, draft)} scenarios passed every check on all three configurations, so speed is compared in those only. '
@@ -393,7 +396,7 @@ LEGEND = ('<div class="legend" aria-label="Legend"><span class="k"><b class="mk"
 
 def view(card, draft, arms, title, first_view):
     shown = ''.join(c for c in charts.charts(card, draft, arms) if c)
-    pending = [name for name in ('Strata', 'Ollama') if name.lower() not in [ARM_NAMES[a].lower() for a in arms]]
+    pending = [name for name in ('Strata', 'Ollama', 'Basalt') if name.lower() not in [ARM_NAMES[a].lower() for a in arms]]
     absent = ''
     if pending:
         absent = f'<p class="small">{" and ".join(pending)}: not run on this card, so the matrix has no column for them.</p>'
@@ -482,6 +485,8 @@ def read_guide():
         '<li><strong>Paged and unpaged LocalAI change two settings together</strong>: paging with preemption and an adaptive prefill budget, against paging off and a prefill budget of zero. The results cannot separate the two effects.</li>'
         '<li><strong>Weights, settings and builds.</strong> llama.cpp and both LocalAI settings run the same APEX I-Balanced v2 weights over streamed HTTP completions, with a unified KV cache and a logical batch of 2,048. '
         'Ollama and Strata ran separate tests through their own interfaces, and Strata ran its balanced model. They cover only a few scenarios, with counts only. '
+        f'Basalt {BASALT_VERSION} ran on GB10 through its own HTTP server (completions route, text prompts) with its NVFP4 weight pack, not the APEX weights. '
+        'Its KV pool grows with demand and cannot be capped, so the three pool-pressure scenarios do not apply, and it has no switch to ignore the end-of-turn token, so the end-of-turn id was moved instead. Its rows show counts only. '
         'On RTX 5090, cases with 16 or 32 slots use a physical microbatch of 256 on all three; on GB10 the logs do not show the effective microbatch in every run. '
         'The builds below are older than the current LocalAI build on the front page: paged serving has not been re-run on it.</li>'
         '<li><strong>Not shown.</strong> Prompts of 200K and 400K tokens are under re-measurement and have no cell here. Cards with no paged-serving run show Not run.</li>'

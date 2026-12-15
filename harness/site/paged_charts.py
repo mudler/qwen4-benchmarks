@@ -12,8 +12,8 @@ from math import log10
 
 import paged
 
-SHAPES = {'stock': 'sq', 'localai-on': 'ci', 'localai-off': 'co', 'ollama': 'di', 'strata': 'tr'}
-SHORT = {'stock': 'llama.cpp', 'localai-on': 'Paged', 'localai-off': 'Unpaged', 'ollama': 'Ollama', 'strata': 'Strata'}
+SHAPES = {'stock': 'sq', 'localai-on': 'ci', 'localai-off': 'co', 'ollama': 'di', 'strata': 'tr', 'basalt': 'hx'}
+SHORT = {'stock': 'llama.cpp', 'localai-on': 'Paged', 'localai-off': 'Unpaged', 'ollama': 'Ollama', 'strata': 'Strata', 'basalt': 'Basalt'}
 THREE = paged.THREE
 
 
@@ -179,6 +179,8 @@ def marker(arm, x, y):
         return f'<circle class="pt hol" cx="{x:.1f}" cy="{y:.1f}" r="8"/>'
     if shape == 'di':
         return f'<polygon class="pt" points="{x:.1f},{y - 7:.1f} {x + 7:.1f},{y:.1f} {x:.1f},{y + 7:.1f} {x - 7:.1f},{y:.1f}"/>'
+    if shape == 'hx':
+        return f'<polygon class="pt" points="{x - 7:.1f},{y:.1f} {x - 3.5:.1f},{y - 6:.1f} {x + 3.5:.1f},{y - 6:.1f} {x + 7:.1f},{y:.1f} {x + 3.5:.1f},{y + 6:.1f} {x - 3.5:.1f},{y + 6:.1f}"/>'
     return f'<polygon class="pt" points="{x:.1f},{y - 6.5:.1f} {x + 6.5:.1f},{y + 5:.1f} {x - 6.5:.1f},{y + 5:.1f}"/>'
 
 
