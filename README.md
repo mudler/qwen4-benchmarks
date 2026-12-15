@@ -1,5 +1,9 @@
 # Qwen4-35B-A3B serving benchmarks
 
+Serving speed and capacity of Qwen4-35B-A3B on LocalAI and other engines, measured on NVIDIA GB10, Thor and RTX 5090. The full report is [reports/release.md](reports/release.md). The website is in [docs/](docs/).
+
+**Contents:** every folder and file, with its status, is listed in [docs/CONTENTS.md](docs/CONTENTS.md).
+
 On Thor, LocalAI decoded **74.46 tokens/s** on one APEX stream, compared with **60.32** on v5.2.0.
 
 Including model load, the first text arrived after **26.15 s**, compared with **22.50 s** on the release.
