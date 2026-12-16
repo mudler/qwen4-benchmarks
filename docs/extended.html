@@ -17,7 +17,7 @@
 <main id="main">
 <div class="crumb"><a href="reference.html#reports">Reference</a><a href="index.html">← Current LocalAI results</a>
 <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/reports/extended.md">Markdown source ↗</a></div>
-<details class="contents"><summary>On this page</summary><a href="#rtx-5090">RTX 5090</a><a href="#gb10">GB10</a><a href="#thor">Thor</a><a href="#cuda-patch-decisions">CUDA patch decisions</a><a href="#rtx-5090-memory-placement-with-apex-i-balanced-v2">RTX 5090 memory placement with APEX-I-Balanced-v2</a><a href="#rtx-5090-memory-placement-with-q8_0">RTX 5090 memory placement with Q8_0</a><a href="#technical-appendix">Technical appendix</a><a href="#method">Method</a><a href="#limits-on-comparisons">Limits on comparisons</a><a href="#coverage">Coverage</a><a href="#gb10--apex-i-balanced-v2--off--completions">GB10 · APEX-I-Balanced-v2 · off · completions</a><a href="#gb10--apex-i-balanced-v2--off--generate">GB10 · APEX-I-Balanced-v2 · off · generate</a><a href="#gb10--apex-i-balanced-v2--off--native">GB10 · APEX-I-Balanced-v2 · off · native</a><a href="#gb10--balancedple-q8_0--off--native">GB10 · Balanced+PLE-Q8_0 · off · native</a><a href="#gb10--nvfp4--off--native">GB10 · NVFP4 · off · native</a><a href="#gb10--nvfp4-gguf--off--completions">GB10 · NVFP4-GGUF · off · completions</a><a href="#gb10--nvfp4-gguf--off--generate">GB10 · NVFP4-GGUF · off · generate</a><a href="#gb10--nvfp4-gguf--off--native">GB10 · NVFP4-GGUF · off · native</a><a href="#gb10--q8_0--off--completions">GB10 · Q8_0 · off · completions</a><a href="#gb10--q8_0--off--generate">GB10 · Q8_0 · off · generate</a><a href="#gb10--q8_0--off--native">GB10 · Q8_0 · off · native</a><a href="#rtx-5090--apex-i-balanced-v2--experts-ram--completions">RTX 5090 · APEX-I-Balanced-v2 · experts-ram · completions</a><a href="#rtx-5090--apex-i-balanced-v2--hc--completions">RTX 5090 · APEX-I-Balanced-v2 · hc · completions</a><a href="#rtx-5090--apex-i-balanced-v2--index--completions">RTX 5090 · APEX-I-Balanced-v2 · index · completions</a><a href="#rtx-5090--apex-i-balanced-v2--off--generate">RTX 5090 · APEX-I-Balanced-v2 · off · generate</a><a href="#rtx-5090--apex-i-balanced-v2--off--native">RTX 5090 · APEX-I-Balanced-v2 · off · native</a><a href="#rtx-5090--apex-i-balanced-v2--ple-ram--completions">RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions</a><a href="#rtx-5090--apex-i-balanced-v2--stream--completions">RTX 5090 · APEX-I-Balanced-v2 · stream · completions</a><a href="#rtx-5090--apex-i-balanced-v2--stream20--completions">RTX 5090 · APEX-I-Balanced-v2 · stream20 · completions</a><a href="#rtx-5090--balancedple-q8_0--off--native">RTX 5090 · Balanced+PLE-Q8_0 · off · native</a><a href="#rtx-5090--nvfp4--off--native">RTX 5090 · NVFP4 · off · native</a><a href="#rtx-5090--nvfp4-gguf--off--generate">RTX 5090 · NVFP4-GGUF · off · generate</a><a href="#rtx-5090--nvfp4-gguf--off--native">RTX 5090 · NVFP4-GGUF · off · native</a><a href="#rtx-5090--nvfp4-gguf--ple-ram--completions">RTX 5090 · NVFP4-GGUF · ple-ram · completions</a><a href="#rtx-5090--q8_0--experts-ram--completions">RTX 5090 · Q8_0 · experts-ram · completions</a><a href="#rtx-5090--q8_0--experts-ram7--completions">RTX 5090 · Q8_0 · experts-ram7 · completions</a><a href="#rtx-5090--q8_0--off--generate">RTX 5090 · Q8_0 · off · generate</a><a href="#rtx-5090--q8_0--off--native">RTX 5090 · Q8_0 · off · native</a><a href="#rtx-5090--q8_0--stream24--completions">RTX 5090 · Q8_0 · stream24 · completions</a><a href="#thor--apex-i-balanced-v2--off--completions">Thor · APEX-I-Balanced-v2 · off · completions</a><a href="#thor--apex-i-balanced-v2--off--generate">Thor · APEX-I-Balanced-v2 · off · generate</a><a href="#thor--apex-i-balanced-v2--off--native">Thor · APEX-I-Balanced-v2 · off · native</a><a href="#thor--balancedple-q8_0--off--native">Thor · Balanced+PLE-Q8_0 · off · native</a><a href="#thor--nvfp4-gguf--off--completions">Thor · NVFP4-GGUF · off · completions</a><a href="#thor--nvfp4-gguf--off--generate">Thor · NVFP4-GGUF · off · generate</a><a href="#thor--nvfp4-gguf--off--native">Thor · NVFP4-GGUF · off · native</a><a href="#thor--q8_0--off--completions">Thor · Q8_0 · off · completions</a><a href="#thor--q8_0--off--generate">Thor · Q8_0 · off · generate</a><a href="#thor--q8_0--off--native">Thor · Q8_0 · off · native</a></details>
+<details class="contents"><summary>On this page</summary><a href="#rtx-5090">RTX 5090</a><a href="#gb10">GB10</a><a href="#thor">Thor</a><a href="#cuda-patch-decisions">CUDA patch decisions</a><a href="#rtx-5090-memory-placement-with-apex-i-balanced-v2">RTX 5090 memory placement with APEX-I-Balanced-v2</a><a href="#rtx-5090-memory-placement-with-q8_0">RTX 5090 memory placement with Q8_0</a><a href="#technical-appendix">Technical appendix</a><a href="#method">Method</a><a href="#limits-on-comparisons">Limits on comparisons</a><a href="#coverage">Coverage</a><a href="#gb10--apex-i-balanced-v2--off--completions">GB10 · APEX-I-Balanced-v2 · off · completions</a><a href="#gb10--apex-i-balanced-v2--off--generate">GB10 · APEX-I-Balanced-v2 · off · generate</a><a href="#gb10--apex-i-balanced-v2--off--native">GB10 · APEX-I-Balanced-v2 · off · native</a><a href="#gb10--balancedple-q8_0--off--native">GB10 · Balanced+PLE-Q8_0 · off · native</a><a href="#gb10--nvfp4--off--native">GB10 · NVFP4 · off · native</a><a href="#gb10--nvfp4-gguf--off--completions">GB10 · NVFP4-GGUF · off · completions</a><a href="#gb10--nvfp4-gguf--off--generate">GB10 · NVFP4-GGUF · off · generate</a><a href="#gb10--nvfp4-gguf--off--native">GB10 · NVFP4-GGUF · off · native</a><a href="#gb10--q8_0--off--completions">GB10 · Q8_0 · off · completions</a><a href="#gb10--q8_0--off--generate">GB10 · Q8_0 · off · generate</a><a href="#gb10--q8_0--off--native">GB10 · Q8_0 · off · native</a><a href="#rtx-5090--apex-i-balanced-v2--experts-ram--completions">RTX 5090 · APEX-I-Balanced-v2 · experts-ram · completions</a><a href="#rtx-5090--apex-i-balanced-v2--hc--completions">RTX 5090 · APEX-I-Balanced-v2 · hc · completions</a><a href="#rtx-5090--apex-i-balanced-v2--index--completions">RTX 5090 · APEX-I-Balanced-v2 · index · completions</a><a href="#rtx-5090--apex-i-balanced-v2--off--generate">RTX 5090 · APEX-I-Balanced-v2 · off · generate</a><a href="#rtx-5090--apex-i-balanced-v2--off--native">RTX 5090 · APEX-I-Balanced-v2 · off · native</a><a href="#rtx-5090--apex-i-balanced-v2--ple-ram--completions">RTX 5090 · APEX-I-Balanced-v2 · ple-ram · completions</a><a href="#rtx-5090--apex-i-balanced-v2--stream--completions">RTX 5090 · APEX-I-Balanced-v2 · stream · completions</a><a href="#rtx-5090--apex-i-balanced-v2--stream20--completions">RTX 5090 · APEX-I-Balanced-v2 · stream20 · completions</a><a href="#rtx-5090--balancedple-q8_0--off--native">RTX 5090 · Balanced+PLE-Q8_0 · off · native</a><a href="#rtx-5090--nvfp4--off--native">RTX 5090 · NVFP4 · off · native</a><a href="#rtx-5090--nvfp4-gguf--off--generate">RTX 5090 · NVFP4-GGUF · off · generate</a><a href="#rtx-5090--nvfp4-gguf--off--native">RTX 5090 · NVFP4-GGUF · off · native</a><a href="#rtx-5090--nvfp4-gguf--ple-ram--completions">RTX 5090 · NVFP4-GGUF · ple-ram · completions</a><a href="#rtx-5090--q8_0--experts-ram--completions">RTX 5090 · Q8_0 · experts-ram · completions</a><a href="#rtx-5090--q8_0--experts-ram7--completions">RTX 5090 · Q8_0 · experts-ram7 · completions</a><a href="#rtx-5090--q8_0--off--generate">RTX 5090 · Q8_0 · off · generate</a><a href="#rtx-5090--q8_0--off--native">RTX 5090 · Q8_0 · off · native</a><a href="#rtx-5090--q8_0--stream24--completions">RTX 5090 · Q8_0 · stream24 · completions</a><a href="#amd-strix-halo-radeon-8060s--apex-i-balanced-v2--off--completions">AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions</a><a href="#thor--apex-i-balanced-v2--off--completions">Thor · APEX-I-Balanced-v2 · off · completions</a><a href="#thor--apex-i-balanced-v2--off--generate">Thor · APEX-I-Balanced-v2 · off · generate</a><a href="#thor--apex-i-balanced-v2--off--native">Thor · APEX-I-Balanced-v2 · off · native</a><a href="#thor--balancedple-q8_0--off--native">Thor · Balanced+PLE-Q8_0 · off · native</a><a href="#thor--nvfp4-gguf--off--completions">Thor · NVFP4-GGUF · off · completions</a><a href="#thor--nvfp4-gguf--off--generate">Thor · NVFP4-GGUF · off · generate</a><a href="#thor--nvfp4-gguf--off--native">Thor · NVFP4-GGUF · off · native</a><a href="#thor--q8_0--off--completions">Thor · Q8_0 · off · completions</a><a href="#thor--q8_0--off--generate">Thor · Q8_0 · off · generate</a><a href="#thor--q8_0--off--native">Thor · Q8_0 · off · native</a></details>
 <article><h1 id="qwen4-35b-a3b-serving-measurements">Qwen4-35B-A3B serving measurements</h1>
 <p><a href="#rtx-5090"><strong>RTX 5090</strong></a> · <a href="#gb10"><strong>GB10</strong></a> · <a href="#thor"><strong>Thor</strong></a> · <a href="drafting.html"><strong>Drafting across engines</strong></a> · <a href="#rtx-5090-single-stream-decode-with-and-without-drafting"><strong>RTX 5090 drafting</strong></a> · <a href="#gb10-single-stream-decode-with-and-without-drafting"><strong>GB10 drafting</strong></a> · <a href="paged.html"><strong>35-cell paged serving</strong></a> · <a href="basalt.html"><strong>Where Basalt gained time</strong></a> · <a href="#cuda-patch-decisions"><strong>CUDA patch decisions</strong></a> · <a href="#limits-on-comparisons">Comparison limits</a> · <a href="#technical-appendix">Technical appendix</a></p>
 <p><strong>Single-stream decode</strong> appears in bold. It measures tokens/s after the first token.
@@ -1621,6 +1621,17 @@ Request indices start at zero.</p>
 <td>115 consecutive zero digits</td>
 </tr>
 <tr>
+<td>AMD Strix Halo (Radeon 8060S)</td>
+<td>Patched llama.cpp</td>
+<td>APEX-I-Balanced-v2</td>
+<td>off</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td>text fragment repeated at least eight times</td>
+</tr>
+<tr>
 <td>Thor</td>
 <td>Ollama</td>
 <td>APEX-I-Balanced-v2</td>
@@ -2086,6 +2097,22 @@ The mode <code>off</code> disables drafting. The other modes describe memory pla
 <td>stream24</td>
 <td>completions</td>
 <td style="text-align: right;">1/1</td>
+</tr>
+<tr>
+<td>AMD Strix Halo (Radeon 8060S)</td>
+<td><a href="#strix-apex-i-balanced-v2-off-completions">Patched llama.cpp</a></td>
+<td>APEX-I-Balanced-v2</td>
+<td>off</td>
+<td>completions</td>
+<td style="text-align: right;">4/5</td>
+</tr>
+<tr>
+<td>AMD Strix Halo (Radeon 8060S)</td>
+<td><a href="#strix-apex-i-balanced-v2-off-completions">llama.cpp</a></td>
+<td>APEX-I-Balanced-v2</td>
+<td>off</td>
+<td>completions</td>
+<td style="text-align: right;">5/5</td>
 </tr>
 <tr>
 <td>Thor</td>
@@ -4798,6 +4825,148 @@ See the <a href="https://github.com/mudler/qwen4-benchmarks/blob/main/data/exten
 </tbody>
 </table></div>
 <p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/extended/rtx5090-q8-0-stream24-completions.svg">Prefill and decode rates for RTX 5090 · Q8_0 · stream24 · completions</a></p>
+<p><a name="strix-apex-i-balanced-v2-off-completions"></a></p>
+<h2 id="amd-strix-halo-radeon-8060s--apex-i-balanced-v2--off--completions">AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th style="text-align: right;">Prompt</th>
+<th style="text-align: right;">P</th>
+<th style="text-align: right;">Completed</th>
+<th style="text-align: right;">Valid bursts</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">TTFT ms</th>
+<th style="text-align: right;">TPOT ms</th>
+<th style="text-align: right;">Decode tok/s</th>
+<th style="text-align: right;">Total tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Patched llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,041.12</td>
+<td style="text-align: right;">493.31</td>
+<td style="text-align: right;">20.34</td>
+<td style="text-align: right;">49.16</td>
+<td style="text-align: right;">41.60</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,021.88</td>
+<td style="text-align: right;">502.09</td>
+<td style="text-align: right;">20.51</td>
+<td style="text-align: right;">48.77</td>
+<td style="text-align: right;">41.20</td>
+</tr>
+<tr>
+<td>Patched llama.cpp</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,182.20</td>
+<td style="text-align: right;">3,468.46</td>
+<td style="text-align: right;">21.13</td>
+<td style="text-align: right;">47.33</td>
+<td style="text-align: right;">20.80</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,157.61</td>
+<td style="text-align: right;">3,542.15</td>
+<td style="text-align: right;">21.47</td>
+<td style="text-align: right;">46.57</td>
+<td style="text-align: right;">20.46</td>
+</tr>
+<tr>
+<td>Patched llama.cpp</td>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,080.37</td>
+<td style="text-align: right;">15,177.93</td>
+<td style="text-align: right;">22.80</td>
+<td style="text-align: right;">43.85</td>
+<td style="text-align: right;">7.08</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td style="text-align: right;">16,384</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">1,065.47</td>
+<td style="text-align: right;">15,420.21</td>
+<td style="text-align: right;">22.88</td>
+<td style="text-align: right;">43.70</td>
+<td style="text-align: right;">6.99</td>
+</tr>
+<tr>
+<td>Patched llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">304.24</td>
+<td style="text-align: right;">1,685.36</td>
+<td style="text-align: right;">32.90</td>
+<td style="text-align: right;">30.40</td>
+<td style="text-align: right;">87.30</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">277.62</td>
+<td style="text-align: right;">1,914.19</td>
+<td style="text-align: right;">35.67</td>
+<td style="text-align: right;">28.03</td>
+<td style="text-align: right;">79.42</td>
+</tr>
+<tr>
+<td>Patched llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">24/24</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>llama.cpp</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">24/24</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">173.53</td>
+<td style="text-align: right;">3,686.26</td>
+<td style="text-align: right;">55.38</td>
+<td style="text-align: right;">18.06</td>
+<td style="text-align: right;">96.31</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/extended/strix-apex-i-balanced-v2-off-completions.svg">Prefill and decode rates for AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions</a></p>
+<p><a href="https://github.com/mudler/qwen4-benchmarks/blob/main/charts/extended/strix-apex-i-balanced-v2-off-completions-streams.svg">Throughput and per-stream decode rates for AMD Strix Halo (Radeon 8060S) · APEX-I-Balanced-v2 · off · completions</a></p>
 <p><a name="thor-apex-i-balanced-v2-off-completions"></a></p>
 <h2 id="thor--apex-i-balanced-v2--off--completions">Thor · APEX-I-Balanced-v2 · off · completions</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>

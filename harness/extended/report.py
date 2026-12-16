@@ -12,7 +12,7 @@ import drafting
 from overview import DEVICES, NV, baseline, detail_anchor, families, overview
 
 NAMES = {"localai-patched-llama.cpp": "Patched llama.cpp", "stock": "llama.cpp", "localai": "LocalAI", "ollama": "Ollama", "strata": "Strata",
-         "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor",
+         "polystrata": "PolyStrata", "basalt": "Basalt", "gb10": "GB10", "thor": "Thor", "strix": "AMD Strix Halo (Radeon 8060S)",
          "5090": "RTX 5090", "rtx5090": "RTX 5090"}
 COLORS = {"localai": "#18559b", "localai-patched-llama.cpp": "#047568",
           "stock": "#864812", "ollama": "#764bb4", "polystrata": "#125d77",
