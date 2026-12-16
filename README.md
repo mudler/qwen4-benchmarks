@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B serving benchmarks
+# How fast do inference engines serve Qwen4?
 
-Serving speed and capacity of Qwen4-35B-A3B on LocalAI and other engines, measured on NVIDIA GB10, Thor and RTX 5090. The full report is [reports/release.md](reports/release.md). The website is in [docs/](docs/).
+Serving speed and capacity of Qwen4-35B-A3B on several inference engines, LocalAI among them, measured on NVIDIA GB10, Thor and RTX 5090. The full report is [reports/release.md](reports/release.md). The website is in [docs/](docs/).
 
 **Contents:** every folder and file, with its status, is listed in [docs/CONTENTS.md](docs/CONTENTS.md).
 

@@ -256,6 +256,17 @@ nav {flex-wrap:wrap;row-gap:.2rem}
 .changes thead th:nth-child(n+3) {text-align:right}
 .banner {border:1px solid var(--edge);background:var(--tint);padding:.8rem 1rem;margin:0 0 1.5rem;font-size:.92rem}
 .pins {margin-bottom:1rem}
+#weights {border-top:3px solid var(--ink);padding-top:1.4rem;margin-top:3.5rem}
+#weights h3 {margin-top:1.8rem}
+#weights .note {border:1px solid var(--edge);border-left:6px solid var(--teal);background:var(--tint);padding:.2rem 1rem;margin:1rem 0 .4rem;max-width:72ch}
+#weights .scroll {margin:1rem 0 .6rem}
+#weights td.num,#weights th.num {text-align:right}
+#weights table {min-width:0;width:100%}
+@media (max-width:600px) {
+  #weights table {min-width:31rem}
+  #weights .scroll {margin-inline:-.1rem}
+}
+#weights .small {margin:.4rem 0 1rem}
 @media (max-width:850px) {
   .cards {grid-template-columns:repeat(2,1fr)}
   .charts {grid-template-columns:1fr}
