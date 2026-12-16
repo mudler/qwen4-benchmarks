@@ -24,6 +24,26 @@ Measured on 2026-12-15. Both backends initialized multi-token prediction automat
 | APEX I-Balanced | 4 | 512 | 487.21 → 515.49 (+5.8%) | 38,771.02 → 40,023.54 (+3.2%) | 3/24 |
 | APEX I-Balanced | 8 | 512 | 246.96 → 260.33 (+5.4%) | 40,826.27 → 41,027.76 (+0.5%) | 4/48 |
 
+## RTX 5090
+
+Measured on 2026-12-16. Both backends initialized multi-token prediction automatically. The configured draft limit was six tokens. In APEX runs with 4 and 8 streams, the release logged a pause in drafting. Master logged adaptive drafting at full concurrency. In at least one fresh 16,384-token launch, master selected plain decoding and later resumed drafting.
+
+| Weights | Streams | Input tokens each | Warm bursts each | Overall tokens/s | Decode tokens/s per stream | First text in ms |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| APEX I-Balanced | 1 | 512 | 6 | 118.67 → 101.07 (-14.8%) | 184.43 → 225.68 (+22.4%) | 510.48 → 709.74 (+39.0%) |
+| APEX I-Balanced | 1 | 4,096 | 6 | 26.56 → 25.40 (-4.3%) | 183.62 → 180.64 (-1.6%) | 4,244.11 → 4,360.57 (+2.7%) |
+| APEX I-Balanced | 1 | 16,384 | 6 | 24.87 → 12.17 (-51.1%) | 195.02 → 193.49 (-0.8%) | 5,408.62 → 9,818.57 (+81.5%) |
+| APEX I-Balanced | 4 | 512 | 6 | 218.84 → 260.12 (+18.9%) | 92.51 → 102.14 (+10.4%) | 976.57 → 729.65 (-25.3%) |
+| APEX I-Balanced | 8 | 512 | 6 | 326.66 → 291.42 (-10.8%) | 61.37 → 60.93 (-0.7%) | 1,273.43 → 1,284.99 (+0.9%) |
+
+| Weights | Streams | Input tokens each | Prefill tokens/s | Initial first text in ms | Matching warm responses |
+| --- | ---: | ---: | --- | --- | ---: |
+| APEX I-Balanced | 1 | 512 | 1,232.61 → 749.00 (-39.2%) | 24,627.69 → 27,039.68 (+9.8%) | 0/6 |
+| APEX I-Balanced | 1 | 4,096 | 976.92 → 949.53 (-2.8%) | — | 0/6 |
+| APEX I-Balanced | 1 | 16,384 | 3,952.51 → 1,696.82 (-57.1%) | — | 0/6 |
+| APEX I-Balanced | 4 | 512 | 585.97 → 975.87 (+66.5%) | 22,738.57 → 20,480.53 (-9.9%) | 3/24 |
+| APEX I-Balanced | 8 | 512 | 489.05 → 486.47 (-0.5%) | 26,490.71 → 25,314.45 (-4.4%) | 5/48 |
+
 ## Thor
 
 Measured on 2026-12-15. Both backends initialized multi-token prediction automatically. The configured draft limit was six tokens. In APEX runs with 4 and 8 streams, the release logged a pause in drafting. Master logged adaptive drafting at full concurrency. In at least one fresh 16,384-token launch, master selected plain decoding and later resumed drafting.
@@ -63,6 +83,6 @@ A full row has two independent launch pairs with the order reversed and three wa
 
 Each stream requested 128 tokens. We verified input and output lengths using backend counters. Matching responses count identical streamed text for the same input index and repetition. Slot scheduling and model defaults can change text even at temperature zero. This check does not score answer quality.
 
-The collector flagged 0 launch and prompt combinations. Among valid records, 1 warm bursts showed server disk reads and 0 launch and prompt combinations showed sampled server swap. These measurements stay in the comparison. The sample is small, so a change of a few percent can reflect run variation.
+The collector flagged 0 launch and prompt combinations. Among valid records, 61 warm bursts showed server disk reads and 4 launch and prompt combinations showed sampled server swap. These measurements stay in the comparison. The sample is small, so a change of a few percent can reflect run variation.
 
 [Model revisions and summary](../data/release/summary.json) · [Measurements](../data/release/measurements.json) · [Method and replay](../harness/release/README.md)

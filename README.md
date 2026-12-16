@@ -4,18 +4,21 @@ Serving speed and capacity of Qwen4-35B-A3B on LocalAI and other engines, measur
 
 **Contents:** every folder and file, with its status, is listed in [docs/CONTENTS.md](docs/CONTENTS.md).
 
-On GB10, LocalAI decoded **88.36 tokens/s** on one APEX stream, compared with **81.73** on v5.2.0.
+On RTX 5090, LocalAI decoded **225.68 tokens/s** on one APEX stream, compared with **184.43** on v5.2.0.
 
-Including model load, the first text arrived after **38.72 s**, compared with **32.55 s** on the release.
+Including model load, the first text arrived after **27.04 s**, compared with **24.63 s** on the release.
 
 The two builds returned identical text for **0 of 6** warm requests.
 
 ## LocalAI since v5.2.0
 
-Measured 15 December 2026 · LocalAI API and backend [16714e5e](https://github.com/mudler/LocalAI/commit/16714e5e468e4a9b4dcd6c42c61d0067e1afc57b) · llama.cpp [467be7e2](https://github.com/ggml-org/llama.cpp/commit/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb)
+Measured 15 December 2026, 16 December 2026 · LocalAI API and backend [16714e5e](https://github.com/mudler/LocalAI/commit/16714e5e468e4a9b4dcd6c42c61d0067e1afc57b) · llama.cpp [467be7e2](https://github.com/ggml-org/llama.cpp/commit/467be7e230bcba3ba9464fd6b3e594b3c6ed1beb)
 
 | GPU | Streams | v5.2.0 | 16714e5e | Change |
 |---|---:|---:|---:|---:|
+| RTX 5090 | 1 | 184.43 | 225.68 | **+22.4%** |
+| RTX 5090 | 4 | 218.84 | 260.12 | **+18.9%** |
+| RTX 5090 | 8 | 326.66 | 291.42 | **-10.8%** |
 | GB10 | 1 | 81.73 | 88.36 | **+8.1%** |
 | GB10 | 4 | 103.36 | 122.90 | **+18.9%** |
 | GB10 | 8 | 129.26 | 147.63 | **+14.2%** |
@@ -23,7 +26,7 @@ Measured 15 December 2026 · LocalAI API and backend [16714e5e](https://github.c
 | Thor | 4 | 77.36 | 103.00 | **+33.1%** |
 | Thor | 8 | 92.29 | 106.41 | **+15.3%** |
 
-Pending · RTX 5090
+RTX 5090 2026-12-16 · GB10 2026-12-15 · Thor 2026-12-15
 
 APEX · 512 input and 128 output tokens per stream. One stream shows warm decode in tokens/s. Four and eight show total tokens/s including prefill.
 
@@ -43,7 +46,23 @@ The other engines reported no cached tokens in their long-prompt runs.
 A dash means no verified measurement. Pending means the current LocalAI comparison lacks two complete launch pairs.
 Cached prompts reuse earlier work. See the [release measurements](reports/release.md) for evaluated token counts.
 
-### GB10
+### RTX 5090
+
+| Engine | Interface | Weights | Drafting | One stream | Four streams | Eight streams | 4K prefill | 16K prefill |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| LocalAI | Completions | APEX | Auto | 225.68 | 260.12 | 291.42 | 949.53 | 1,696.82 |
+| llama.cpp | Completions | APEX | Off | 225.05 | 404.83 | 501.69 | 11,862.94 | 13,643.31 |
+| llama.cpp | Completions | APEX | MTP | 341.93 | 433.13 | 470.08 | 11,730.37 | 12,234.53 |
+| Ollama | Generate | APEX | Off | 171.06 | 201.60 | 172.39 | 957.32 | 1,547.66 |
+| Ollama | Generate | APEX | MTP | 177.52 | 236.17 | 85.59 | 890.35 | 1,458.82 |
+| PolyStrata | Native | APEX | Off | 143.28 | 348.87 | 553.57 | 6,732.41 | 8,817.61 |
+| PolyStrata | Native | APEX | MTP | 169.10 | 303.90 | 518.66 | 11,696.17 | 12,484.00 |
+| Strata | Native | Balanced | Off | 165.93 | 236.22 | 253.47 | 929.96 | 2,161.85 |
+| Strata | Native | Balanced | MTP | 196.98 | — | — | 913.29 | 2,036.87 |
+| Basalt | Native | NVFP4 | Off | 333.33 | 606.09 | 815.97 | Excluded | 41,083.25 |
+| Basalt | Native | NVFP4 | MTP | 517.95 | 669.55 | 816.33 | Excluded | 40,305.04 |
+
+<details><summary>GB10</summary>
 
 | Engine | Interface | Weights | Drafting | One stream | Four streams | Eight streams | 4K prefill | 16K prefill |
 |---|---|---|---|---:|---:|---:|---:|---:|
@@ -58,6 +77,8 @@ Cached prompts reuse earlier work. See the [release measurements](reports/releas
 | Strata | Native | Balanced | MTP | 76.32 | — | — | 1,389.23 | 1,307.51 |
 | Basalt | Native | NVFP4 | Off | 58.73 | 110.96 | 153.10 | Excluded | 7,208.41 |
 | Basalt | Native | NVFP4 | MTP | 102.61 | 135.56 | 169.44 | Excluded | 7,063.90 |
+
+</details>
 
 <details><summary>Thor</summary>
 
@@ -76,8 +97,6 @@ Cached prompts reuse earlier work. See the [release measurements](reports/releas
 | Basalt | Native | — | MTP | — | — | — | — | — |
 
 </details>
-
-**RTX 5090** · Current LocalAI results pending.
 
 [Release measurements](data/release/) · [Reproduce the comparison](harness/release/) · [Build the interactive report](harness/site/)
 
