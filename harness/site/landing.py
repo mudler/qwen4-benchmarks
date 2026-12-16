@@ -28,6 +28,29 @@ CHARTS = (
 RELEASE_FIELD = {'decode_tps': 'decode_tps', 'throughput_tps': 'aggregate_tps',
                  'prefill_tps': 'prefill_tps', 'ttft_ms': 'ttft_ms'}
 LONG_CONTEXT_REPORT = 'history'
+# RTX 5090 caveat: LocalAI cells that wait on disk reads of the per-layer embedding table.
+DISK_BOUND = {'prefill_tps', 'throughput_tps', 'ttft_ms'}
+DISK_MARK = '<sup class="mark" title="Limited by disk reads, see the note above">\u2020</sup>'
+CAVEAT = {
+    'rtx5090': (
+        '<aside class="caveat" role="note" aria-label="Read the RTX 5090 numbers with this in mind">'
+        '<p><strong>Read the LocalAI numbers on this card with care.</strong> The table marks the affected cells with \u2020. '
+        'The benchmark host has 23 GiB of RAM. The model file is 35 GiB. '
+        'The per-layer embedding table, about 11 GiB, stays in host memory. '
+        'By default LocalAI maps this table lazily from disk, page by page, '
+        'and on this host every new prompt reads its rows from disk. '
+        'The LocalAI cells for reading a 4K prompt, reading a 16K prompt, first token and eight streams '
+        'are limited by disk reads, not by the GPU. '
+        'The llama.cpp cells were measured with the table resident in memory.</p>'
+        '<p>With the same placement the two engines are equal. '
+        'Reading a 4K prompt: llama.cpp 12,237 and LocalAI 12,402 input tokens/s. '
+        'Reading a 16K prompt: 13,659 and 13,691. '
+        'Both with the table resident, from the <a href="extended.html#rtx5090-apex-i-balanced-v2-ple-ram-completions">extended report</a>. '
+        'Generating on one stream is not affected: 225.7 and 225.0 tokens/s. '
+        'The GB10 cells are not affected, because the GPU and the host share memory. '
+        'We plan to measure again with equal placement and replace the affected cells.</p>'
+        '</aside>'),
+}
 
 
 def number(value, field):
@@ -217,6 +240,9 @@ class Landing:
                         value = self.other(gpu, n, p, engine, mode, field)
                         text = (f'{number(value[0], field)} ({number(value[1], field)} to {number(value[2], field)})'
                                 if isinstance(value, list) else {'excluded': 'Excluded', 'missing': '—'}[value])
+                    if gpu in CAVEAT and engine == 'localai' and field in DISK_BOUND and (field != 'prefill_tps' or p == 1) \
+                            and (field, n, p) != ('ttft_ms', 16384, 1) and text not in ('—', 'Pending'):
+                        text += DISK_MARK
                     cells.append(f'<td>{text}</td>')
                 if engine == 'basalt' and all(c in ('<td>—</td>',) for c in cells):
                     continue
@@ -251,7 +277,7 @@ class Landing:
         return (f'<section class="panel" id="panel-{gpu}" data-gpu="{gpu}" aria-labelledby="h-{gpu}">'
                 f'<div class="panelhead"><h2 id="h-{gpu}">{escape(name)}</h2>'
                 f'<p class="status" title="{status[1]}">{status[0]}</p></div>'
-                f'<p class="lead">{lead}</p>{body}</section>')
+                f'<p class="lead">{lead}</p>{CAVEAT.get(gpu, "")}{body}</section>')
 
     def charts(self, gpu):
         charts = ''.join(self.chart(gpu, spec) for spec in CHARTS)
