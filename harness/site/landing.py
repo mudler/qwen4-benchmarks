@@ -52,6 +52,59 @@ CAVEAT = {
         '</aside>'),
 }
 
+def _table(label, head, rows, note):
+    cells = ''.join(f'<th scope="col">{h}</th>' for h in head)
+    body = ''.join('<tr><th scope="row">' + r[0] + '</th>' + ''.join(f'<td>{c}</td>' for c in r[1:]) + '</tr>' for r in rows)
+    return (f'<div class="scroll" tabindex="0" role="region" aria-label="{label}">'
+            f'<table class="changes"><thead><tr>{cells}</tr></thead><tbody>{body}</tbody></table></div>'
+            f'<p class="small">{note}</p>')
+
+
+# Extra measurements shown under a card's engine table. Plain llama-server runs, not the release harness.
+EXTRA = {
+    'rtx5090': (
+        '<h3 class="sub" id="defaults-rtx5090">New default patches, RTX 5090</h3>'
+        '<p>LocalAI now turns three speed patches on by default for this card: int8 dense matrix products, '
+        'fused glue operations, and the faster gated delta net kernel '
+        '(<a href="https://github.com/mudler/LocalAI/commit/a0a46d5b74">a0a46d5b74</a>). '
+        'The two tables below were measured on a plain llama-server with the same model file, '
+        'not with the release harness, so they do not replace the cells above. '
+        'The int8 and gated delta net kernels are not bit-exact: on a 4,096-token prompt the KL divergence is 0.0266 and 0.0210, '
+        'and the top token is the same in 96.2% and 96.1% of positions. The glue fusions give identical output.</p>'
+        + _table('Default patches against all patches off',
+                 ('Input tokens per second', 'All patches off', 'New default', 'Change'),
+                 (('4K prompt, 3 alternated rounds', '8,703 · 8,805 · 8,493', '9,860 · 9,924 · 10,107', '+13.3% · +12.7% · +19.0%'),
+                  ('16K prompt, 3 alternated rounds', '13,553 · 13,572 · 13,499', '15,752 · 15,730 · 15,762', '+16.2% · +15.9% · +16.8%')),
+                 'Generating, new default against all off, same three rounds: one stream -0.4%, -1.3%, +0.1%; '
+                 'eight streams -0.2%, +2.8%, +4.1%.')
+        + '<p>Same weights and placement for both engines, the per-layer embedding table resident in memory, medians of 3 alternated rounds. '
+          'LocalAI ran before the new defaults, so int8, glue and the delta net kernel were off.</p>'
+        + _table('LocalAI against llama.cpp with the table resident',
+                 ('Measure', 'LocalAI', 'llama.cpp'),
+                 (('4K prompt, input tokens/s', '10,111', '11,075'),
+                  ('16K prompt, input tokens/s', '12,657', '12,482'),
+                  ('First token, 512 in', '113 ms', '94 ms'),
+                  ('Eight streams, total tokens/s', '321 to 429', 'about 500'),
+                  ('One stream generating, tokens/s', '190 to 205', 'about 224')),
+                 'With the table mapped lazily from disk instead, the same LocalAI build read a 4K prompt at 925 input tokens/s, '
+                 'a 16K prompt at 1,910, and the first token took 734 ms. '
+                 'We have not yet re-run the full engine table above with the new defaults.')),
+    'gb10': (
+        '<h3 class="sub" id="draftoff-gb10">Drafting off, LocalAI against Basalt, GB10</h3>'
+        '<aside class="caveat" role="note" aria-label="The weights differ">'
+        '<p><strong>The weights differ.</strong> LocalAI ran the APEX GGUF file. '
+        'Basalt v0.8.0 ran its own NVFP4 pack. The two files have different sizes and different quantization, '
+        'so this row does not compare the engines on the same weights.</p></aside>'
+        + _table('Generation speed with drafting off',
+                 ('Engine', 'Weights', 'Round 1', 'Round 2', 'Round 3'),
+                 (('LocalAI', 'APEX GGUF', '64.1', '64.7', '63.9'),
+                  ('Basalt v0.8.0', 'NVFP4 pack', '59.8', '59.6', '59.6')),
+                 'Output tokens per second on one stream, mean of 5 prompts per round (256 output tokens each, greedy), '
+                 'drafting off in both engines, three alternated rounds on one machine. '
+                 'LocalAI was a llama-server build on llama.cpp 467be7e2. '
+                 'This workload differs from the table above, which uses 512 input and 128 output tokens.')),
+}
+
 
 def number(value, field):
     if field == 'ttft_ms':
@@ -277,7 +330,7 @@ class Landing:
         return (f'<section class="panel" id="panel-{gpu}" data-gpu="{gpu}" aria-labelledby="h-{gpu}">'
                 f'<div class="panelhead"><h2 id="h-{gpu}">{escape(name)}</h2>'
                 f'<p class="status" title="{status[1]}">{status[0]}</p></div>'
-                f'<p class="lead">{lead}</p>{CAVEAT.get(gpu, "")}{body}</section>')
+                f'<p class="lead">{lead}</p>{CAVEAT.get(gpu, "")}{body}{EXTRA.get(gpu, "")}</section>')
 
     def charts(self, gpu):
         charts = ''.join(self.chart(gpu, spec) for spec in CHARTS)
