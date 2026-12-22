@@ -120,13 +120,20 @@ EXTRA = {
                  'Time from sending the request to the first streamed message, median of 10 requests with [min-max]. '
                  'The 4K and 16K cells ask for one output token.')
         + _table('Decode speed per stream, LocalAI master against Basalt',
-                 ('Streams', 'LocalAI 4c9b4b9ece', 'Basalt c9873e392d', 'Basalt ahead'),
-                 (('1', '57.3 [56.7-58.0]', '62.6 [62.0-63.5]', '+9.2%'),
-                  ('4', '35.8 [35.6-36.1]', '36.2 [34.6-38.0]', '+1.1%, inside the spread'),
-                  ('8', '24.9 [24.5-25.5]', '28.1 [27.1-28.2]', '+12.9%')),
-                 'Output tokens per second per stream after the first token, median of 10 requests with [min-max]. '
+                 ('Streams', 'Steady step: LocalAI', 'Steady step: Basalt', 'Basalt ahead', 'Whole request: LocalAI', 'Whole request: Basalt', 'Basalt ahead'),
+                 (('1', '58.12 [57.77-58.62]', '62.91 [62.03-63.86]', '+8.2%', '57.3 [56.7-58.0]', '62.6 [62.0-63.5]', '+9.2%'),
+                  ('4', '36.07 [35.72-36.28]', '37.78 [37.43-37.92]', '+4.7%', '35.8 [35.6-36.1]', '36.2 [34.6-38.0]', '+1.1%, inside the spread'),
+                  ('8', '25.37 [24.87-25.92]', '28.94 [28.88-29.05]', '+14.1%', '24.9 [24.5-25.5]', '28.1 [27.1-28.2]', '+12.9%')),
+                 'Output tokens per second per stream, median of 10 requests with [min-max]. '
                  'Each request has a 512-token prompt and 128 output tokens. '
-                 'Eight streams measured in total: LocalAI 200.2 tokens/s, Basalt 232.4 (+16%) while all streams decode. '
+                 'Steady step is 1 divided by the median time between two consecutive tokens of the stream that started last, '
+                 'counted only while all streams are generating. It is the speed a user sees while the text streams. '
+                 'Whole request is the tokens after the first one divided by the time from the first to the last token of each stream, averaged over the streams. '
+                 'It also counts the delay between the first tokens of different streams. '
+                 'Basalt starts its streams one after another: the first tokens of the streams were a median 0.78 s apart at 4 streams and 1.80 s apart at 8, '
+                 'against under 0.2 s for LocalAI. That delay lowers Basalt in the whole-request columns, so the steady step shows the decode speed better. '
+                 'The wait before the text starts is in the first-token table above. '
+                 'Total tokens/s at 8 streams while all streams decode: LocalAI 200.2, Basalt 232.4 (+16%). '
                  'The 99th percentile gap between streamed messages at 8 streams was 49.3 ms for LocalAI and 38.3 ms for Basalt.')
         + _table('One-stream decode, GPU trace',
                  ('Per generated token', 'LocalAI 4c9b4b9ece', 'Basalt c9873e392d', 'Basalt v0.10.0'),
@@ -143,12 +150,16 @@ EXTRA = {
         '<ul>'
         '<li>Five rounds. Each round started a fresh server for each engine, and the order of the engines alternated between rounds. '
         'Each cell had one warm-up request and two measured requests per round: 10 measured requests per cell and engine.</li>'
+        '<li>Decode speed is shown with two definitions: steady step and whole request, as described under the decode table.</li>'
         '<li>One Python client sent the same prompts to both engines. Each request used a unique text and exact token counts, with greedy sampling, '
         'streaming, and no prompt cache. Basalt reported 4,096 and 16,384 prompt tokens for the two long prompts.</li>'
         '<li>LocalAI weights: the public NVFP4 GGUF pair (file hashes beginning ce64db89 and e9973c96), read through the LocalAI llama.cpp backend (grpc-server built for sm_121a). '
         'Basalt weights: the pack Basalt converted from the public Qwen4-35B-A3B NVFP4 checkpoint, checked against its source hashes. '
         'Both engines read the same source model through different files. We did not compare logits, so the NVFP4 numerics of the two engines are not shown to match.</li>'
-        '<li>GPU clocks were not pinned. All engines ran on one NVIDIA GB10 (DGX Spark class) in one job, driver 580.173.02, CUDA 13.0.</li>'
+        '<li>The GPU ran with a reduced clock cap on a fixed value. The streaming multiprocessor clock read 2,184 to 2,190 MHz in every one-second sample of every run '
+        '(799 samples), against a maximum of 3,003 MHz. Both engines ran on the same NVIDIA GB10 (DGX Spark class) under the same cap, in one job, driver 580.173.02, CUDA 13.0. '
+        'The ratios between the engines are therefore comparable, but the absolute times are slower than on an uncapped system, especially for compute-bound prompt work. '
+        'Numbers measured at stock clocks, here or in other projects, are not directly comparable with these.</li>'
         '<li>Not measured: drafting (multi-token prediction and DFlash), Basalt with an int8 KV cache, profiler traces at 4 and 8 streams '
         '(the decode rates have no kernel-level explanation), and any other GPU. Stock llama.cpp was not part of this run.</li>'
         '<li>The prompt gap is per token, not an effect of long context: the 4K and 16K kernel profiles show the same ratios. '
