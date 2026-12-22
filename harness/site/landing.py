@@ -102,7 +102,58 @@ EXTRA = {
                  'Output tokens per second on one stream, mean of 5 prompts per round (256 output tokens each, greedy), '
                  'drafting off in both engines, three alternated rounds on one machine. '
                  'LocalAI was a llama-server build on llama.cpp 467be7e2. '
-                 'This workload differs from the table above, which uses 512 input and 128 output tokens.')),
+                 'This workload differs from the table above, which uses 512 input and 128 output tokens.')
+        + '<h3 class="sub" id="basalt-1222-gb10">LocalAI master against Basalt, GB10, 22 December 2026</h3>'
+        '<p>Both engines ran with drafting off and plain decode. '
+        'LocalAI was <a href="https://github.com/mudler/LocalAI/commit/4c9b4b9ece">4c9b4b9ece</a> '
+        'with the bundled llama.cpp pin 80ca635e13, default options, 8 slots, 98,304 context tokens, f16 KV cache. '
+        'Basalt was main at c9873e392d, started with drafting off, f16 KV cache and a 32,768-token context. '
+        'Basalt is ahead on long prompts and on one-stream and eight-stream decode, and level at four streams. '
+        'LocalAI is ahead on the first token of 512-token prompts.</p>'
+        + _table('First token, LocalAI master against Basalt',
+                 ('First token', 'LocalAI 4c9b4b9ece', 'Basalt c9873e392d', 'Result'),
+                 (('4K prompt (4,096 tokens)', '1.248 s [1.238-1.260]', '0.674 s [0.651-0.700]', 'Basalt 1.85x faster'),
+                  ('16K prompt (16,384 tokens)', '4.941 s [4.926-4.964]', '2.445 s [2.403-2.477]', 'Basalt 2.02x faster'),
+                  ('512-token prompt, 1 stream', '0.258 s [0.252-0.265]', '0.303 s [0.291-0.314]', 'LocalAI 15% faster'),
+                  ('512-token prompts, 4 streams, last first token', '0.754 s [0.741-0.769]', '1.083 s [1.007-1.151]', 'LocalAI 30% faster'),
+                  ('512-token prompts, 8 streams, last first token', '1.665 s [1.653-1.690]', '2.094 s [2.032-2.156]', 'LocalAI 20% faster')),
+                 'Time from sending the request to the first streamed message, median of 10 requests with [min-max]. '
+                 'The 4K and 16K cells ask for one output token.')
+        + _table('Decode speed per stream, LocalAI master against Basalt',
+                 ('Streams', 'LocalAI 4c9b4b9ece', 'Basalt c9873e392d', 'Basalt ahead'),
+                 (('1', '57.3 [56.7-58.0]', '62.6 [62.0-63.5]', '+9.2%'),
+                  ('4', '35.8 [35.6-36.1]', '36.2 [34.6-38.0]', '+1.1%, inside the spread'),
+                  ('8', '24.9 [24.5-25.5]', '28.1 [27.1-28.2]', '+12.9%')),
+                 'Output tokens per second per stream after the first token, median of 10 requests with [min-max]. '
+                 'Each request has a 512-token prompt and 128 output tokens. '
+                 'Eight streams measured in total: LocalAI 200.2 tokens/s, Basalt 232.4 (+16%) while all streams decode. '
+                 'The 99th percentile gap between streamed messages at 8 streams was 49.3 ms for LocalAI and 38.3 ms for Basalt.')
+        + _table('One-stream decode, GPU trace',
+                 ('Per generated token', 'LocalAI 4c9b4b9ece', 'Basalt c9873e392d', 'Basalt v0.10.0'),
+                 (('GPU kernels', '2,333', '799', '799'),
+                  ('GPU busy time', '16.19 ms', '15.44 ms', '15.45 ms'),
+                  ('Idle gap before the token', '1.06 ms', '1.02 ms', '1.01 ms'),
+                  ('Token period', '17.40 ms', '16.54 ms', '16.54 ms')),
+                 'From one profiler trace per engine: the steady-state tokens of one 128-token request '
+                 '(126 for LocalAI, 128 for each Basalt build). '
+                 'LocalAI launches 2.9 times as many kernels and its GPU busy time per token is 5% longer. '
+                 'Basalt v0.10.0 gave the same first-token times in the trace as main: '
+                 '0.674 and 0.650 s at 4K, 2.459 and 2.480 s at 16K. It was traced, not part of the five-round runs above.')
+        + '<h3 class="sub" id="basalt-1222-method">How this comparison was measured</h3>'
+        '<ul>'
+        '<li>Five rounds. Each round started a fresh server for each engine, and the order of the engines alternated between rounds. '
+        'Each cell had one warm-up request and two measured requests per round: 10 measured requests per cell and engine.</li>'
+        '<li>One Python client sent the same prompts to both engines. Each request used a unique text and exact token counts, with greedy sampling, '
+        'streaming, and no prompt cache. Basalt reported 4,096 and 16,384 prompt tokens for the two long prompts.</li>'
+        '<li>LocalAI weights: the public NVFP4 GGUF pair (file hashes beginning ce64db89 and e9973c96), read through the LocalAI llama.cpp backend (grpc-server built for sm_121a). '
+        'Basalt weights: the pack Basalt converted from the public Qwen4-35B-A3B NVFP4 checkpoint, checked against its source hashes. '
+        'Both engines read the same source model through different files. We did not compare logits, so the NVFP4 numerics of the two engines are not shown to match.</li>'
+        '<li>GPU clocks were not pinned. All engines ran on one NVIDIA GB10 (DGX Spark class) in one job, driver 580.173.02, CUDA 13.0.</li>'
+        '<li>Not measured: drafting (multi-token prediction and DFlash), Basalt with an int8 KV cache, profiler traces at 4 and 8 streams '
+        '(the decode rates have no kernel-level explanation), and any other GPU. Stock llama.cpp was not part of this run.</li>'
+        '<li>The prompt gap is per token, not an effect of long context: the 4K and 16K kernel profiles show the same ratios. '
+        'At 16K, LocalAI launched 23,556 kernels totalling 4,702 ms against 4,241 kernels and 2,163 ms for Basalt.</li>'
+        '</ul>'),
 }
 
 
